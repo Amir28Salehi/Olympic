@@ -7,173 +7,99 @@
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;900&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    :root { --gold: #ffd966; --silver: #d4d4dc; --bronze: #cd9b6a; --accent: #a78bfa; --bg-dark: #050816; }
+    :root { 
+      --gold: #BF8440; 
+      --silver: #AAAAAE; 
+      --bronze: #7F7265; 
+      --text-light: #E2E1EB; 
+      --text-muted: #AAAAAE;
+      --bg-dark: #322D27; 
+      --bg-darker: #26221E;
+      --accent: #BF8440; 
+    }
     body {
-      font-family: 'Vazirmatn', sans-serif; background: var(--bg-dark); color: #f0f4ff; min-height: 100vh; position: relative; overflow-x: hidden;
-      background-image: radial-gradient(circle at 8% 15%, rgba(90,60,240,0.22) 0%, transparent 32%), radial-gradient(circle at 92% 75%, rgba(200,80,190,0.18) 0%, transparent 38%), radial-gradient(circle at 50% 50%, rgba(30,20,70,0.4) 0%, transparent 65%), linear-gradient(160deg, #050816 0%, #0a0f22 45%, #120b26 100%);
+      font-family: 'Vazirmatn', sans-serif; background: var(--bg-dark); color: var(--text-light); min-height: 100vh; position: relative; overflow-x: hidden;
+      background-image: radial-gradient(circle at 8% 15%, rgba(191,132,64,0.15) 0%, transparent 32%), radial-gradient(circle at 92% 75%, rgba(127,114,101,0.2) 0%, transparent 38%), radial-gradient(circle at 50% 50%, rgba(38,34,30,0.6) 0%, transparent 65%), linear-gradient(160deg, #322D27 0%, #26221E 45%, #1A1714 100%);
       background-attachment: fixed;
     }
-    .bg-glow { position: fixed; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(circle at 25% 20%, rgba(139,110,255,0.28) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(120,180,255,0.2) 0%, transparent 35%); filter: blur(50px); animation: glowPulse 6s ease-in-out infinite alternate; }
+    .bg-glow { position: fixed; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(circle at 25% 20%, rgba(191,132,64,0.15) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(170,170,174,0.1) 0%, transparent 35%); filter: blur(50px); animation: glowPulse 6s ease-in-out infinite alternate; }
     @keyframes glowPulse { 0% { opacity: 0.45; transform: scale(0.96); } 100% { opacity: 0.9; transform: scale(1.04); } }
     .container { position: relative; z-index: 2; width: 100%; max-width: 1450px; margin: 0 auto; padding: clamp(12px, 3vw, 28px); }
-    .glass { background: rgba(16,20,38,0.55); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid rgba(190,200,255,0.18); border-radius: clamp(24px,4vw,36px); box-shadow: 0 25px 45px -15px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.03); transition: all 0.3s ease; }
-    .main-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; padding: clamp(14px,2.5vw,20px) clamp(16px,3vw,28px); margin-bottom: clamp(20px,3vw,32px); background: rgba(8,12,26,0.7); border-radius: clamp(28px,5vw,50px); border: 1px solid rgba(150,140,255,0.35); box-shadow: 0 15px 30px -10px rgba(0,0,0,0.8); }
-    .logo { font-weight: 900; font-size: clamp(20px,3.5vw,30px); display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #f2f0ff, #b9a6ff, #64b5f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-    .logo-icon { font-size: clamp(28px,5vw,38px); -webkit-text-fill-color: initial; filter: drop-shadow(0 0 14px #9b8cff); animation: floatIcon 3s ease-in-out infinite; }
+    .glass { background: rgba(50, 45, 39, 0.6); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid rgba(170, 170, 174, 0.15); border-radius: clamp(24px,4vw,36px); box-shadow: 0 25px 45px -15px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.02); transition: all 0.3s ease; }
+    .main-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; padding: clamp(14px,2.5vw,20px) clamp(16px,3vw,28px); margin-bottom: clamp(20px,3vw,32px); background: rgba(38, 34, 30, 0.8); border-radius: clamp(28px,5vw,50px); border: 1px solid rgba(191, 132, 64, 0.3); box-shadow: 0 15px 30px -10px rgba(0,0,0,0.8); }
+    .logo { font-weight: 900; font-size: clamp(20px,3.5vw,30px); display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #E2E1EB, #BF8440); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .logo-icon { font-size: clamp(28px,5vw,38px); -webkit-text-fill-color: initial; filter: drop-shadow(0 0 14px rgba(191,132,64,0.8)); animation: floatIcon 3s ease-in-out infinite; }
     @keyframes floatIcon { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
     .nav-pills { display: flex; gap: clamp(6px,1.5vw,10px); flex-wrap: wrap; }
-    .nav-pill { background: rgba(30,38,62,0.75); border: 1px solid rgba(160,175,230,0.4); color: #e0e5ff; padding: clamp(8px,1.5vw,12px) clamp(14px,2.5vw,22px); border-radius: 40px; cursor: pointer; font-weight: 700; font-size: clamp(12px,1.6vw,15px); transition: 0.3s; font-family: 'Vazirmatn', sans-serif; }
-    .nav-pill.active { background: linear-gradient(145deg, #26345f, #1c1f4a); border-color: #ae9cff; box-shadow: 0 0 25px rgba(160,125,255,0.8); color: #fff; }
-    .nav-pill:hover { background: #2a3565; transform: translateY(-3px); }
-    .hunger-banner { display: flex; justify-content: center; gap: clamp(10px,2vw,20px); flex-wrap: wrap; padding: clamp(10px,2vw,16px) clamp(12px,2.5vw,22px); margin-bottom: clamp(20px,3vw,32px); background: rgba(16,20,35,0.65); border-radius: 40px; border: 1px solid rgba(255,215,120,0.3); }
-    .hunger-item { background: rgba(28,32,55,0.85); border: 1px solid rgba(255,215,120,0.65); border-radius: 40px; padding: clamp(8px,1.5vw,12px) clamp(14px,2.5vw,24px); display: flex; align-items: center; gap: clamp(6px,1vw,10px); font-weight: 700; font-size: clamp(12px,1.7vw,15px); direction: rtl; }
-    .hunger-num { font-weight: 900; font-size: clamp(20px,2.8vw,24px); color: var(--gold); text-shadow: 0 0 18px #ffbc4d; }
-    .hero-card { background: linear-gradient(145deg, rgba(22,28,50,0.75), rgba(30,25,60,0.85)); border: 1px solid rgba(180,160,255,0.45); border-radius: clamp(28px,5vw,42px); padding: clamp(24px,4vw,38px) clamp(14px,3vw,28px); text-align: center; margin-bottom: clamp(24px,3.5vw,34px); box-shadow: 0 25px 45px -20px #000; position: relative; overflow: hidden; }
-    .hero-season { font-size: clamp(15px,2.5vw,19px); font-weight: 700; color: #c3baff; }
-    .hero-week { font-size: clamp(32px,7vw,56px); font-weight: 900; background: linear-gradient(135deg, #ffffff, #d9c8ff, #7cc4ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 60px rgba(180,150,255,0.8); margin-top: 5px; }
-    .section-title { font-size: clamp(18px,2.8vw,24px); font-weight: 800; margin-bottom: clamp(14px,2.5vw,20px); display: flex; align-items: center; gap: 10px; color: #e9e4ff; }
-    .icon-badge { width: clamp(36px,5vw,44px); height: clamp(36px,5vw,44px); background: rgba(130,140,255,0.25); border-radius: clamp(14px,2vw,18px); display: inline-flex; align-items: center; justify-content: center; font-size: clamp(18px,3vw,24px); border: 1px solid rgba(180,170,255,0.5); box-shadow: 0 0 20px rgba(130,110,255,0.5); }
-    .overall-leader-premium { background: linear-gradient(150deg, rgba(26,20,55,0.9), rgba(40,22,70,0.95)); border: 2px solid rgba(255,215,120,0.7); border-radius: clamp(28px,5vw,40px); padding: clamp(20px,3vw,32px); margin-bottom: clamp(24px,3vw,32px); text-align: center; box-shadow: 0 0 0 1px rgba(255,215,120,0.15), 0 25px 50px -15px rgba(0,0,0,0.9), 0 0 70px rgba(255,180,60,0.3); position: relative; overflow: hidden; backdrop-filter: blur(20px); }
-    .overall-leader-premium::before { content: ""; position: absolute; inset: -50%; background: conic-gradient(from 180deg at 50% 50%, transparent, rgba(255,215,120,0.3), transparent, rgba(180,140,255,0.4), transparent); animation: rotateGlow 7s linear infinite; z-index: 0; }
+    .nav-pill { background: rgba(127, 114, 101, 0.3); border: 1px solid rgba(170, 170, 174, 0.3); color: #E2E1EB; padding: clamp(8px,1.5vw,12px) clamp(14px,2.5vw,22px); border-radius: 40px; cursor: pointer; font-weight: 700; font-size: clamp(12px,1.6vw,15px); transition: 0.3s; font-family: 'Vazirmatn', sans-serif; }
+    .nav-pill.active { background: linear-gradient(145deg, #7F7265, #5c5147); border-color: #BF8440; box-shadow: 0 0 25px rgba(191,132,64,0.4); color: #fff; }
+    .nav-pill:hover { background: #5c5147; transform: translateY(-3px); }
+    .hunger-banner { display: flex; justify-content: center; gap: clamp(10px,2vw,20px); flex-wrap: wrap; padding: clamp(10px,2vw,16px) clamp(12px,2.5vw,22px); margin-bottom: clamp(20px,3vw,32px); background: rgba(38, 34, 30, 0.8); border-radius: 40px; border: 1px solid rgba(191, 132, 64, 0.3); }
+    .hunger-item { background: rgba(127, 114, 101, 0.2); border: 1px solid rgba(191, 132, 64, 0.4); border-radius: 40px; padding: clamp(8px,1.5vw,12px) clamp(14px,2.5vw,24px); display: flex; align-items: center; gap: clamp(6px,1vw,10px); font-weight: 700; font-size: clamp(12px,1.7vw,15px); direction: rtl; }
+    .hunger-num { font-weight: 900; font-size: clamp(20px,2.8vw,24px); color: var(--gold); text-shadow: 0 0 18px rgba(191,132,64,0.6); }
+    .hero-card { background: linear-gradient(145deg, rgba(50, 45, 39, 0.8), rgba(38, 34, 30, 0.9)); border: 1px solid rgba(191, 132, 64, 0.3); border-radius: clamp(28px,5vw,42px); padding: clamp(24px,4vw,38px) clamp(14px,3vw,28px); text-align: center; margin-bottom: clamp(24px,3.5vw,34px); box-shadow: 0 25px 45px -20px #000; position: relative; overflow: hidden; }
+    .hero-season { font-size: clamp(15px,2.5vw,19px); font-weight: 700; color: #AAAAAE; }
+    .hero-week { font-size: clamp(32px,7vw,56px); font-weight: 900; background: linear-gradient(135deg, #E2E1EB, #BF8440); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 60px rgba(191,132,64,0.5); margin-top: 5px; }
+    .section-title { font-size: clamp(18px,2.8vw,24px); font-weight: 800; margin-bottom: clamp(14px,2.5vw,20px); display: flex; align-items: center; gap: 10px; color: #E2E1EB; }
+    .icon-badge { width: clamp(36px,5vw,44px); height: clamp(36px,5vw,44px); background: rgba(191, 132, 64, 0.15); border-radius: clamp(14px,2vw,18px); display: inline-flex; align-items: center; justify-content: center; font-size: clamp(18px,3vw,24px); border: 1px solid rgba(191, 132, 64, 0.4); box-shadow: 0 0 20px rgba(191,132,64,0.2); }
+    .overall-leader-premium { background: linear-gradient(150deg, rgba(50, 45, 39, 0.9), rgba(38, 34, 30, 0.95)); border: 2px solid rgba(191, 132, 64, 0.6); border-radius: clamp(28px,5vw,40px); padding: clamp(20px,3vw,32px); margin-bottom: clamp(24px,3vw,32px); text-align: center; box-shadow: 0 0 0 1px rgba(191, 132, 64, 0.15), 0 25px 50px -15px rgba(0,0,0,0.9), 0 0 70px rgba(191,132,64,0.15); position: relative; overflow: hidden; backdrop-filter: blur(20px); }
+    .overall-leader-premium::before { content: ""; position: absolute; inset: -50%; background: conic-gradient(from 180deg at 50% 50%, transparent, rgba(191,132,64,0.2), transparent, rgba(170,170,174,0.1), transparent); animation: rotateGlow 7s linear infinite; z-index: 0; }
     .overall-leader-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(6px,1.2vw,10px); }
-    .overall-leader-label { font-size: clamp(15px,2.2vw,18px); font-weight: 700; color: #e8d5b0; }
-    .overall-leader-name { font-size: clamp(26px,5vw,42px); font-weight: 900; color: #fff; text-shadow: 0 0 25px rgba(255,215,120,0.9); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .overall-leader-label { font-size: clamp(15px,2.2vw,18px); font-weight: 700; color: #BF8440; }
+    .overall-leader-name { font-size: clamp(26px,5vw,42px); font-weight: 900; color: #fff; text-shadow: 0 0 25px rgba(191,132,64,0.8); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
     .overall-leader-flag { font-size: clamp(30px,5vw,44px); }
-    .overall-leader-points { font-size: clamp(20px,3.5vw,28px); font-weight: 800; color: var(--gold); text-shadow: 0 0 20px rgba(255,200,80,0.8); background: rgba(255,215,120,0.15); padding: 4px 20px; border-radius: 40px; border: 1px solid rgba(255,215,120,0.4); }
-    .table-wrap { overflow-x: auto; margin: clamp(12px,2vw,18px) 0; border-radius: clamp(18px,3vw,24px); background: rgba(10,15,30,0.55); padding: 4px; border: 1px solid rgba(140,150,220,0.2); -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #6b5cff rgba(20,25,45,0.8); }
+    .overall-leader-points { font-size: clamp(20px,3.5vw,28px); font-weight: 800; color: var(--gold); text-shadow: 0 0 20px rgba(191,132,64,0.6); background: rgba(191,132,64,0.1); padding: 4px 20px; border-radius: 40px; border: 1px solid rgba(191,132,64,0.3); }
+    .table-wrap { overflow-x: auto; margin: clamp(12px,2vw,18px) 0; border-radius: clamp(18px,3vw,24px); background: rgba(38, 34, 30, 0.5); padding: 4px; border: 1px solid rgba(170, 170, 174, 0.1); -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #BF8440 rgba(50, 45, 39, 0.8); }
     .medal-table { width: 100%; border-collapse: collapse; font-size: clamp(13px,1.8vw,16px); min-width: 750px; }
-    .medal-table th { background: rgba(25,32,60,0.95); padding: clamp(12px,2vw,16px) clamp(8px,1.5vw,12px); font-weight: 800; color: #c7d0ff; border-bottom: 2px solid #4b5a90; white-space: nowrap; }
-    .medal-table td { padding: clamp(10px,1.8vw,14px) clamp(6px,1.2vw,10px); text-align: center; background: rgba(15,20,38,0.65); border-bottom: 1px solid rgba(255,255,255,0.05); white-space: nowrap; transition: 0.2s; }
-    .medal-table tr:hover td { background: rgba(50,60,100,0.75); box-shadow: 0 0 20px rgba(100,80,200,0.35); }
-    .total-points { font-weight: 900; color: #ffe28a; text-shadow: 0 0 15px #ffb84d; font-size: clamp(15px,2.2vw,18px); }
+    .medal-table th { background: rgba(50, 45, 39, 0.95); padding: clamp(12px,2vw,16px) clamp(8px,1.5vw,12px); font-weight: 800; color: #AAAAAE; border-bottom: 2px solid #7F7265; white-space: nowrap; }
+    .medal-table td { padding: clamp(10px,1.8vw,14px) clamp(6px,1.2vw,10px); text-align: center; background: rgba(38, 34, 30, 0.6); border-bottom: 1px solid rgba(255,255,255,0.03); white-space: nowrap; transition: 0.2s; }
+    .medal-table tr:hover td { background: rgba(127, 114, 101, 0.3); box-shadow: 0 0 20px rgba(191,132,64,0.1); }
+    .total-points { font-weight: 900; color: #E2E1EB; text-shadow: 0 0 15px rgba(191,132,64,0.5); font-size: clamp(15px,2.2vw,18px); }
     .flag-icon { font-size: clamp(18px,3vw,22px); margin-left: 5px; }
     .player-with-flag { display: flex; align-items: center; justify-content: center; gap: clamp(4px,0.8vw,7px); font-weight: 600; }
-    .leader-card { background: rgba(22,28,50,0.7); border-radius: clamp(20px,3.5vw,28px); padding: clamp(16px,2.5vw,22px); backdrop-filter: blur(14px); border: 1px solid rgba(200,210,255,0.25); box-shadow: 0 20px 30px -10px #000; }
-    .leader-header { font-weight: 800; font-size: clamp(17px,2.5vw,20px); margin-bottom: clamp(10px,1.8vw,14px); color: #d9d4ff; }
-    .leader-row { display: flex; justify-content: space-between; align-items: center; padding: clamp(6px,1vw,9px) 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: clamp(14px,2vw,16px); }
-    .gambit-separator { height: 2px; background: linear-gradient(90deg, transparent, #9f8bff, #6a5cff, transparent); margin: clamp(25px,4vw,35px) 0 clamp(18px,3vw,25px); box-shadow: 0 0 30px #6a5cff; }
-    .footer-note { text-align: center; padding: clamp(20px,3vw,28px); margin-top: clamp(20px,3vw,28px); color: #8899cc; font-size: clamp(12px,1.6vw,14px); border-top: 1px solid rgba(150,160,220,0.4); }
+    .leader-card { background: rgba(38, 34, 30, 0.8); border-radius: clamp(20px,3.5vw,28px); padding: clamp(16px,2.5vw,22px); backdrop-filter: blur(14px); border: 1px solid rgba(191, 132, 64, 0.2); box-shadow: 0 20px 30px -10px #000; }
+    .leader-header { font-weight: 800; font-size: clamp(17px,2.5vw,20px); margin-bottom: clamp(10px,1.8vw,14px); color: #BF8440; }
+    .leader-row { display: flex; justify-content: space-between; align-items: center; padding: clamp(6px,1vw,9px) 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: clamp(14px,2vw,16px); }
+    .gambit-separator { height: 2px; background: linear-gradient(90deg, transparent, #BF8440, #7F7265, transparent); margin: clamp(25px,4vw,35px) 0 clamp(18px,3vw,25px); box-shadow: 0 0 30px rgba(191,132,64,0.3); }
+    .footer-note { text-align: center; padding: clamp(20px,3vw,28px); margin-top: clamp(20px,3vw,28px); color: #7F7265; font-size: clamp(12px,1.6vw,14px); border-top: 1px solid rgba(170, 170, 174, 0.2); }
     .leaders-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: clamp(14px,2vw,22px); margin-bottom: clamp(24px,3vw,32px); }
     @media (max-width: 640px) { .main-header { flex-direction: column; align-items: stretch; text-align: center; } .logo { justify-content: center; } .nav-pills { justify-content: center; } .hunger-banner { flex-direction: column; align-items: stretch; gap: 8px; } .hunger-item { justify-content: center; } .overall-leader-name { font-size: clamp(22px,7vw,32px); } .medal-table { min-width: 700px; } }
     .negative { direction: ltr; unicode-bidi: isolate; display: inline-block; }
-    .duel-player { font-weight: 900; font-size: clamp(18px,2.5vw,22px); background: linear-gradient(135deg, #ffffff, #ffd966); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 15px rgba(255,215,120,0.7); }
-    .duel-score { font-weight: 900; font-size: clamp(22px,3vw,28px); color: #fff; text-shadow: 0 0 20px rgba(255,255,255,0.8); }
-    .duel-winner { font-weight: 800; font-size: clamp(15px,2vw,18px); color: #4ade80; text-shadow: 0 0 12px rgba(74,222,128,0.7); }
+    .duel-player { font-weight: 900; font-size: clamp(18px,2.5vw,22px); background: linear-gradient(135deg, #E2E1EB, #BF8440); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 15px rgba(191,132,64,0.5); }
+    .duel-score { font-weight: 900; font-size: clamp(22px,3vw,28px); color: #fff; text-shadow: 0 0 20px rgba(255,255,255,0.5); }
+    .duel-winner { font-weight: 800; font-size: clamp(15px,2vw,18px); color: #BF8440; text-shadow: 0 0 12px rgba(191,132,64,0.5); }
 
     .podium-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(290px,1fr)); gap: clamp(14px,2vw,20px); margin-bottom: clamp(24px,3vw,32px); }
-    .podium-card { background: linear-gradient(150deg, rgba(22,26,50,0.85), rgba(30,24,60,0.9)); border:1px solid rgba(180,160,255,0.35); border-radius: clamp(22px,3.5vw,30px); padding: clamp(16px,2.5vw,22px); backdrop-filter: blur(16px); box-shadow: 0 20px 34px -16px #000; }
-    .podium-head { font-weight:800; font-size: clamp(15px,2.2vw,18px); margin-bottom: clamp(10px,1.6vw,14px); color:#dcd6ff; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-    .podium-chip { font-size: clamp(11px,1.5vw,13px); background: rgba(160,140,255,0.18); border:1px solid rgba(170,150,255,0.45); padding: 4px 12px; border-radius: 20px; color:#c9bcff; font-weight:700; }
-    .podium-row { display:flex; align-items:center; gap: clamp(8px,1.4vw,12px); padding: clamp(8px,1.4vw,11px) clamp(10px,1.6vw,14px); border-radius: 16px; margin-bottom: 8px; border:1px solid rgba(255,255,255,0.07); background: rgba(255,255,255,0.03); transition: 0.25s; }
+    .podium-card { background: linear-gradient(150deg, rgba(50, 45, 39, 0.85), rgba(38, 34, 30, 0.9)); border:1px solid rgba(191, 132, 64, 0.25); border-radius: clamp(22px,3.5vw,30px); padding: clamp(16px,2.5vw,22px); backdrop-filter: blur(16px); box-shadow: 0 20px 34px -16px #000; }
+    .podium-head { font-weight:800; font-size: clamp(15px,2.2vw,18px); margin-bottom: clamp(10px,1.6vw,14px); color:#E2E1EB; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .podium-chip { font-size: clamp(11px,1.5vw,13px); background: rgba(191, 132, 64, 0.15); border:1px solid rgba(191, 132, 64, 0.35); padding: 4px 12px; border-radius: 20px; color:#BF8440; font-weight:700; }
+    .podium-row { display:flex; align-items:center; gap: clamp(8px,1.4vw,12px); padding: clamp(8px,1.4vw,11px) clamp(10px,1.6vw,14px); border-radius: 16px; margin-bottom: 8px; border:1px solid rgba(255,255,255,0.05); background: rgba(255,255,255,0.02); transition: 0.25s; }
     .podium-row:last-child { margin-bottom:0; }
     .podium-row:hover { transform: translateX(-4px); }
-    .podium-row.gold { background: linear-gradient(90deg, rgba(255,215,102,0.18), rgba(255,215,102,0.02)); border-color: rgba(255,215,102,0.5); box-shadow: 0 0 22px rgba(255,200,80,0.18); }
-    .podium-row.silver { background: linear-gradient(90deg, rgba(212,212,220,0.15), rgba(212,212,220,0.02)); border-color: rgba(212,212,220,0.42); }
-    .podium-row.bronze { background: linear-gradient(90deg, rgba(205,155,106,0.16), rgba(205,155,106,0.02)); border-color: rgba(205,155,106,0.42); }
+    .podium-row.gold { background: linear-gradient(90deg, rgba(191,132,64,0.15), rgba(191,132,64,0.02)); border-color: rgba(191,132,64,0.4); box-shadow: 0 0 22px rgba(191,132,64,0.1); }
+    .podium-row.silver { background: linear-gradient(90deg, rgba(170,170,174,0.1), rgba(170,170,174,0.02)); border-color: rgba(170,170,174,0.3); }
+    .podium-row.bronze { background: linear-gradient(90deg, rgba(127,114,101,0.15), rgba(127,114,101,0.02)); border-color: rgba(127,114,101,0.35); }
     .podium-medal { font-size: clamp(18px,2.6vw,22px); }
     .podium-player { font-weight:800; font-size: clamp(13px,1.9vw,16px); flex:1; display:flex; align-items:center; gap:6px; }
-    .podium-tag { font-size: clamp(10px,1.4vw,12px); font-weight:800; color:#9fabd6; }
+    .podium-tag { font-size: clamp(10px,1.4vw,12px); font-weight:800; color:#AAAAAE; }
 
-    .filter-btn { background: rgba(30,38,62,0.75); border:1px solid rgba(160,175,230,0.32); color:#dfe4ff; padding: clamp(7px,1.2vw,9px) clamp(12px,2vw,18px); border-radius:30px; cursor:pointer; font-family:'Vazirmatn',sans-serif; font-weight:700; font-size: clamp(12px,1.5vw,14px); transition:0.25s; }
-    .filter-btn:hover { background:#2a3565; transform: translateY(-2px); }
-    .filter-btn.active { background: linear-gradient(145deg,#3a2f6e,#241d4d); border-color:#ae9cff; box-shadow:0 0 18px rgba(160,125,255,0.65); color:#fff; }
-    .filter-select { background: rgba(20,26,48,0.95); border:1px solid rgba(160,175,230,0.4); color:#eef1ff; padding: clamp(9px,1.4vw,11px) clamp(12px,2vw,16px); border-radius:18px; font-family:'Vazirmatn',sans-serif; font-weight:700; font-size: clamp(12px,1.6vw,15px); cursor:pointer; outline:none; min-width: 190px; transition:0.25s; }
-    .filter-select:focus { border-color:#ae9cff; box-shadow:0 0 20px rgba(160,125,255,0.5); }
-    .filter-select option { background:#0d1226; color:#eef1ff; }
+    .filter-btn { background: rgba(127, 114, 101, 0.3); border:1px solid rgba(170, 170, 174, 0.3); color:#E2E1EB; padding: clamp(7px,1.2vw,9px) clamp(12px,2vw,18px); border-radius:30px; cursor:pointer; font-family:'Vazirmatn',sans-serif; font-weight:700; font-size: clamp(12px,1.5vw,14px); transition:0.25s; }
+    .filter-btn:hover { background:#5c5147; transform: translateY(-2px); }
+    .filter-btn.active { background: linear-gradient(145deg,#7F7265,#5c5147); border-color:#BF8440; box-shadow:0 0 18px rgba(191,132,64,0.3); color:#fff; }
+    .filter-select { background: rgba(38, 34, 30, 0.95); border:1px solid rgba(170, 170, 174, 0.3); color:#E2E1EB; padding: clamp(9px,1.4vw,11px) clamp(12px,2vw,16px); border-radius:18px; font-family:'Vazirmatn',sans-serif; font-weight:700; font-size: clamp(12px,1.6vw,15px); cursor:pointer; outline:none; min-width: 190px; transition:0.25s; }
+    .filter-select:focus { border-color:#BF8440; box-shadow:0 0 20px rgba(191,132,64,0.2); }
+    .filter-select option { background:#26221E; color:#E2E1EB; }
     .filter-group { display:flex; align-items:center; gap: clamp(6px,1.2vw,9px); flex-wrap:wrap; }
 
     .medal-badge { display:inline-flex; align-items:center; justify-content:center; min-width: 32px; padding: 3px 10px; border-radius: 20px; font-weight:800; font-size: clamp(12px,1.6vw,14px); }
-    .medal-gold { background: rgba(255,215,102,0.15); color:#ffd966; border:1px solid rgba(255,215,102,0.45); }
-    .medal-silver { background: rgba(212,212,220,0.13); color:#e4e4ec; border:1px solid rgba(212,212,220,0.4); }
-    .medal-bronze { background: rgba(205,155,106,0.15); color:#e2ab7c; border:1px solid rgba(205,155,106,0.45); }
-    .medal-zero { background: rgba(255,255,255,0.04); color:#5a6488; border:1px solid rgba(255,255,255,0.07); }
+    .medal-gold { background: rgba(191,132,64,0.15); color:#BF8440; border:1px solid rgba(191,132,64,0.4); }
+    .medal-silver { background: rgba(170,170,174,0.1); color:#E2E1EB; border:1px solid rgba(170,170,174,0.3); }
+    .medal-bronze { background: rgba(127,114,101,0.15); color:#AAAAAE; border:1px solid rgba(127,114,101,0.4); }
+    .medal-zero { background: rgba(255,255,255,0.03); color:#7F7265; border:1px solid rgba(255,255,255,0.05); }
     .league-tag { display:inline-block; padding: 3px 12px; border-radius: 20px; font-weight:800; font-size: clamp(11px,1.5vw,13px); }
-    .league-tag.classic { background: rgba(100,181,246,0.16); color:#8ec9ff; border:1px solid rgba(100,181,246,0.45); }
-    .league-tag.draft { background: rgba(167,139,250,0.16); color:#c4b5fd; border:1px solid rgba(167,139,250,0.45); }
-    .empty-state { text-align:center; padding: clamp(24px,4vw,36px); color:#8c98c6; font-weight:700; }
-
-    /* ============ KPI GRID ============ */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: clamp(12px, 1.8vw, 18px);
-      margin-bottom: clamp(24px, 3vw, 34px);
-    }
-    .kpi-card {
-      background: linear-gradient(150deg, rgba(22,28,50,0.85), rgba(30,25,60,0.9));
-      border: 1px solid rgba(180,160,255,0.3);
-      border-radius: clamp(20px, 3vw, 26px);
-      padding: clamp(16px, 2.2vw, 22px);
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
-      display: flex;
-      flex-direction: column;
-    }
-    .kpi-card::before {
-      content: "";
-      position: absolute;
-      top: 0; right: 0;
-      width: 100%; height: 100%;
-      background: radial-gradient(circle at 100% 0%, rgba(160,130,255,0.15), transparent 60%);
-      pointer-events: none;
-      opacity: 0.7;
-    }
-    .kpi-card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(200,180,255,0.6);
-      box-shadow: 0 22px 45px -18px rgba(130,100,255,0.7);
-    }
-    .kpi-card.gold { border-color: rgba(255,215,102,0.45); }
-    .kpi-card.gold::before { background: radial-gradient(circle at 100% 0%, rgba(255,200,80,0.25), transparent 60%); }
-    .kpi-card.gold:hover { box-shadow: 0 22px 45px -18px rgba(255,190,60,0.6); border-color: rgba(255,215,102,0.85); }
-    .kpi-card.blue { border-color: rgba(100,181,246,0.4); }
-    .kpi-card.blue::before { background: radial-gradient(circle at 100% 0%, rgba(100,181,246,0.22), transparent 60%); }
-    .kpi-card.blue:hover { box-shadow: 0 22px 45px -18px rgba(100,181,246,0.55); border-color: rgba(100,181,246,0.8); }
-    .kpi-card.purple { border-color: rgba(167,139,250,0.45); }
-    .kpi-card.purple::before { background: radial-gradient(circle at 100% 0%, rgba(167,139,250,0.22), transparent 60%); }
-    .kpi-card.purple:hover { box-shadow: 0 22px 45px -18px rgba(167,139,250,0.6); border-color: rgba(167,139,250,0.85); }
-    .kpi-card.pink { border-color: rgba(244,114,182,0.4); }
-    .kpi-card.pink::before { background: radial-gradient(circle at 100% 0%, rgba(244,114,182,0.2), transparent 60%); }
-    .kpi-card.pink:hover { box-shadow: 0 22px 45px -18px rgba(244,114,182,0.55); border-color: rgba(244,114,182,0.8); }
-    .kpi-card.green { border-color: rgba(74,222,128,0.4); }
-    .kpi-card.green::before { background: radial-gradient(circle at 100% 0%, rgba(74,222,128,0.2), transparent 60%); }
-    .kpi-card.green:hover { box-shadow: 0 22px 45px -18px rgba(74,222,128,0.55); border-color: rgba(74,222,128,0.8); }
-    .kpi-icon {
-      font-size: clamp(28px, 4vw, 36px);
-      line-height: 1;
-      margin-bottom: 10px;
-      filter: drop-shadow(0 0 14px rgba(160,130,255,0.75));
-      position: relative;
-      z-index: 1;
-    }
-    .kpi-label {
-      font-size: clamp(11px, 1.5vw, 13px);
-      font-weight: 800;
-      color: #9fabd6;
-      margin-bottom: 6px;
-      letter-spacing: 0.4px;
-      position: relative;
-      z-index: 1;
-    }
-    .kpi-value {
-      font-size: clamp(15px, 2vw, 18px);
-      font-weight: 900;
-      color: #fff;
-      line-height: 1.5;
-      position: relative;
-      z-index: 1;
-    }
-    .kpi-sub {
-      font-size: clamp(11px, 1.5vw, 13px);
-      color: #b8c0e8;
-      font-weight: 700;
-      margin-top: 6px;
-      line-height: 1.6;
-      position: relative;
-      z-index: 1;
-    }
-    .kpi-sub strong { color: #e9e4ff; }
+    .league-tag.classic { background: rgba(170,170,174,0.1); color:#E2E1EB; border:1px solid rgba(170,170,174,0.3); }
+    .league-tag.draft { background: rgba(191,132,64,0.1); color:#BF8440; border:1px solid rgba(191,132,64,0.3); }
+    .empty-state { text-align:center; padding: clamp(24px,4vw,36px); color:#AAAAAE; font-weight:700; }
 
     /* ============ LEAGUE RESULTS GRID ============ */
     .league-results-grid {
@@ -182,18 +108,18 @@
       gap: clamp(16px, 2.5vw, 26px);
     }
     .results-panel {
-      background: linear-gradient(155deg, rgba(18,23,45,0.75), rgba(28,24,58,0.85));
-      border: 1px solid rgba(180,160,255,0.28);
+      background: linear-gradient(155deg, rgba(50, 45, 39, 0.75), rgba(38, 34, 30, 0.85));
+      border: 1px solid rgba(170, 170, 174, 0.2);
       border-radius: clamp(22px, 3.5vw, 30px);
       padding: clamp(16px, 2.5vw, 24px);
       backdrop-filter: blur(16px);
       box-shadow: 0 20px 34px -16px #000;
       transition: border-color 0.3s, box-shadow 0.3s;
     }
-    .results-panel.classic { border-color: rgba(100,181,246,0.4); }
-    .results-panel.classic:hover { box-shadow: 0 24px 45px -18px rgba(100,181,246,0.4); }
-    .results-panel.draft { border-color: rgba(167,139,250,0.42); }
-    .results-panel.draft:hover { box-shadow: 0 24px 45px -18px rgba(167,139,250,0.45); }
+    .results-panel.classic { border-color: rgba(170,170,174,0.3); }
+    .results-panel.classic:hover { box-shadow: 0 24px 45px -18px rgba(170,170,174,0.2); }
+    .results-panel.draft { border-color: rgba(191,132,64,0.3); }
+    .results-panel.draft:hover { box-shadow: 0 24px 45px -18px rgba(191,132,64,0.2); }
     .results-panel-head {
       display: flex;
       align-items: center;
@@ -201,7 +127,7 @@
       gap: 10px;
       margin-bottom: clamp(14px, 2vw, 18px);
       padding-bottom: clamp(12px, 1.6vw, 14px);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
       flex-wrap: wrap;
     }
     .results-panel-title {
@@ -222,16 +148,16 @@
       font-size: clamp(18px, 2.6vw, 22px);
       border: 1px solid;
     }
-    .results-panel.classic .results-panel-icon { background: rgba(100,181,246,0.15); border-color: rgba(100,181,246,0.5); box-shadow: 0 0 18px rgba(100,181,246,0.35); }
-    .results-panel.draft .results-panel-icon { background: rgba(167,139,250,0.15); border-color: rgba(167,139,250,0.5); box-shadow: 0 0 18px rgba(167,139,250,0.4); }
+    .results-panel.classic .results-panel-icon { background: rgba(170,170,174,0.1); border-color: rgba(170,170,174,0.3); box-shadow: 0 0 18px rgba(170,170,174,0.1); }
+    .results-panel.draft .results-panel-icon { background: rgba(191,132,64,0.1); border-color: rgba(191,132,64,0.3); box-shadow: 0 0 18px rgba(191,132,64,0.15); }
     .results-panel-count {
       font-size: clamp(11px, 1.4vw, 13px);
       font-weight: 800;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
       padding: 4px 12px;
       border-radius: 20px;
-      color: #b8c0e8;
+      color: #AAAAAE;
     }
 
     .results-table {
@@ -244,24 +170,24 @@
       text-align: right;
       font-weight: 800;
       font-size: clamp(11px, 1.5vw, 13px);
-      color: #9fabd6;
+      color: #AAAAAE;
       letter-spacing: 0.4px;
     }
     .results-table thead th:nth-child(2) { text-align: right; }
     .results-table thead th:nth-child(3) { text-align: left; width: 70px; }
     .results-table tbody td {
       padding: clamp(10px, 1.6vw, 13px) clamp(10px, 1.4vw, 14px);
-      background: rgba(255,255,255,0.03);
-      border-top: 1px solid rgba(255,255,255,0.05);
-      border-bottom: 1px solid rgba(255,255,255,0.05);
+      background: rgba(255,255,255,0.02);
+      border-top: 1px solid rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
       vertical-align: middle;
       transition: background 0.2s;
     }
-    .results-table tbody tr:hover td { background: rgba(120,100,220,0.14); }
+    .results-table tbody tr:hover td { background: rgba(191,132,64,0.08); }
     .results-table tbody td:first-child {
       border-top-right-radius: 14px;
       border-bottom-right-radius: 14px;
-      border-right: 1px solid rgba(255,255,255,0.05);
+      border-right: 1px solid rgba(255,255,255,0.03);
       width: 68px;
       text-align: center;
     }
@@ -272,7 +198,7 @@
     .results-table tbody td:last-child {
       border-top-left-radius: 14px;
       border-bottom-left-radius: 14px;
-      border-left: 1px solid rgba(255,255,255,0.05);
+      border-left: 1px solid rgba(255,255,255,0.03);
       text-align: left;
     }
     .week-chip {
@@ -285,10 +211,10 @@
       border-radius: 12px;
       font-weight: 900;
       font-size: clamp(13px, 1.8vw, 15px);
-      background: rgba(130,110,255,0.15);
-      border: 1px solid rgba(160,140,255,0.4);
-      color: #c9bcff;
-      box-shadow: 0 0 14px rgba(130,100,255,0.25);
+      background: rgba(191,132,64,0.1);
+      border: 1px solid rgba(191,132,64,0.25);
+      color: #BF8440;
+      box-shadow: 0 0 14px rgba(191,132,64,0.1);
     }
     .result-medal {
       display: inline-flex;
@@ -303,44 +229,77 @@
     }
     .result-medal:hover { transform: scale(1.1); }
     .result-medal.gold {
-      background: rgba(255,215,102,0.18);
-      border-color: rgba(255,215,102,0.7);
-      box-shadow: 0 0 22px rgba(255,200,80,0.4), inset 0 0 12px rgba(255,200,80,0.2);
+      background: rgba(191,132,64,0.15);
+      border-color: rgba(191,132,64,0.5);
+      box-shadow: 0 0 22px rgba(191,132,64,0.2), inset 0 0 12px rgba(191,132,64,0.1);
     }
     .result-medal.silver {
-      background: rgba(212,212,220,0.15);
-      border-color: rgba(212,212,220,0.6);
-      box-shadow: 0 0 18px rgba(200,200,220,0.28), inset 0 0 10px rgba(200,200,220,0.15);
+      background: rgba(170,170,174,0.1);
+      border-color: rgba(170,170,174,0.4);
+      box-shadow: 0 0 18px rgba(170,170,174,0.15), inset 0 0 10px rgba(170,170,174,0.1);
     }
     .result-medal.bronze {
-      background: rgba(205,155,106,0.18);
-      border-color: rgba(205,155,106,0.65);
-      box-shadow: 0 0 20px rgba(205,155,106,0.35), inset 0 0 10px rgba(205,155,106,0.18);
+      background: rgba(127,114,101,0.15);
+      border-color: rgba(127,114,101,0.5);
+      box-shadow: 0 0 20px rgba(127,114,101,0.2), inset 0 0 10px rgba(127,114,101,0.1);
     }
     .results-table .player-with-flag { justify-content: flex-start; }
 
     /* ============ مقایسه بازیکنان ============ */
     .cmp-selects { display:grid; grid-template-columns: 1fr auto 1fr; gap: clamp(10px,2vw,18px); align-items:center; }
     .cmp-selects .filter-select { width:100%; min-width:0; }
-    .vs-badge { font-size: clamp(20px,3.5vw,30px); font-weight:900; color:#ffd966; text-shadow:0 0 24px rgba(255,200,80,0.85); letter-spacing:2px; }
+    .vs-badge { font-size: clamp(20px,3.5vw,30px); font-weight:900; color:#BF8440; text-shadow:0 0 24px rgba(191,132,64,0.6); letter-spacing:2px; }
     .cmp-heads { display:grid; grid-template-columns: 1fr 1fr; gap: clamp(12px,2vw,18px); margin: clamp(16px,2.5vw,22px) 0; }
     .cmp-head { border-radius: clamp(18px,3vw,24px); padding: clamp(14px,2.2vw,20px); text-align:center; border:1px solid; transition:0.3s; }
-    .cmp-head.a { background: linear-gradient(160deg, rgba(90,70,200,0.3), rgba(40,30,90,0.5)); border-color: rgba(150,125,255,0.6); box-shadow: 0 0 32px rgba(130,100,255,0.28); }
-    .cmp-head.b { background: linear-gradient(160deg, rgba(210,150,40,0.25), rgba(70,45,10,0.5)); border-color: rgba(255,205,110,0.55); box-shadow: 0 0 32px rgba(255,190,70,0.22); }
+    .cmp-head.a { background: linear-gradient(160deg, rgba(127,114,101,0.2), rgba(50,45,39,0.4)); border-color: rgba(170,170,174,0.3); box-shadow: 0 0 32px rgba(170,170,174,0.1); }
+    .cmp-head.b { background: linear-gradient(160deg, rgba(191,132,64,0.15), rgba(50,45,39,0.4)); border-color: rgba(191,132,64,0.4); box-shadow: 0 0 32px rgba(191,132,64,0.15); }
     .cmp-head-name { font-weight:900; font-size: clamp(16px,2.6vw,22px); display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; }
     .cmp-head-pts { font-size: clamp(24px,4vw,34px); font-weight:900; margin-top:6px; }
-    .cmp-head.a .cmp-head-pts { color:#c4b5ff; text-shadow:0 0 20px rgba(160,130,255,0.8); }
-    .cmp-head.b .cmp-head-pts { color:#ffd966; text-shadow:0 0 20px rgba(255,200,80,0.8); }
-    .cmp-head-sub { font-size: clamp(11px,1.5vw,13px); color:#b8c0e8; font-weight:700; margin-top:4px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
-    .cmp-row { display:grid; grid-template-columns: 1fr auto 1fr; gap: clamp(8px,1.5vw,14px); align-items:center; padding: clamp(9px,1.5vw,12px) 0; border-bottom:1px solid rgba(255,255,255,0.06); }
+    .cmp-head.a .cmp-head-pts { color:#E2E1EB; text-shadow:0 0 20px rgba(170,170,174,0.5); }
+    .cmp-head.b .cmp-head-pts { color:#BF8440; text-shadow:0 0 20px rgba(191,132,64,0.5); }
+    .cmp-head-sub { font-size: clamp(11px,1.5vw,13px); color:#AAAAAE; font-weight:700; margin-top:4px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+    .cmp-row { display:grid; grid-template-columns: 1fr auto 1fr; gap: clamp(8px,1.5vw,14px); align-items:center; padding: clamp(9px,1.5vw,12px) 0; border-bottom:1px solid rgba(255,255,255,0.05); }
     .cmp-row:last-child { border-bottom:none; }
     .cmp-side { display:flex; flex-direction:column; gap:6px; align-items:center; }
-    .cmp-val { font-weight:900; font-size: clamp(14px,2.1vw,18px); color:#e8ecff; }
-    .cmp-val.win { color:#4ade80; text-shadow:0 0 14px rgba(74,222,128,0.6); }
-    .cmp-label { font-size: clamp(11px,1.5vw,13px); font-weight:800; color:#a9b4dd; text-align:center; white-space:nowrap; padding: 0 8px; }
-    .bar-track { width:100%; max-width: 230px; height:9px; border-radius:10px; background: rgba(255,255,255,0.07); overflow:hidden; }
+    .cmp-val { font-weight:900; font-size: clamp(14px,2.1vw,18px); color:#E2E1EB; }
+    .cmp-val.win { color:#BF8440; text-shadow:0 0 14px rgba(191,132,64,0.5); }
+    .cmp-label { font-size: clamp(11px,1.5vw,13px); font-weight:800; color:#AAAAAE; text-align:center; white-space:nowrap; padding: 0 8px; }
+    .bar-track { width:100%; max-width: 230px; height:9px; border-radius:10px; background: rgba(255,255,255,0.05); overflow:hidden; }
     .bar-fill { height:100%; border-radius:10px; transition: width .7s cubic-bezier(.2,.9,.3,1); }
-    .cmp-verdict { text-align:center; font-weight:800; font-size: clamp(13px,2vw,17px); color:#e9e4ff; background: rgba(130,110,255,0.12); border:1px solid rgba(160,140,255,0.35); border-radius: 20px; padding: clamp(12px,2vw,16px); margin-top: clamp(14px,2vw,18px); line-height:1.9; }
+    .cmp-verdict { text-align:center; font-weight:800; font-size: clamp(13px,2vw,17px); color:#E2E1EB; background: rgba(191,132,64,0.1); border:1px solid rgba(191,132,64,0.2); border-radius: 20px; padding: clamp(12px,2vw,16px); margin-top: clamp(14px,2vw,18px); line-height:1.9; }
+
+    /* ============ اخبار لیگ ============ */
+    .news-section {
+      background: linear-gradient(145deg, rgba(50, 45, 39, 0.9), rgba(38, 34, 30, 0.95));
+      border: 1px solid rgba(191, 132, 64, 0.4);
+      border-radius: clamp(20px, 3vw, 30px);
+      padding: clamp(16px, 2.5vw, 24px);
+      margin-bottom: clamp(24px, 3vw, 32px);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 15px 30px -10px rgba(0,0,0,0.8), inset 0 0 20px rgba(191,132,64,0.05);
+    }
+    .news-section::before {
+      content: ""; position: absolute; top: 0; right: 0; width: 4px; height: 100%;
+      background: linear-gradient(to bottom, #BF8440, transparent); border-radius: 4px;
+    }
+    .news-header {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+      font-size: clamp(16px, 2.2vw, 20px); font-weight: 900; color: #BF8440;
+      text-shadow: 0 0 10px rgba(191,132,64,0.3);
+    }
+    .news-list { display: flex; flex-direction: column; gap: 12px; }
+    .news-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: rgba(127, 114, 101, 0.1);
+      padding: 12px 16px; border-radius: 16px;
+      border: 1px solid rgba(170, 170, 174, 0.1);
+      transition: transform 0.2s, background 0.2s;
+    }
+    .news-item:hover { transform: translateX(-5px); background: rgba(127, 114, 101, 0.2); }
+    .news-icon { font-size: 20px; filter: drop-shadow(0 0 8px rgba(191,132,64,0.5)); }
+    .news-text { font-size: clamp(13px, 1.8vw, 15px); font-weight: 700; color: #E2E1EB; line-height: 1.7; }
+    .news-text strong { color: #BF8440; }
 
     @media (max-width: 900px) {
       .league-results-grid { grid-template-columns: 1fr; }
@@ -352,7 +311,6 @@
       .cmp-label { font-size: 10px; }
     }
     @media (max-width: 480px) {
-      .kpi-grid { grid-template-columns: 1fr; }
       .kpi-card { padding: 14px; }
       .results-panel { padding: 14px; }
       .results-table thead th:nth-child(3) { width: 60px; }
@@ -378,15 +336,34 @@
   </header>
 
   <div class="hunger-banner glass">
-    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم برنز‌دزد</span> <span class="hunger-num">۱</span> <span class="hunger-label">هفته</span></div>
-    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم نقره‌دزد</span> <span class="hunger-num">۱۱</span> <span class="hunger-label">هفته</span></div>
-    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم طلا‌دزد</span> <span class="hunger-num">۲۱</span> <span class="hunger-label">هفته</span></div>
+    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم برنز‌دزد</span> <span class="hunger-num">۰</span> <span class="hunger-label">هفته</span></div>
+    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم نقره‌دزد</span> <span class="hunger-num">۱۰</span> <span class="hunger-label">هفته</span></div>
+    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم طلا‌دزد</span> <span class="hunger-num">۲۰</span> <span class="hunger-label">هفته</span></div>
   </div>
 
   <div id="page-home" class="page-section">
     <div class="hero-card">
       <div class="hero-season">فصل ۱۴۰۵-۱۴۰۶</div>
-      <div class="hero-week">هفته ۹ ام</div>
+      <div class="hero-week">هفته ۱۰ ام</div>
+    </div>
+
+    <!-- بخش اخبار جدید -->
+    <div class="news-section">
+      <div class="news-header"><span>📢</span> آخرین اخبار چیپ‌ها</div>
+      <div class="news-list">
+        <div class="news-item">
+          <span class="news-icon">🔔</span>
+          <div class="news-text">چیپ نجات <strong>سید امیررضا صالحی</strong> برای هفته ۱۱ فعال شد.</div>
+        </div>
+        <div class="news-item">
+          <span class="news-icon">🥇</span>
+          <div class="news-text">سید امیرعلی علوی با زدن چیپ ناجی، طلای اول خودش را دشت کرد.</div>
+        </div>
+        <div class="news-item">
+          <span class="news-icon">💥</span>
+          <div class="news-text">دوئل نقره‌ای <strong>حسین مرانی</strong> شکست خورد و او با یک شکست سنگین، نقره خودش را هم از دست داد.</div>
+        </div>
+      </div>
     </div>
 
     <div class="section-title"><span class="icon-badge">🔥</span> برترین‌های آخرین هفته</div>
@@ -396,7 +373,7 @@
       <div class="overall-leader-inner">
         <div class="overall-leader-label">👑 صدرنشین کل لیگ</div>
         <div class="overall-leader-name"><span class="overall-leader-flag">🇬🇹</span><span>حسین مرانی</span></div>
-        <div class="overall-leader-points">۳۰ امتیاز</div>
+        <div class="overall-leader-points">۳۱ امتیاز</div>
       </div>
     </div>
 
@@ -421,11 +398,8 @@
   <div id="page-details" class="page-section" style="display:none;">
     <div class="hero-card">
       <div class="hero-week" style="font-size:clamp(28px, 5vw, 38px);">📋 جزئیات نتایج هفتگی</div>
-      <div class="hero-season">فصل ۱۴۰۵-۱۴۰۶ — نگاهی عمیق به ۹ هفته گذشته</div>
+      <div class="hero-season">فصل ۱۴۰۵-۱۴۰۶ — نگاهی عمیق به ۱۰ هفته گذشته</div>
     </div>
-
-    <div class="section-title"><span class="icon-badge">💡</span> جالب‌ترین فکت‌های فصل</div>
-    <div class="kpi-grid" id="kpiGrid"></div>
 
     <div class="section-title"><span class="icon-badge">📅</span> نتایج کامل هفته به هفته</div>
     <div class="league-results-grid">
@@ -433,7 +407,7 @@
       <div class="results-panel draft" id="draftResultsPanel"></div>
     </div>
 
-    <div style="text-align:center; color:#7e8ab8; font-size: clamp(11px,1.5vw,13px); font-weight:700; margin-top: clamp(16px,2.5vw,22px); line-height:1.9;">
+    <div style="text-align:center; color:#AAAAAE; font-size: clamp(11px,1.5vw,13px); font-weight:700; margin-top: clamp(16px,2.5vw,22px); line-height:1.9;">
       🥇 طلا = ۴ امتیاز &nbsp;|&nbsp; 🥈 نقره = ۲ امتیاز &nbsp;|&nbsp; 🥉 برنز = ۱ امتیاز
     </div>
   </div>
@@ -463,16 +437,16 @@
     <div class="hero-card"><div class="hero-week" style="font-size:clamp(28px, 5vw, 38px);">⚔️ دوئل‌ها</div><div class="hero-season">فصل ۱۴۰۵-۱۴۰۶</div></div>
     <div class="glass" style="padding:clamp(16px, 2.5vw, 25px);">
       <div class="section-title"><span class="icon-badge">⚔️</span> نتایج دوئل‌ها</div>
-      <div id="duelContent" style="text-align:center; padding:clamp(24px,4vw,30px); color:#b3c0ea;">
-        <div style="background:rgba(40,50,80,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(255,215,120,0.3);">
+      <div id="duelContent" style="text-align:center; padding:clamp(24px,4vw,30px); color:#E2E1EB;">
+        <div style="background:rgba(50,45,39,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(191,132,64,0.2);">
           <span class="duel-player">🇬🇹 حسین مرانی</span> <span class="duel-score">۲</span> — <span class="duel-score">۰</span> <span class="duel-player">🇨🇼 مازیار رضایی</span>
           <div class="duel-winner" style="margin-top:10px;">🏆 برنده: حسین مرانی</div>
         </div>
-        <div style="background:rgba(40,50,80,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(255,215,120,0.3);">
+        <div style="background:rgba(50,45,39,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(191,132,64,0.2);">
           <span class="duel-player">🇻🇮 نوید جهانی</span> <span class="duel-score">۱</span> — <span class="duel-score">۱</span> <span class="duel-player">🇳🇴 مهدی علی محمدی</span>
-          <div class="duel-winner" style="margin-top:10px; color:#ffd966;">🍌 برنده موز: نوید جهانی</div>
+          <div class="duel-winner" style="margin-top:10px; color:#BF8440;">🍌 برنده موز: نوید جهانی</div>
         </div>
-        <div style="background:rgba(40,50,80,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(255,215,120,0.3);">
+        <div style="background:rgba(50,45,39,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(191,132,64,0.2);">
           <span class="duel-player">🇬🇹 حسین مرانی</span> <span class="duel-score">۰</span> — <span class="duel-score">۲</span> <span class="duel-player">🇨🇼 مازیار رضایی</span>
           <div class="duel-winner" style="margin-top:10px;">🏆 برنده: مازیار رضایی</div>
         </div>
@@ -497,53 +471,53 @@
     <div class="glass" style="padding: clamp(16px, 2.5vw, 24px);"><div class="section-title"><span class="icon-badge">📊</span> رکوردهای تمام دوران</div><div class="table-wrap"><table class="medal-table" style="min-width:600px;"><thead><tr><th>رکورد</th><th>بازیکن</th><th>امتیاز</th></tr></thead><tbody id="recordsBody"></tbody></table></div></div>
   </div>
 
-  <div class="footer-note">طراحی و توسعه سید امیررضا صالحی امیری — نسخه ۴.۶</div>
+  <div class="footer-note">طراحی و توسعه سید امیررضا صالحی امیری — نسخه ۴.۸</div>
 </div>
 
 <script>
   (function() {
-    // ===== داده‌های جدول نهایی مجموع دو لیگ (بر اساس خروجی جدید) =====
+    // ===== داده‌های جدول نهایی مجموع دو لیگ (بر اساس خروجی جدید هفته ۱۰) =====
     const overallData = [
-      { name: 'حسین مرانی', flag: '🇬🇹', gold: 7, silver: 1, bronze: 0, points: 30 },
-      { name: 'نوید جهانی', flag: '🇻🇮', gold: 3, silver: 2, bronze: 3, points: 19 },
-      { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 1, silver: 5, bronze: 4, points: 18 },
-      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 3, silver: 2, bronze: 2, points: 18 },
-      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 2, silver: 3, bronze: 1, points: 15 },
-      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 2, silver: 3, bronze: 0, points: 14 },
-      { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 0, silver: 2, bronze: 4, points: 8 },
-      { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 1, silver: 0, bronze: 2, points: 6 },
-      { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 1, silver: 0, bronze: 2, points: 6 }
+      { name: 'حسین مرانی', flag: '🇬🇹', gold: 7, silver: 1, bronze: 1, points: 31 },
+      { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 1, silver: 6, bronze: 5, points: 21 },
+      { name: 'نوید جهانی', flag: '🇻🇮', gold: 3, silver: 2, bronze: 2, points: 18 },
+      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 3, silver: 2, bronze: 1, points: 17 },
+      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 2, silver: 4, bronze: 1, points: 17 },
+      { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 3, silver: 0, bronze: 2, points: 14 },
+      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 2, silver: 3, bronze: -1, points: 13 },
+      { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 1, silver: 2, bronze: 4, points: 12 },
+      { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 1, silver: 0, bronze: 1, points: 5 }
     ];
 
     // ===== داده‌های جدول کلاسیک (با جریمه) =====
     const classicData = [
-      { name: 'حسین مرانی', flag: '🇬🇹', gold: 4, silver: 1, bronze: 0, penG: 0, penS: 0, penB: 0, finalG: 4, finalS: 1, finalB: 0, points: 18 },
-      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 2, silver: 1, bronze: 0, penG: 0, penS: 0, penB: 0, finalG: 2, finalS: 1, finalB: 0, points: 10 },
-      { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 0, silver: 4, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 4, finalB: 1, points: 9 },
-      { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 1, silver: 0, bronze: 2, penG: 0, penS: 0, penB: 0, finalG: 1, finalS: 0, finalB: 2, points: 6 },
-      { name: 'نوید جهانی', flag: '🇻🇮', gold: 1, silver: 0, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 1, finalS: 0, finalB: 1, points: 5 },
-      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 1, silver: 0, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 1, finalS: 0, finalB: 1, points: 5 },
+      { name: 'حسین مرانی', flag: '🇬🇹', gold: 4, silver: 1, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 4, finalS: 1, finalB: 1, points: 19 },
+      { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 0, silver: 5, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 5, finalB: 1, points: 11 },
+      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 2, silver: 1, bronze: 0, penG: 0, penS: 0, penB: -1, finalG: 2, finalS: 1, finalB: -1, points: 9 },
+      { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 1, silver: 0, bronze: 2, penG: 0, penS: 0, penB: -1, finalG: 1, finalS: 0, finalB: 1, points: 5 },
+      { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 1, silver: 0, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 1, finalS: 0, finalB: 1, points: 5 },
       { name: 'مازیار رضایی', flag: '🇨🇼', gold: 0, silver: 2, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 2, finalB: 1, points: 5 },
       { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 0, silver: 1, bronze: 2, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 1, finalB: 2, points: 4 },
-      { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 0, silver: 0, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 0, finalB: 1, points: 1 }
+      { name: 'نوید جهانی', flag: '🇻🇮', gold: 1, silver: 0, bronze: 1, penG: 0, penS: 0, penB: -1, finalG: 1, finalS: 0, finalB: 0, points: 4 },
+      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 1, silver: 0, bronze: 1, penG: 0, penS: 0, penB: -1, finalG: 1, finalS: 0, finalB: 0, points: 4 }
     ];
 
     // ===== داده‌های جدول درفت =====
     const draftData = [
+      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 3, silver: 1, bronze: 0, points: 14 },
       { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 2, silver: 2, bronze: 1, points: 13 },
-      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 3, silver: 0, bronze: 0, points: 12 },
       { name: 'حسین مرانی', flag: '🇬🇹', gold: 2, silver: 1, bronze: 0, points: 10 },
-      { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 1, silver: 1, bronze: 3, points: 9 },
+      { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 1, silver: 1, bronze: 4, points: 10 },
+      { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 2, silver: 0, bronze: 1, points: 9 },
       { name: 'نوید جهانی', flag: '🇻🇮', gold: 0, silver: 2, bronze: 2, points: 6 },
-      { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 1, silver: 0, bronze: 1, points: 5 },
-      { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 0, silver: 1, bronze: 2, points: 4 },
       { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 0, silver: 2, bronze: 0, points: 4 },
+      { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 0, silver: 1, bronze: 2, points: 4 },
       { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 0, silver: 0, bronze: 0, points: 0 }
     ];
 
     const chipsData = [
       { name: 'مهدی علی محمدی', flag: '🇳🇴', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
-      { name: 'سید امیرعلی علوی', flag: '🇫🇷', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
+      { name: 'سید امیرعلی علوی', flag: '🇫🇷', asc: false, mirror: false, duel: false, duelSilver: false, savior: true },
       { name: 'نوید جهانی', flag: '🇻🇮', asc: false, mirror: true, duel: true, duelSilver: false, savior: false },
       { name: 'هاتف کیابخت', flag: '🇨🇮', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
       { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
@@ -608,14 +582,14 @@
     // چیپ‌ها
     const chipsBody = document.getElementById('chipsTableBody');
     chipsData.forEach((p,i) => {
-      const tick = (val) => val ? '<span style="color:#4ade80; font-size:1.3em;">✔</span>' : '<span style="color:#ff6b6b; font-size:1.3em;">✖</span>';
+      const tick = (val) => val ? '<span style="color:#BF8440; font-size:1.3em;">✔</span>' : '<span style="color:#7F7265; font-size:1.3em;">✖</span>';
       chipsBody.innerHTML += `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${tick(p.asc)}</td><td>${tick(p.mirror)}</td><td>${tick(p.duel)}</td><td>${tick(p.duelSilver)}</td><td>${tick(p.savior)}</td></tr>`;
     });
 
     // گمبیت‌ها
     const gambitBody = document.getElementById('gambitTableBody');
     gambitData.forEach((p,i) => {
-      const tick = (val) => val ? '<span style="color:#4ade80; font-size:1.2em;">✔</span>' : '<span style="color:#ff6b6b; font-size:1.2em;">✖</span>';
+      const tick = (val) => val ? '<span style="color:#BF8440; font-size:1.2em;">✔</span>' : '<span style="color:#7F7265; font-size:1.2em;">✖</span>';
       gambitBody.innerHTML += `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${tick(p.stage1)}</td><td>${tick(p.stage2)}</td><td>${tick(p.stage3)}</td></tr>`;
     });
 
@@ -691,7 +665,7 @@
 (function(){
   'use strict';
 
-  // ===== WEEKLY data updated to week 9 =====
+  // ===== WEEKLY data updated to week 10 =====
   const WEEKLY = [
     // هفته ۱
     { w:1, l:'draft',   p:'فاطمه محمدزاده',              g:1, s:0, b:0 },
@@ -754,13 +728,21 @@
     { w:8, l:'draft',   p:'مازیار رضایی',                g:1, s:0, b:0 },
     { w:8, l:'draft',   p:'نوید جهانی',                  g:0, s:1, b:0 },
     { w:8, l:'draft',   p:'سید امیرعلی علوی',            g:0, s:0, b:1 },
-    // هفته ۹ (جدید)
+    // هفته ۹
     { w:9, l:'classic', p:'هاتف کیابخت',                 g:1, s:0, b:0 },
     { w:9, l:'classic', p:'مازیار رضایی',                g:0, s:1, b:0 },
     { w:9, l:'classic', p:'محمدحسین اکبری',              g:0, s:0, b:1 },
     { w:9, l:'draft',   p:'مهدی علی محمدی',              g:1, s:0, b:0 },
     { w:9, l:'draft',   p:'فاطمه محمدزاده',              g:0, s:1, b:0 },
-    { w:9, l:'draft',   p:'نوید جهانی',                  g:0, s:0, b:1 }
+    { w:9, l:'draft',   p:'نوید جهانی',                  g:0, s:0, b:1 },
+    // هفته ۱۰
+    { w:10, l:'classic', p:'محمدحسین اکبری',             g:1, s:0, b:0 },
+    { w:10, l:'classic', p:'مهدی علی محمدی',             g:0, s:1, b:0 },
+    { w:10, l:'classic', p:'حسین مرانی',                 g:0, s:0, b:1 },
+    { w:10, l:'draft',   p:'محمدحسین اکبری',             g:1, s:0, b:0 },
+    { w:10, l:'draft',   p:'مازیار رضایی',               g:0, s:1, b:0 },
+    { w:10, l:'draft',   p:'مهدی علی محمدی',             g:0, s:0, b:1 },
+    { w:10, l:'',        p:'سید امیرعلی علوی',           g:1, s:0, b:0, chip: true }
   ];
 
   const FLAGS = {
@@ -776,27 +758,27 @@
   };
   const PLAYERS = Object.keys(FLAGS);
 
-  // ===== داده‌های رسمی به‌روز شده =====
+  // ===== داده‌های رسمی به‌روز شده هفته ۱۰ =====
   const OFFICIAL = {
-    'حسین مرانی':              { g:7, s:1, b:0, pts:30 },
-    'نوید جهانی':              { g:3, s:2, b:3, pts:19 },
-    'مهدی علی محمدی':          { g:1, s:5, b:4, pts:18 },
-    'فاطمه محمدزاده':          { g:3, s:2, b:2, pts:18 },
-    'مازیار رضایی':            { g:2, s:3, b:1, pts:15 },
-    'سید امیررضا صالحی امیری': { g:2, s:3, b:0, pts:14 },
-    'سید امیرعلی علوی':        { g:0, s:2, b:4, pts:8 },
-    'هاتف کیابخت':             { g:1, s:0, b:2, pts:6 },
-    'محمدحسین اکبری':          { g:1, s:0, b:2, pts:6 }
+    'حسین مرانی':              { g:7, s:1, b:1, pts:31 },
+    'مهدی علی محمدی':          { g:1, s:6, b:5, pts:21 },
+    'نوید جهانی':              { g:3, s:2, b:2, pts:18 },
+    'فاطمه محمدزاده':          { g:3, s:2, b:1, pts:17 },
+    'مازیار رضایی':            { g:2, s:4, b:1, pts:17 },
+    'محمدحسین اکبری':          { g:3, s:0, b:2, pts:14 },
+    'سید امیررضا صالحی امیری': { g:2, s:3, b:-1, pts:13 },
+    'سید امیرعلی علوی':        { g:1, s:2, b:4, pts:12 },
+    'هاتف کیابخت':             { g:1, s:0, b:1, pts:5 }
   };
   const OFFICIAL_CLASSIC = {
-    'حسین مرانی': 18, 'سید امیررضا صالحی امیری': 10, 'مهدی علی محمدی': 9,
-    'هاتف کیابخت': 6, 'نوید جهانی': 5, 'فاطمه محمدزاده': 5,
-    'مازیار رضایی': 5, 'سید امیرعلی علوی': 4, 'محمدحسین اکبری': 1
+    'حسین مرانی': 19, 'مهدی علی محمدی': 11, 'سید امیررضا صالحی امیری': 9,
+    'هاتف کیابخت': 5, 'محمدحسین اکبری': 5, 'مازیار رضایی': 5,
+    'سید امیرعلی علوی': 4, 'نوید جهانی': 4, 'فاطمه محمدزاده': 4
   };
   const OFFICIAL_DRAFT = {
-    'فاطمه محمدزاده': 13, 'مازیار رضایی': 12, 'حسین مرانی': 10,
-    'مهدی علی محمدی': 9, 'نوید جهانی': 6, 'محمدحسین اکبری': 5,
-    'سید امیرعلی علوی': 4, 'سید امیررضا صالحی امیری': 4, 'هاتف کیابخت': 0
+    'مازیار رضایی': 14, 'فاطمه محمدزاده': 13, 'حسین مرانی': 10,
+    'مهدی علی محمدی': 10, 'محمدحسین اکبری': 9, 'نوید جهانی': 6,
+    'سید امیررضا صالحی امیری': 4, 'سید امیرعلی علوی': 4, 'هاتف کیابخت': 0
   };
 
   // رتبه‌ها: امتیاز → طلا → نقره → برنز
@@ -809,7 +791,7 @@
   })();
 
   const ALL_WEEKS = Array.from(new Set(WEEKLY.map(r => r.w))).sort((a,b)=>a-b);
-  const LAST_WEEK = ALL_WEEKS[ALL_WEEKS.length - 1]; // 9
+  const LAST_WEEK = ALL_WEEKS[ALL_WEEKS.length - 1]; // 10
 
   function fa(n){
     const s = String(n);
@@ -879,64 +861,6 @@
 
     html += '</div>';
     host.innerHTML = html;
-  }
-
-  // ============ فکت‌های جالب ============
-  function renderKPIs(){
-    const host = document.getElementById('kpiGrid');
-    if (!host) return;
-
-    let bestWeekPts = -1, bestWeekName = '', bestWeekNum = 0, bestWeekDetail = '';
-    PLAYERS.forEach(n => {
-      ALL_WEEKS.forEach(w => {
-        const entries = WEEKLY.filter(r => r.w === w && r.p === n);
-        const tot = entries.reduce((s,r) => s + ptsOf(r), 0);
-        if (tot > bestWeekPts) {
-          bestWeekPts = tot;
-          bestWeekName = n;
-          bestWeekNum = w;
-          bestWeekDetail = entries.map(r => (r.g>0?'🥇':'') + (r.s>0?'🥈':'') + (r.b>0?'🥉':'')).join(' ');
-        }
-      });
-    });
-
-    let kingName = '', kingGold = -1;
-    PLAYERS.forEach(n => {
-      if (OFFICIAL[n].g > kingGold) { kingGold = OFFICIAL[n].g; kingName = n; }
-    });
-
-    let medalKingName = '', medalKingTotal = -1;
-    PLAYERS.forEach(n => {
-      const total = OFFICIAL[n].g + OFFICIAL[n].s + OFFICIAL[n].b;
-      if (total > medalKingTotal) { medalKingTotal = total; medalKingName = n; }
-    });
-
-    const cards = [
-      {
-        cls:'gold', icon:'👑', label:'پادشاه طلا',
-        value: pName(kingName),
-        sub: 'با <strong>' + fa(kingGold) + ' طلا</strong> در ۹ هفته — بهترین طلاجمع‌کن فصل'
-      },
-      {
-        cls:'blue', icon:'💎', label:'بهترین هفتهٔ یک بازیکن',
-        value: pName(bestWeekName),
-        sub: '<strong>' + fa(bestWeekPts) + ' امتیاز</strong> در هفته ' + fa(bestWeekNum) + ' — ' + bestWeekDetail
-      },
-      {
-        cls:'purple', icon:'🏆', label:'رکورددار بیشترین مدال',
-        value: pName(medalKingName),
-        sub: 'در مجموع <strong>' + fa(medalKingTotal) + ' مدال</strong> (طلا + نقره + برنز) در این فصل'
-      }
-    ];
-
-    host.innerHTML = cards.map(c =>
-      '<div class="kpi-card ' + c.cls + '">' +
-        '<span class="kpi-icon">' + c.icon + '</span>' +
-        '<div class="kpi-label">' + c.label + '</div>' +
-        '<div class="kpi-value">' + c.value + '</div>' +
-        '<div class="kpi-sub">' + c.sub + '</div>' +
-      '</div>'
-    ).join('');
   }
 
   function renderLeagueTable(leagueKey){
@@ -1086,12 +1010,12 @@
         '<div class="cmp-row">' +
           '<div class="cmp-side">' +
             '<div class="cmp-val' + aWin + '">' + m.fmt(m.a) + '</div>' +
-            '<div class="bar-track"><div class="bar-fill" style="width:' + wa.toFixed(1) + '%; background: linear-gradient(90deg,#7c5cff,#a78bfa);"></div></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + wa.toFixed(1) + '%; background: linear-gradient(90deg,#7F7265,#AAAAAE);"></div></div>' +
           '</div>' +
           '<div class="cmp-label">' + m.label + '</div>' +
           '<div class="cmp-side">' +
             '<div class="cmp-val' + bWin + '">' + m.fmt(m.b) + '</div>' +
-            '<div class="bar-track"><div class="bar-fill" style="width:' + wb.toFixed(1) + '%; background: linear-gradient(90deg,#ffb84d,#ffd966);"></div></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + wb.toFixed(1) + '%; background: linear-gradient(90deg,#BF8440,#d9a86a);"></div></div>' +
           '</div>' +
         '</div>';
     });
@@ -1106,16 +1030,16 @@
         if (pa === 0 && pb === 0) return;
 
         let verdict;
-        if (pa > pb) verdict = '<span style="color:#4ade80; font-weight:800;">' + (FLAGS[nameA]||'') + ' ' + nameA + '</span>';
-        else if (pb > pa) verdict = '<span style="color:#4ade80; font-weight:800;">' + (FLAGS[nameB]||'') + ' ' + nameB + '</span>';
-        else verdict = '<span style="color:#ffd966; font-weight:800;">🤝 مساوی</span>';
+        if (pa > pb) verdict = '<span style="color:#BF8440; font-weight:800;">' + (FLAGS[nameA]||'') + ' ' + nameA + '</span>';
+        else if (pb > pa) verdict = '<span style="color:#BF8440; font-weight:800;">' + (FLAGS[nameB]||'') + ' ' + nameB + '</span>';
+        else verdict = '<span style="color:#AAAAAE; font-weight:800;">🤝 مساوی</span>';
 
         weekRows +=
           '<tr>' +
             '<td>هفته ' + fa(w) + '</td>' +
             '<td><span class="league-tag ' + (l||'classic') + '">' + (LEAGUE_LABEL[l]||'ویژه') + '</span></td>' +
-            '<td>' + medalLine(mA) + ' <span style="color:#8c98c6; font-weight:700;">(' + fa(pa) + ')</span></td>' +
-            '<td>' + medalLine(mB) + ' <span style="color:#8c98c6; font-weight:700;">(' + fa(pb) + ')</span></td>' +
+            '<td>' + medalLine(mA) + ' <span style="color:#AAAAAE; font-weight:700;">(' + fa(pa) + ')</span></td>' +
+            '<td>' + medalLine(mB) + ' <span style="color:#AAAAAE; font-weight:700;">(' + fa(pb) + ')</span></td>' +
             '<td>' + verdict + '</td>' +
           '</tr>';
       });
@@ -1175,13 +1099,12 @@
             '<tbody>' + weekRows + '</tbody>' +
           '</table>' +
         '</div>' +
-        '<div style="text-align:center; color:#7e8ab8; font-size: clamp(11px,1.5vw,13px); font-weight:700; margin-top:10px;">اعداد داخل پرانتز امتیاز همان هفته است (طلا ۴، نقره ۲، برنز ۱).</div>' +
+        '<div style="text-align:center; color:#AAAAAE; font-size: clamp(11px,1.5vw,13px); font-weight:700; margin-top:10px;">اعداد داخل پرانتز امتیاز همان هفته است (طلا ۴، نقره ۲، برنز ۱).</div>' +
       '</div>';
   }
 
   function initAll(){
     renderPodium();
-    renderKPIs();
     renderDetailsTables();
     buildCompareSelects();
     renderCompare();
