@@ -4,122 +4,692 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
   <title>المپیک فانتزی شمال کشور | فصل ۱۴۰۵-۱۴۰۶</title>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    :root { 
-      --gold: #BF8440; 
-      --silver: #AAAAAE; 
-      --bronze: #7F7265; 
-      --text-light: #E2E1EB; 
-      --text-muted: #AAAAAE;
-      --bg-dark: #322D27; 
-      --bg-darker: #26221E;
-      --accent: #BF8440; 
+    :root {
+      --bg-base: #060810;
+      --bg-surface: #0B1020;
+      --bg-elevated: #131A2E;
+      --violet: #8B5CF6;
+      --violet-bright: #A78BFA;
+      --cyan: #06B6D4;
+      --cyan-bright: #22D3EE;
+      --pink: #EC4899;
+      --gold: #FBBF24;
+      --gold-soft: rgba(251, 191, 36, 0.4);
+      --silver: #CBD5E1;
+      --silver-soft: rgba(203, 213, 225, 0.35);
+      --bronze: #CD7F32;
+      --bronze-soft: rgba(205, 127, 50, 0.4);
+      --text: #E2E8F0;
+      --text-bright: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border-subtle: rgba(148, 163, 184, 0.08);
+      --border-glow: rgba(139, 92, 246, 0.3);
+      --glass-bg: rgba(13, 17, 30, 0.6);
     }
+
     body {
-      font-family: 'Vazirmatn', sans-serif; background: var(--bg-dark); color: var(--text-light); min-height: 100vh; position: relative; overflow-x: hidden;
-      background-image: radial-gradient(circle at 8% 15%, rgba(191,132,64,0.15) 0%, transparent 32%), radial-gradient(circle at 92% 75%, rgba(127,114,101,0.2) 0%, transparent 38%), radial-gradient(circle at 50% 50%, rgba(38,34,30,0.6) 0%, transparent 65%), linear-gradient(160deg, #322D27 0%, #26221E 45%, #1A1714 100%);
+      font-family: 'Vazirmatn', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(139, 92, 246, 0.18) 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 15%, rgba(6, 182, 212, 0.15) 0%, transparent 45%),
+        radial-gradient(ellipse at 50% 95%, rgba(236, 72, 153, 0.12) 0%, transparent 50%),
+        linear-gradient(180deg, #060810 0%, #0A0E1A 60%, #080B14 100%);
       background-attachment: fixed;
     }
-    .bg-glow { position: fixed; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(circle at 25% 20%, rgba(191,132,64,0.15) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(170,170,174,0.1) 0%, transparent 35%); filter: blur(50px); animation: glowPulse 6s ease-in-out infinite alternate; }
-    @keyframes glowPulse { 0% { opacity: 0.45; transform: scale(0.96); } 100% { opacity: 0.9; transform: scale(1.04); } }
-    .container { position: relative; z-index: 2; width: 100%; max-width: 1450px; margin: 0 auto; padding: clamp(12px, 3vw, 28px); }
-    .glass { background: rgba(50, 45, 39, 0.6); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid rgba(170, 170, 174, 0.15); border-radius: clamp(24px,4vw,36px); box-shadow: 0 25px 45px -15px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.02); transition: all 0.3s ease; }
-    .main-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; padding: clamp(14px,2.5vw,20px) clamp(16px,3vw,28px); margin-bottom: clamp(20px,3vw,32px); background: rgba(38, 34, 30, 0.8); border-radius: clamp(28px,5vw,50px); border: 1px solid rgba(191, 132, 64, 0.3); box-shadow: 0 15px 30px -10px rgba(0,0,0,0.8); }
-    .logo { font-weight: 900; font-size: clamp(20px,3.5vw,30px); display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #E2E1EB, #BF8440); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-    .logo-icon { font-size: clamp(28px,5vw,38px); -webkit-text-fill-color: initial; filter: drop-shadow(0 0 14px rgba(191,132,64,0.8)); animation: floatIcon 3s ease-in-out infinite; }
-    @keyframes floatIcon { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-    .nav-pills { display: flex; gap: clamp(6px,1.5vw,10px); flex-wrap: wrap; }
-    .nav-pill { background: rgba(127, 114, 101, 0.3); border: 1px solid rgba(170, 170, 174, 0.3); color: #E2E1EB; padding: clamp(8px,1.5vw,12px) clamp(14px,2.5vw,22px); border-radius: 40px; cursor: pointer; font-weight: 700; font-size: clamp(12px,1.6vw,15px); transition: 0.3s; font-family: 'Vazirmatn', sans-serif; }
-    .nav-pill.active { background: linear-gradient(145deg, #7F7265, #5c5147); border-color: #BF8440; box-shadow: 0 0 25px rgba(191,132,64,0.4); color: #fff; }
-    .nav-pill:hover { background: #5c5147; transform: translateY(-3px); }
-    .hunger-banner { display: flex; justify-content: center; gap: clamp(10px,2vw,20px); flex-wrap: wrap; padding: clamp(10px,2vw,16px) clamp(12px,2.5vw,22px); margin-bottom: clamp(20px,3vw,32px); background: rgba(38, 34, 30, 0.8); border-radius: 40px; border: 1px solid rgba(191, 132, 64, 0.3); }
-    .hunger-item { background: rgba(127, 114, 101, 0.2); border: 1px solid rgba(191, 132, 64, 0.4); border-radius: 40px; padding: clamp(8px,1.5vw,12px) clamp(14px,2.5vw,24px); display: flex; align-items: center; gap: clamp(6px,1vw,10px); font-weight: 700; font-size: clamp(12px,1.7vw,15px); direction: rtl; }
-    .hunger-num { font-weight: 900; font-size: clamp(20px,2.8vw,24px); color: var(--gold); text-shadow: 0 0 18px rgba(191,132,64,0.6); }
-    .hero-card { background: linear-gradient(145deg, rgba(50, 45, 39, 0.8), rgba(38, 34, 30, 0.9)); border: 1px solid rgba(191, 132, 64, 0.3); border-radius: clamp(28px,5vw,42px); padding: clamp(24px,4vw,38px) clamp(14px,3vw,28px); text-align: center; margin-bottom: clamp(24px,3.5vw,34px); box-shadow: 0 25px 45px -20px #000; position: relative; overflow: hidden; }
-    .hero-season { font-size: clamp(15px,2.5vw,19px); font-weight: 700; color: #AAAAAE; }
-    .hero-week { font-size: clamp(32px,7vw,56px); font-weight: 900; background: linear-gradient(135deg, #E2E1EB, #BF8440); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 60px rgba(191,132,64,0.5); margin-top: 5px; }
-    .section-title { font-size: clamp(18px,2.8vw,24px); font-weight: 800; margin-bottom: clamp(14px,2.5vw,20px); display: flex; align-items: center; gap: 10px; color: #E2E1EB; }
-    .icon-badge { width: clamp(36px,5vw,44px); height: clamp(36px,5vw,44px); background: rgba(191, 132, 64, 0.15); border-radius: clamp(14px,2vw,18px); display: inline-flex; align-items: center; justify-content: center; font-size: clamp(18px,3vw,24px); border: 1px solid rgba(191, 132, 64, 0.4); box-shadow: 0 0 20px rgba(191,132,64,0.2); }
-    .overall-leader-premium { background: linear-gradient(150deg, rgba(50, 45, 39, 0.9), rgba(38, 34, 30, 0.95)); border: 2px solid rgba(191, 132, 64, 0.6); border-radius: clamp(28px,5vw,40px); padding: clamp(20px,3vw,32px); margin-bottom: clamp(24px,3vw,32px); text-align: center; box-shadow: 0 0 0 1px rgba(191, 132, 64, 0.15), 0 25px 50px -15px rgba(0,0,0,0.9), 0 0 70px rgba(191,132,64,0.15); position: relative; overflow: hidden; backdrop-filter: blur(20px); }
-    .overall-leader-premium::before { content: ""; position: absolute; inset: -50%; background: conic-gradient(from 180deg at 50% 50%, transparent, rgba(191,132,64,0.2), transparent, rgba(170,170,174,0.1), transparent); animation: rotateGlow 7s linear infinite; z-index: 0; }
-    .overall-leader-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(6px,1.2vw,10px); }
-    .overall-leader-label { font-size: clamp(15px,2.2vw,18px); font-weight: 700; color: #BF8440; }
-    .overall-leader-name { font-size: clamp(26px,5vw,42px); font-weight: 900; color: #fff; text-shadow: 0 0 25px rgba(191,132,64,0.8); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
-    .overall-leader-flag { font-size: clamp(30px,5vw,44px); }
-    .overall-leader-points { font-size: clamp(20px,3.5vw,28px); font-weight: 800; color: var(--gold); text-shadow: 0 0 20px rgba(191,132,64,0.6); background: rgba(191,132,64,0.1); padding: 4px 20px; border-radius: 40px; border: 1px solid rgba(191,132,64,0.3); }
-    .table-wrap { overflow-x: auto; margin: clamp(12px,2vw,18px) 0; border-radius: clamp(18px,3vw,24px); background: rgba(38, 34, 30, 0.5); padding: 4px; border: 1px solid rgba(170, 170, 174, 0.1); -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #BF8440 rgba(50, 45, 39, 0.8); }
-    .medal-table { width: 100%; border-collapse: collapse; font-size: clamp(13px,1.8vw,16px); min-width: 750px; }
-    .medal-table th { background: rgba(50, 45, 39, 0.95); padding: clamp(12px,2vw,16px) clamp(8px,1.5vw,12px); font-weight: 800; color: #AAAAAE; border-bottom: 2px solid #7F7265; white-space: nowrap; }
-    .medal-table td { padding: clamp(10px,1.8vw,14px) clamp(6px,1.2vw,10px); text-align: center; background: rgba(38, 34, 30, 0.6); border-bottom: 1px solid rgba(255,255,255,0.03); white-space: nowrap; transition: 0.2s; }
-    .medal-table tr:hover td { background: rgba(127, 114, 101, 0.3); box-shadow: 0 0 20px rgba(191,132,64,0.1); }
-    .total-points { font-weight: 900; color: #E2E1EB; text-shadow: 0 0 15px rgba(191,132,64,0.5); font-size: clamp(15px,2.2vw,18px); }
-    .flag-icon { font-size: clamp(18px,3vw,22px); margin-left: 5px; }
-    .player-with-flag { display: flex; align-items: center; justify-content: center; gap: clamp(4px,0.8vw,7px); font-weight: 600; }
-    .leader-card { background: rgba(38, 34, 30, 0.8); border-radius: clamp(20px,3.5vw,28px); padding: clamp(16px,2.5vw,22px); backdrop-filter: blur(14px); border: 1px solid rgba(191, 132, 64, 0.2); box-shadow: 0 20px 30px -10px #000; }
-    .leader-header { font-weight: 800; font-size: clamp(17px,2.5vw,20px); margin-bottom: clamp(10px,1.8vw,14px); color: #BF8440; }
-    .leader-row { display: flex; justify-content: space-between; align-items: center; padding: clamp(6px,1vw,9px) 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: clamp(14px,2vw,16px); }
-    .gambit-separator { height: 2px; background: linear-gradient(90deg, transparent, #BF8440, #7F7265, transparent); margin: clamp(25px,4vw,35px) 0 clamp(18px,3vw,25px); box-shadow: 0 0 30px rgba(191,132,64,0.3); }
-    .footer-note { text-align: center; padding: clamp(20px,3vw,28px); margin-top: clamp(20px,3vw,28px); color: #7F7265; font-size: clamp(12px,1.6vw,14px); border-top: 1px solid rgba(170, 170, 174, 0.2); }
-    .leaders-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: clamp(14px,2vw,22px); margin-bottom: clamp(24px,3vw,32px); }
-    @media (max-width: 640px) { .main-header { flex-direction: column; align-items: stretch; text-align: center; } .logo { justify-content: center; } .nav-pills { justify-content: center; } .hunger-banner { flex-direction: column; align-items: stretch; gap: 8px; } .hunger-item { justify-content: center; } .overall-leader-name { font-size: clamp(22px,7vw,32px); } .medal-table { min-width: 700px; } }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 25% 25%, rgba(139, 92, 246, 0.22) 0%, transparent 35%),
+        radial-gradient(circle at 75% 65%, rgba(6, 182, 212, 0.16) 0%, transparent 35%),
+        radial-gradient(circle at 50% 90%, rgba(236, 72, 153, 0.12) 0%, transparent 40%);
+      filter: blur(60px);
+      animation: auroraPulse 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraPulse {
+      0%   { opacity: 0.5; transform: scale(0.94) rotate(-2deg); }
+      100% { opacity: 1;   transform: scale(1.06) rotate(2deg); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1450px;
+      margin: 0 auto;
+      padding: clamp(12px, 3vw, 28px);
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-glow);
+      border-radius: clamp(24px, 4vw, 36px);
+      box-shadow:
+        0 25px 45px -15px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(139, 92, 246, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    /* ===== HEADER ===== */
+    .main-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+      padding: clamp(14px, 2.5vw, 20px) clamp(16px, 3vw, 28px);
+      margin-bottom: clamp(20px, 3vw, 32px);
+      background: rgba(11, 16, 32, 0.75);
+      border-radius: clamp(28px, 5vw, 50px);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      box-shadow:
+        0 15px 30px -10px rgba(0, 0, 0, 0.9),
+        0 0 50px rgba(139, 92, 246, 0.12);
+    }
+
+    .logo {
+      font-weight: 900;
+      font-size: clamp(20px, 3.5vw, 30px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #F8FAFC 0%, #A78BFA 45%, #22D3EE 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo-icon {
+      font-size: clamp(28px, 5vw, 38px);
+      -webkit-text-fill-color: initial;
+      filter: drop-shadow(0 0 16px rgba(139, 92, 246, 0.8));
+      animation: floatIcon 3.2s ease-in-out infinite;
+    }
+
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-7px); }
+    }
+
+    .nav-pills { display: flex; gap: clamp(6px, 1.5vw, 10px); flex-wrap: wrap; }
+
+    .nav-pill {
+      background: rgba(139, 92, 246, 0.08);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      color: #E2E8F0;
+      padding: clamp(8px, 1.5vw, 12px) clamp(14px, 2.5vw, 22px);
+      border-radius: 40px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: clamp(12px, 1.6vw, 15px);
+      transition: 0.3s;
+      font-family: 'Vazirmatn', sans-serif;
+    }
+
+    .nav-pill.active {
+      background: linear-gradient(145deg, #8B5CF6, #6366F1);
+      border-color: #A78BFA;
+      box-shadow: 0 0 28px rgba(139, 92, 246, 0.55);
+      color: #fff;
+    }
+
+    .nav-pill:hover {
+      background: rgba(139, 92, 246, 0.2);
+      transform: translateY(-3px);
+      border-color: rgba(139, 92, 246, 0.5);
+    }
+
+    /* ===== HUNGER BANNER ===== */
+    .hunger-banner {
+      display: flex;
+      justify-content: center;
+      gap: clamp(10px, 2vw, 20px);
+      flex-wrap: wrap;
+      padding: clamp(10px, 2vw, 16px) clamp(12px, 2.5vw, 22px);
+      margin-bottom: clamp(20px, 3vw, 32px);
+      background: rgba(11, 16, 32, 0.75);
+      border-radius: 40px;
+      border: 1px solid rgba(6, 182, 212, 0.25);
+    }
+
+    .hunger-item {
+      background: rgba(6, 182, 212, 0.06);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      border-radius: 40px;
+      padding: clamp(8px, 1.5vw, 12px) clamp(14px, 2.5vw, 24px);
+      display: flex;
+      align-items: center;
+      gap: clamp(6px, 1vw, 10px);
+      font-weight: 700;
+      font-size: clamp(12px, 1.7vw, 15px);
+      direction: rtl;
+      color: #E2E8F0;
+    }
+
+    .hunger-num {
+      font-weight: 900;
+      font-size: clamp(20px, 2.8vw, 24px);
+      color: var(--cyan-bright);
+      text-shadow: 0 0 18px rgba(6, 182, 212, 0.7);
+    }
+
+    /* ===== HERO ===== */
+    .hero-card {
+      background: linear-gradient(145deg, rgba(19, 26, 46, 0.85), rgba(11, 16, 32, 0.95));
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: clamp(28px, 5vw, 42px);
+      padding: clamp(24px, 4vw, 38px) clamp(14px, 3vw, 28px);
+      text-align: center;
+      margin-bottom: clamp(24px, 3.5vw, 34px);
+      box-shadow: 0 25px 45px -20px #000, 0 0 40px rgba(139, 92, 246, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-season {
+      font-size: clamp(15px, 2.5vw, 19px);
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .hero-week {
+      font-size: clamp(32px, 7vw, 56px);
+      font-weight: 900;
+      background: linear-gradient(135deg, #F8FAFC 0%, #A78BFA 40%, #22D3EE 80%, #EC4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 60px rgba(139, 92, 246, 0.4);
+      margin-top: 5px;
+    }
+
+    /* ===== SECTION TITLE ===== */
+    .section-title {
+      font-size: clamp(18px, 2.8vw, 24px);
+      font-weight: 800;
+      margin-bottom: clamp(14px, 2.5vw, 20px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-bright);
+    }
+
+    .icon-badge {
+      width: clamp(36px, 5vw, 44px);
+      height: clamp(36px, 5vw, 44px);
+      background: rgba(139, 92, 246, 0.12);
+      border-radius: clamp(14px, 2vw, 18px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(18px, 3vw, 24px);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.18);
+    }
+
+    /* ===== OVERALL LEADER ===== */
+    .overall-leader-premium {
+      background: linear-gradient(150deg, rgba(19, 26, 46, 0.92), rgba(11, 16, 32, 0.97));
+      border: 2px solid rgba(139, 92, 246, 0.55);
+      border-radius: clamp(28px, 5vw, 40px);
+      padding: clamp(20px, 3vw, 32px);
+      margin-bottom: clamp(24px, 3vw, 32px);
+      text-align: center;
+      box-shadow:
+        0 0 0 1px rgba(139, 92, 246, 0.18),
+        0 25px 50px -15px rgba(0, 0, 0, 0.95),
+        0 0 80px rgba(139, 92, 246, 0.22);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+    }
+
+    .overall-leader-premium::before {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(from 180deg at 50% 50%,
+        transparent,
+        rgba(139, 92, 246, 0.25),
+        transparent,
+        rgba(6, 182, 212, 0.2),
+        transparent,
+        rgba(236, 72, 153, 0.15),
+        transparent);
+      animation: rotateGlow 8s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes rotateGlow {
+      to { transform: rotate(360deg); }
+    }
+
+    .overall-leader-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(6px, 1.2vw, 10px);
+    }
+
+    .overall-leader-label {
+      font-size: clamp(15px, 2.2vw, 18px);
+      font-weight: 700;
+      color: var(--violet-bright);
+    }
+
+    .overall-leader-name {
+      font-size: clamp(26px, 5vw, 42px);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 30px rgba(139, 92, 246, 0.7);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .overall-leader-flag { font-size: clamp(30px, 5vw, 44px); }
+
+    .overall-leader-points {
+      font-size: clamp(20px, 3.5vw, 28px);
+      font-weight: 800;
+      color: var(--cyan-bright);
+      text-shadow: 0 0 20px rgba(6, 182, 212, 0.6);
+      background: rgba(6, 182, 212, 0.08);
+      padding: 4px 20px;
+      border-radius: 40px;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+
+    /* ===== TABLES ===== */
+    .table-wrap {
+      overflow-x: auto;
+      margin: clamp(12px, 2vw, 18px) 0;
+      border-radius: clamp(18px, 3vw, 24px);
+      background: rgba(11, 16, 32, 0.5);
+      padding: 4px;
+      border: 1px solid var(--border-subtle);
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: #8B5CF6 rgba(19, 26, 46, 0.8);
+    }
+
+    .medal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(13px, 1.8vw, 16px);
+      min-width: 750px;
+    }
+
+    .medal-table th {
+      background: rgba(19, 26, 46, 0.95);
+      padding: clamp(12px, 2vw, 16px) clamp(8px, 1.5vw, 12px);
+      font-weight: 800;
+      color: var(--text-muted);
+      border-bottom: 2px solid rgba(139, 92, 246, 0.3);
+      white-space: nowrap;
+    }
+
+    .medal-table td {
+      padding: clamp(10px, 1.8vw, 14px) clamp(6px, 1.2vw, 10px);
+      text-align: center;
+      background: rgba(11, 16, 32, 0.55);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.05);
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .medal-table tr:hover td {
+      background: rgba(139, 92, 246, 0.1);
+      box-shadow: 0 0 22px rgba(139, 92, 246, 0.08);
+    }
+
+    .total-points {
+      font-weight: 900;
+      color: var(--text-bright);
+      text-shadow: 0 0 16px rgba(6, 182, 212, 0.4);
+      font-size: clamp(15px, 2.2vw, 18px);
+    }
+
+    .flag-icon { font-size: clamp(18px, 3vw, 22px); margin-left: 5px; }
+
+    .player-with-flag {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(4px, 0.8vw, 7px);
+      font-weight: 600;
+    }
+
+    /* ===== LEADER CARDS ===== */
+    .leader-card {
+      background: rgba(11, 16, 32, 0.8);
+      border-radius: clamp(20px, 3.5vw, 28px);
+      padding: clamp(16px, 2.5vw, 22px);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(139, 92, 246, 0.18);
+      box-shadow: 0 20px 30px -10px #000;
+    }
+
+    .leader-header {
+      font-weight: 800;
+      font-size: clamp(17px, 2.5vw, 20px);
+      margin-bottom: clamp(10px, 1.8vw, 14px);
+      color: var(--violet-bright);
+    }
+
+    .leader-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: clamp(6px, 1vw, 9px) 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.06);
+      font-size: clamp(14px, 2vw, 16px);
+    }
+
+    .gambit-separator {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #8B5CF6, #06B6D4, transparent);
+      margin: clamp(25px, 4vw, 35px) 0 clamp(18px, 3vw, 25px);
+      box-shadow: 0 0 30px rgba(139, 92, 246, 0.3);
+    }
+
+    .footer-note {
+      text-align: center;
+      padding: clamp(20px, 3vw, 28px);
+      margin-top: clamp(20px, 3vw, 28px);
+      color: var(--text-muted);
+      font-size: clamp(12px, 1.6vw, 14px);
+      border-top: 1px solid rgba(139, 92, 246, 0.15);
+    }
+
+    .leaders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: clamp(14px, 2vw, 22px);
+      margin-bottom: clamp(24px, 3vw, 32px);
+    }
+
+    @media (max-width: 640px) {
+      .main-header { flex-direction: column; align-items: stretch; text-align: center; }
+      .logo { justify-content: center; }
+      .nav-pills { justify-content: center; }
+      .hunger-banner { flex-direction: column; align-items: stretch; gap: 8px; }
+      .hunger-item { justify-content: center; }
+      .overall-leader-name { font-size: clamp(22px, 7vw, 32px); }
+      .medal-table { min-width: 700px; }
+    }
+
     .negative { direction: ltr; unicode-bidi: isolate; display: inline-block; }
-    .duel-player { font-weight: 900; font-size: clamp(18px,2.5vw,22px); background: linear-gradient(135deg, #E2E1EB, #BF8440); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 15px rgba(191,132,64,0.5); }
-    .duel-score { font-weight: 900; font-size: clamp(22px,3vw,28px); color: #fff; text-shadow: 0 0 20px rgba(255,255,255,0.5); }
-    .duel-winner { font-weight: 800; font-size: clamp(15px,2vw,18px); color: #BF8440; text-shadow: 0 0 12px rgba(191,132,64,0.5); }
 
-    .podium-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(290px,1fr)); gap: clamp(14px,2vw,20px); margin-bottom: clamp(24px,3vw,32px); }
-    .podium-card { background: linear-gradient(150deg, rgba(50, 45, 39, 0.85), rgba(38, 34, 30, 0.9)); border:1px solid rgba(191, 132, 64, 0.25); border-radius: clamp(22px,3.5vw,30px); padding: clamp(16px,2.5vw,22px); backdrop-filter: blur(16px); box-shadow: 0 20px 34px -16px #000; }
-    .podium-head { font-weight:800; font-size: clamp(15px,2.2vw,18px); margin-bottom: clamp(10px,1.6vw,14px); color:#E2E1EB; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-    .podium-chip { font-size: clamp(11px,1.5vw,13px); background: rgba(191, 132, 64, 0.15); border:1px solid rgba(191, 132, 64, 0.35); padding: 4px 12px; border-radius: 20px; color:#BF8440; font-weight:700; }
-    .podium-row { display:flex; align-items:center; gap: clamp(8px,1.4vw,12px); padding: clamp(8px,1.4vw,11px) clamp(10px,1.6vw,14px); border-radius: 16px; margin-bottom: 8px; border:1px solid rgba(255,255,255,0.05); background: rgba(255,255,255,0.02); transition: 0.25s; }
-    .podium-row:last-child { margin-bottom:0; }
+    .duel-player {
+      font-weight: 900;
+      font-size: clamp(18px, 2.5vw, 22px);
+      background: linear-gradient(135deg, #F8FAFC, #A78BFA);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+    }
+
+    .duel-score {
+      font-weight: 900;
+      font-size: clamp(22px, 3vw, 28px);
+      color: #fff;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    }
+
+    .duel-winner {
+      font-weight: 800;
+      font-size: clamp(15px, 2vw, 18px);
+      color: var(--violet-bright);
+      text-shadow: 0 0 12px rgba(139, 92, 246, 0.5);
+    }
+
+    /* ===== PODIUM ===== */
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: clamp(14px, 2vw, 20px);
+      margin-bottom: clamp(24px, 3vw, 32px);
+    }
+
+    .podium-card {
+      background: linear-gradient(150deg, rgba(19, 26, 46, 0.85), rgba(11, 16, 32, 0.92));
+      border: 1px solid rgba(139, 92, 246, 0.22);
+      border-radius: clamp(22px, 3.5vw, 30px);
+      padding: clamp(16px, 2.5vw, 22px);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 34px -16px #000;
+    }
+
+    .podium-head {
+      font-weight: 800;
+      font-size: clamp(15px, 2.2vw, 18px);
+      margin-bottom: clamp(10px, 1.6vw, 14px);
+      color: var(--text-bright);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .podium-chip {
+      font-size: clamp(11px, 1.5vw, 13px);
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      padding: 4px 12px;
+      border-radius: 20px;
+      color: var(--violet-bright);
+      font-weight: 700;
+    }
+
+    .podium-row {
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 1.4vw, 12px);
+      padding: clamp(8px, 1.4vw, 11px) clamp(10px, 1.6vw, 14px);
+      border-radius: 16px;
+      margin-bottom: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.06);
+      background: rgba(255, 255, 255, 0.015);
+      transition: 0.25s;
+    }
+
+    .podium-row:last-child { margin-bottom: 0; }
+
     .podium-row:hover { transform: translateX(-4px); }
-    .podium-row.gold { background: linear-gradient(90deg, rgba(191,132,64,0.15), rgba(191,132,64,0.02)); border-color: rgba(191,132,64,0.4); box-shadow: 0 0 22px rgba(191,132,64,0.1); }
-    .podium-row.silver { background: linear-gradient(90deg, rgba(170,170,174,0.1), rgba(170,170,174,0.02)); border-color: rgba(170,170,174,0.3); }
-    .podium-row.bronze { background: linear-gradient(90deg, rgba(127,114,101,0.15), rgba(127,114,101,0.02)); border-color: rgba(127,114,101,0.35); }
-    .podium-medal { font-size: clamp(18px,2.6vw,22px); }
-    .podium-player { font-weight:800; font-size: clamp(13px,1.9vw,16px); flex:1; display:flex; align-items:center; gap:6px; }
-    .podium-tag { font-size: clamp(10px,1.4vw,12px); font-weight:800; color:#AAAAAE; }
 
-    .filter-btn { background: rgba(127, 114, 101, 0.3); border:1px solid rgba(170, 170, 174, 0.3); color:#E2E1EB; padding: clamp(7px,1.2vw,9px) clamp(12px,2vw,18px); border-radius:30px; cursor:pointer; font-family:'Vazirmatn',sans-serif; font-weight:700; font-size: clamp(12px,1.5vw,14px); transition:0.25s; }
-    .filter-btn:hover { background:#5c5147; transform: translateY(-2px); }
-    .filter-btn.active { background: linear-gradient(145deg,#7F7265,#5c5147); border-color:#BF8440; box-shadow:0 0 18px rgba(191,132,64,0.3); color:#fff; }
-    .filter-select { background: rgba(38, 34, 30, 0.95); border:1px solid rgba(170, 170, 174, 0.3); color:#E2E1EB; padding: clamp(9px,1.4vw,11px) clamp(12px,2vw,16px); border-radius:18px; font-family:'Vazirmatn',sans-serif; font-weight:700; font-size: clamp(12px,1.6vw,15px); cursor:pointer; outline:none; min-width: 190px; transition:0.25s; }
-    .filter-select:focus { border-color:#BF8440; box-shadow:0 0 20px rgba(191,132,64,0.2); }
-    .filter-select option { background:#26221E; color:#E2E1EB; }
-    .filter-group { display:flex; align-items:center; gap: clamp(6px,1.2vw,9px); flex-wrap:wrap; }
+    .podium-row.gold {
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.12), rgba(251, 191, 36, 0.01));
+      border-color: rgba(251, 191, 36, 0.35);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.1);
+    }
 
-    .medal-badge { display:inline-flex; align-items:center; justify-content:center; min-width: 32px; padding: 3px 10px; border-radius: 20px; font-weight:800; font-size: clamp(12px,1.6vw,14px); }
-    .medal-gold { background: rgba(191,132,64,0.15); color:#BF8440; border:1px solid rgba(191,132,64,0.4); }
-    .medal-silver { background: rgba(170,170,174,0.1); color:#E2E1EB; border:1px solid rgba(170,170,174,0.3); }
-    .medal-bronze { background: rgba(127,114,101,0.15); color:#AAAAAE; border:1px solid rgba(127,114,101,0.4); }
-    .medal-zero { background: rgba(255,255,255,0.03); color:#7F7265; border:1px solid rgba(255,255,255,0.05); }
-    .league-tag { display:inline-block; padding: 3px 12px; border-radius: 20px; font-weight:800; font-size: clamp(11px,1.5vw,13px); }
-    .league-tag.classic { background: rgba(170,170,174,0.1); color:#E2E1EB; border:1px solid rgba(170,170,174,0.3); }
-    .league-tag.draft { background: rgba(191,132,64,0.1); color:#BF8440; border:1px solid rgba(191,132,64,0.3); }
-    .empty-state { text-align:center; padding: clamp(24px,4vw,36px); color:#AAAAAE; font-weight:700; }
+    .podium-row.silver {
+      background: linear-gradient(90deg, rgba(203, 213, 225, 0.1), rgba(203, 213, 225, 0.01));
+      border-color: rgba(203, 213, 225, 0.3);
+    }
 
-    /* ============ LEAGUE RESULTS GRID ============ */
+    .podium-row.bronze {
+      background: linear-gradient(90deg, rgba(205, 127, 50, 0.12), rgba(205, 127, 50, 0.01));
+      border-color: rgba(205, 127, 50, 0.35);
+    }
+
+    .podium-medal { font-size: clamp(18px, 2.6vw, 22px); }
+
+    .podium-player {
+      font-weight: 800;
+      font-size: clamp(13px, 1.9vw, 16px);
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .podium-tag {
+      font-size: clamp(10px, 1.4vw, 12px);
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    /* ===== FILTERS ===== */
+    .filter-btn {
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      color: #E2E8F0;
+      padding: clamp(7px, 1.2vw, 9px) clamp(12px, 2vw, 18px);
+      border-radius: 30px;
+      cursor: pointer;
+      font-family: 'Vazirmatn', sans-serif;
+      font-weight: 700;
+      font-size: clamp(12px, 1.5vw, 14px);
+      transition: 0.25s;
+    }
+
+    .filter-btn:hover {
+      background: rgba(139, 92, 246, 0.25);
+      transform: translateY(-2px);
+      border-color: rgba(139, 92, 246, 0.5);
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(145deg, #8B5CF6, #6366F1);
+      border-color: #A78BFA;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.35);
+      color: #fff;
+    }
+
+    .filter-select {
+      background: rgba(11, 16, 32, 0.95);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      color: #E2E8F0;
+      padding: clamp(9px, 1.4vw, 11px) clamp(12px, 2vw, 16px);
+      border-radius: 18px;
+      font-family: 'Vazirmatn', sans-serif;
+      font-weight: 700;
+      font-size: clamp(12px, 1.6vw, 15px);
+      cursor: pointer;
+      outline: none;
+      min-width: 190px;
+      transition: 0.25s;
+    }
+
+    .filter-select:focus {
+      border-color: #8B5CF6;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+    }
+
+    .filter-select option { background: #131A2E; color: #E2E8F0; }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: clamp(6px, 1.2vw, 9px);
+      flex-wrap: wrap;
+    }
+
+    /* ===== MEDAL BADGES ===== */
+    .medal-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: clamp(12px, 1.6vw, 14px);
+    }
+
+    .medal-gold {
+      background: rgba(251, 191, 36, 0.12);
+      color: #FBBF24;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    .medal-silver {
+      background: rgba(203, 213, 225, 0.08);
+      color: #E2E8F0;
+      border: 1px solid rgba(203, 213, 225, 0.3);
+    }
+
+    .medal-bronze {
+      background: rgba(205, 127, 50, 0.12);
+      color: #CD7F32;
+      border: 1px solid rgba(205, 127, 50, 0.4);
+    }
+
+    .medal-zero {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .league-tag {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: clamp(11px, 1.5vw, 13px);
+    }
+
+    .league-tag.classic {
+      background: rgba(203, 213, 225, 0.08);
+      color: #E2E8F0;
+      border: 1px solid rgba(203, 213, 225, 0.25);
+    }
+
+    .league-tag.draft {
+      background: rgba(139, 92, 246, 0.1);
+      color: var(--violet-bright);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: clamp(24px, 4vw, 36px);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    /* ===== LEAGUE RESULTS ===== */
     .league-results-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: clamp(16px, 2.5vw, 26px);
     }
+
     .results-panel {
-      background: linear-gradient(155deg, rgba(50, 45, 39, 0.75), rgba(38, 34, 30, 0.85));
-      border: 1px solid rgba(170, 170, 174, 0.2);
+      background: linear-gradient(155deg, rgba(19, 26, 46, 0.78), rgba(11, 16, 32, 0.9));
+      border: 1px solid rgba(148, 163, 184, 0.15);
       border-radius: clamp(22px, 3.5vw, 30px);
       padding: clamp(16px, 2.5vw, 24px);
       backdrop-filter: blur(16px);
       box-shadow: 0 20px 34px -16px #000;
       transition: border-color 0.3s, box-shadow 0.3s;
     }
-    .results-panel.classic { border-color: rgba(170,170,174,0.3); }
-    .results-panel.classic:hover { box-shadow: 0 24px 45px -18px rgba(170,170,174,0.2); }
-    .results-panel.draft { border-color: rgba(191,132,64,0.3); }
-    .results-panel.draft:hover { box-shadow: 0 24px 45px -18px rgba(191,132,64,0.2); }
+
+    .results-panel.classic { border-color: rgba(203, 213, 225, 0.2); }
+    .results-panel.classic:hover { box-shadow: 0 24px 45px -18px rgba(203, 213, 225, 0.15); }
+    .results-panel.draft { border-color: rgba(139, 92, 246, 0.25); }
+    .results-panel.draft:hover { box-shadow: 0 24px 45px -18px rgba(139, 92, 246, 0.2); }
+
     .results-panel-head {
       display: flex;
       align-items: center;
@@ -127,9 +697,10 @@
       gap: 10px;
       margin-bottom: clamp(14px, 2vw, 18px);
       padding-bottom: clamp(12px, 1.6vw, 14px);
-      border-bottom: 1px solid rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
       flex-wrap: wrap;
     }
+
     .results-panel-title {
       display: flex;
       align-items: center;
@@ -138,6 +709,7 @@
       font-size: clamp(15px, 2.2vw, 19px);
       color: #fff;
     }
+
     .results-panel-icon {
       width: clamp(34px, 4.5vw, 42px);
       height: clamp(34px, 4.5vw, 42px);
@@ -148,16 +720,27 @@
       font-size: clamp(18px, 2.6vw, 22px);
       border: 1px solid;
     }
-    .results-panel.classic .results-panel-icon { background: rgba(170,170,174,0.1); border-color: rgba(170,170,174,0.3); box-shadow: 0 0 18px rgba(170,170,174,0.1); }
-    .results-panel.draft .results-panel-icon { background: rgba(191,132,64,0.1); border-color: rgba(191,132,64,0.3); box-shadow: 0 0 18px rgba(191,132,64,0.15); }
+
+    .results-panel.classic .results-panel-icon {
+      background: rgba(203, 213, 225, 0.06);
+      border-color: rgba(203, 213, 225, 0.25);
+      box-shadow: 0 0 18px rgba(203, 213, 225, 0.08);
+    }
+
+    .results-panel.draft .results-panel-icon {
+      background: rgba(139, 92, 246, 0.08);
+      border-color: rgba(139, 92, 246, 0.3);
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.15);
+    }
+
     .results-panel-count {
       font-size: clamp(11px, 1.4vw, 13px);
       font-weight: 800;
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       padding: 4px 12px;
       border-radius: 20px;
-      color: #AAAAAE;
+      color: var(--text-muted);
     }
 
     .results-table {
@@ -165,42 +748,47 @@
       border-collapse: separate;
       border-spacing: 0 6px;
     }
+
     .results-table thead th {
       padding: 6px 12px;
       text-align: right;
       font-weight: 800;
       font-size: clamp(11px, 1.5vw, 13px);
-      color: #AAAAAE;
+      color: var(--text-muted);
       letter-spacing: 0.4px;
     }
+
     .results-table thead th:nth-child(2) { text-align: right; }
     .results-table thead th:nth-child(3) { text-align: left; width: 70px; }
+
     .results-table tbody td {
       padding: clamp(10px, 1.6vw, 13px) clamp(10px, 1.4vw, 14px);
-      background: rgba(255,255,255,0.02);
-      border-top: 1px solid rgba(255,255,255,0.03);
-      border-bottom: 1px solid rgba(255,255,255,0.03);
+      background: rgba(255, 255, 255, 0.02);
+      border-top: 1px solid rgba(148, 163, 184, 0.04);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.04);
       vertical-align: middle;
       transition: background 0.2s;
     }
-    .results-table tbody tr:hover td { background: rgba(191,132,64,0.08); }
+
+    .results-table tbody tr:hover td { background: rgba(139, 92, 246, 0.08); }
+
     .results-table tbody td:first-child {
       border-top-right-radius: 14px;
       border-bottom-right-radius: 14px;
-      border-right: 1px solid rgba(255,255,255,0.03);
+      border-right: 1px solid rgba(148, 163, 184, 0.04);
       width: 68px;
       text-align: center;
     }
-    .results-table tbody td:nth-child(2) {
-      border-left: none;
-      border-right: none;
-    }
+
+    .results-table tbody td:nth-child(2) { border-left: none; border-right: none; }
+
     .results-table tbody td:last-child {
       border-top-left-radius: 14px;
       border-bottom-left-radius: 14px;
-      border-left: 1px solid rgba(255,255,255,0.03);
+      border-left: 1px solid rgba(148, 163, 184, 0.04);
       text-align: left;
     }
+
     .week-chip {
       display: inline-flex;
       align-items: center;
@@ -211,11 +799,12 @@
       border-radius: 12px;
       font-weight: 900;
       font-size: clamp(13px, 1.8vw, 15px);
-      background: rgba(191,132,64,0.1);
-      border: 1px solid rgba(191,132,64,0.25);
-      color: #BF8440;
-      box-shadow: 0 0 14px rgba(191,132,64,0.1);
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      color: var(--violet-bright);
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.1);
     }
+
     .result-medal {
       display: inline-flex;
       align-items: center;
@@ -227,89 +816,505 @@
       border: 1.5px solid;
       transition: transform 0.25s, box-shadow 0.25s;
     }
+
     .result-medal:hover { transform: scale(1.1); }
+
     .result-medal.gold {
-      background: rgba(191,132,64,0.15);
-      border-color: rgba(191,132,64,0.5);
-      box-shadow: 0 0 22px rgba(191,132,64,0.2), inset 0 0 12px rgba(191,132,64,0.1);
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.5);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.2), inset 0 0 12px rgba(251, 191, 36, 0.08);
     }
+
     .result-medal.silver {
-      background: rgba(170,170,174,0.1);
-      border-color: rgba(170,170,174,0.4);
-      box-shadow: 0 0 18px rgba(170,170,174,0.15), inset 0 0 10px rgba(170,170,174,0.1);
+      background: rgba(203, 213, 225, 0.08);
+      border-color: rgba(203, 213, 225, 0.4);
+      box-shadow: 0 0 18px rgba(203, 213, 225, 0.12), inset 0 0 10px rgba(203, 213, 225, 0.06);
     }
+
     .result-medal.bronze {
-      background: rgba(127,114,101,0.15);
-      border-color: rgba(127,114,101,0.5);
-      box-shadow: 0 0 20px rgba(127,114,101,0.2), inset 0 0 10px rgba(127,114,101,0.1);
+      background: rgba(205, 127, 50, 0.12);
+      border-color: rgba(205, 127, 50, 0.5);
+      box-shadow: 0 0 20px rgba(205, 127, 50, 0.18), inset 0 0 10px rgba(205, 127, 50, 0.08);
     }
+
     .results-table .player-with-flag { justify-content: flex-start; }
 
-    /* ============ مقایسه بازیکنان ============ */
-    .cmp-selects { display:grid; grid-template-columns: 1fr auto 1fr; gap: clamp(10px,2vw,18px); align-items:center; }
-    .cmp-selects .filter-select { width:100%; min-width:0; }
-    .vs-badge { font-size: clamp(20px,3.5vw,30px); font-weight:900; color:#BF8440; text-shadow:0 0 24px rgba(191,132,64,0.6); letter-spacing:2px; }
-    .cmp-heads { display:grid; grid-template-columns: 1fr 1fr; gap: clamp(12px,2vw,18px); margin: clamp(16px,2.5vw,22px) 0; }
-    .cmp-head { border-radius: clamp(18px,3vw,24px); padding: clamp(14px,2.2vw,20px); text-align:center; border:1px solid; transition:0.3s; }
-    .cmp-head.a { background: linear-gradient(160deg, rgba(127,114,101,0.2), rgba(50,45,39,0.4)); border-color: rgba(170,170,174,0.3); box-shadow: 0 0 32px rgba(170,170,174,0.1); }
-    .cmp-head.b { background: linear-gradient(160deg, rgba(191,132,64,0.15), rgba(50,45,39,0.4)); border-color: rgba(191,132,64,0.4); box-shadow: 0 0 32px rgba(191,132,64,0.15); }
-    .cmp-head-name { font-weight:900; font-size: clamp(16px,2.6vw,22px); display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; }
-    .cmp-head-pts { font-size: clamp(24px,4vw,34px); font-weight:900; margin-top:6px; }
-    .cmp-head.a .cmp-head-pts { color:#E2E1EB; text-shadow:0 0 20px rgba(170,170,174,0.5); }
-    .cmp-head.b .cmp-head-pts { color:#BF8440; text-shadow:0 0 20px rgba(191,132,64,0.5); }
-    .cmp-head-sub { font-size: clamp(11px,1.5vw,13px); color:#AAAAAE; font-weight:700; margin-top:4px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
-    .cmp-row { display:grid; grid-template-columns: 1fr auto 1fr; gap: clamp(8px,1.5vw,14px); align-items:center; padding: clamp(9px,1.5vw,12px) 0; border-bottom:1px solid rgba(255,255,255,0.05); }
-    .cmp-row:last-child { border-bottom:none; }
-    .cmp-side { display:flex; flex-direction:column; gap:6px; align-items:center; }
-    .cmp-val { font-weight:900; font-size: clamp(14px,2.1vw,18px); color:#E2E1EB; }
-    .cmp-val.win { color:#BF8440; text-shadow:0 0 14px rgba(191,132,64,0.5); }
-    .cmp-label { font-size: clamp(11px,1.5vw,13px); font-weight:800; color:#AAAAAE; text-align:center; white-space:nowrap; padding: 0 8px; }
-    .bar-track { width:100%; max-width: 230px; height:9px; border-radius:10px; background: rgba(255,255,255,0.05); overflow:hidden; }
-    .bar-fill { height:100%; border-radius:10px; transition: width .7s cubic-bezier(.2,.9,.3,1); }
-    .cmp-verdict { text-align:center; font-weight:800; font-size: clamp(13px,2vw,17px); color:#E2E1EB; background: rgba(191,132,64,0.1); border:1px solid rgba(191,132,64,0.2); border-radius: 20px; padding: clamp(12px,2vw,16px); margin-top: clamp(14px,2vw,18px); line-height:1.9; }
+    /* ===== COMPARE ===== */
+    .cmp-selects {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: clamp(10px, 2vw, 18px);
+      align-items: center;
+    }
 
-    /* ============ اخبار لیگ ============ */
+    .cmp-selects .filter-select { width: 100%; min-width: 0; }
+
+    .vs-badge {
+      font-size: clamp(20px, 3.5vw, 30px);
+      font-weight: 900;
+      color: var(--pink);
+      text-shadow: 0 0 24px rgba(236, 72, 153, 0.6);
+      letter-spacing: 2px;
+    }
+
+    .cmp-heads {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(12px, 2vw, 18px);
+      margin: clamp(16px, 2.5vw, 22px) 0;
+    }
+
+    .cmp-head {
+      border-radius: clamp(18px, 3vw, 24px);
+      padding: clamp(14px, 2.2vw, 20px);
+      text-align: center;
+      border: 1px solid;
+      transition: 0.3s;
+    }
+
+    .cmp-head.a {
+      background: linear-gradient(160deg, rgba(203, 213, 225, 0.1), rgba(19, 26, 46, 0.4));
+      border-color: rgba(203, 213, 225, 0.25);
+      box-shadow: 0 0 32px rgba(203, 213, 225, 0.08);
+    }
+
+    .cmp-head.b {
+      background: linear-gradient(160deg, rgba(139, 92, 246, 0.12), rgba(19, 26, 46, 0.4));
+      border-color: rgba(139, 92, 246, 0.35);
+      box-shadow: 0 0 32px rgba(139, 92, 246, 0.15);
+    }
+
+    .cmp-head-name {
+      font-weight: 900;
+      font-size: clamp(16px, 2.6vw, 22px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cmp-head-pts { font-size: clamp(24px, 4vw, 34px); font-weight: 900; margin-top: 6px; }
+
+    .cmp-head.a .cmp-head-pts { color: #E2E8F0; text-shadow: 0 0 20px rgba(203, 213, 225, 0.4); }
+    .cmp-head.b .cmp-head-pts { color: var(--violet-bright); text-shadow: 0 0 20px rgba(139, 92, 246, 0.5); }
+
+    .cmp-head-sub {
+      font-size: clamp(11px, 1.5vw, 13px);
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 4px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .cmp-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: clamp(8px, 1.5vw, 14px);
+      align-items: center;
+      padding: clamp(9px, 1.5vw, 12px) 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.06);
+    }
+
+    .cmp-row:last-child { border-bottom: none; }
+
+    .cmp-side { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+
+    .cmp-val { font-weight: 900; font-size: clamp(14px, 2.1vw, 18px); color: #E2E8F0; }
+    .cmp-val.win { color: var(--cyan-bright); text-shadow: 0 0 14px rgba(6, 182, 212, 0.5); }
+
+    .cmp-label {
+      font-size: clamp(11px, 1.5vw, 13px);
+      font-weight: 800;
+      color: var(--text-muted);
+      text-align: center;
+      white-space: nowrap;
+      padding: 0 8px;
+    }
+
+    .bar-track {
+      width: 100%;
+      max-width: 230px;
+      height: 9px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      overflow: hidden;
+    }
+
+    .bar-fill { height: 100%; border-radius: 10px; transition: width .7s cubic-bezier(.2,.9,.3,1); }
+
+    .cmp-verdict {
+      text-align: center;
+      font-weight: 800;
+      font-size: clamp(13px, 2vw, 17px);
+      color: #E2E8F0;
+      background: rgba(139, 92, 246, 0.08);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      border-radius: 20px;
+      padding: clamp(12px, 2vw, 16px);
+      margin-top: clamp(14px, 2vw, 18px);
+      line-height: 1.9;
+    }
+
+    /* ===== NEWS ===== */
     .news-section {
-      background: linear-gradient(145deg, rgba(50, 45, 39, 0.9), rgba(38, 34, 30, 0.95));
-      border: 1px solid rgba(191, 132, 64, 0.4);
+      background: linear-gradient(145deg, rgba(19, 26, 46, 0.9), rgba(11, 16, 32, 0.95));
+      border: 1px solid rgba(6, 182, 212, 0.35);
       border-radius: clamp(20px, 3vw, 30px);
       padding: clamp(16px, 2.5vw, 24px);
       margin-bottom: clamp(24px, 3vw, 32px);
       position: relative;
       overflow: hidden;
-      box-shadow: 0 15px 30px -10px rgba(0,0,0,0.8), inset 0 0 20px rgba(191,132,64,0.05);
+      box-shadow:
+        0 15px 30px -10px rgba(0, 0, 0, 0.85),
+        inset 0 0 20px rgba(6, 182, 212, 0.04);
     }
+
     .news-section::before {
-      content: ""; position: absolute; top: 0; right: 0; width: 4px; height: 100%;
-      background: linear-gradient(to bottom, #BF8440, transparent); border-radius: 4px;
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(to bottom, #06B6D4, transparent);
+      border-radius: 4px;
     }
+
     .news-header {
-      display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
-      font-size: clamp(16px, 2.2vw, 20px); font-weight: 900; color: #BF8440;
-      text-shadow: 0 0 10px rgba(191,132,64,0.3);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-size: clamp(16px, 2.2vw, 20px);
+      font-weight: 900;
+      color: var(--cyan-bright);
+      text-shadow: 0 0 10px rgba(6, 182, 212, 0.3);
     }
+
     .news-list { display: flex; flex-direction: column; gap: 12px; }
+
     .news-item {
-      display: flex; align-items: flex-start; gap: 12px;
-      background: rgba(127, 114, 101, 0.1);
-      padding: 12px 16px; border-radius: 16px;
-      border: 1px solid rgba(170, 170, 174, 0.1);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(6, 182, 212, 0.05);
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(6, 182, 212, 0.12);
       transition: transform 0.2s, background 0.2s;
     }
-    .news-item:hover { transform: translateX(-5px); background: rgba(127, 114, 101, 0.2); }
-    .news-icon { font-size: 20px; filter: drop-shadow(0 0 8px rgba(191,132,64,0.5)); }
-    .news-text { font-size: clamp(13px, 1.8vw, 15px); font-weight: 700; color: #E2E1EB; line-height: 1.7; }
-    .news-text strong { color: #BF8440; }
+
+    .news-item:hover { transform: translateX(-5px); background: rgba(6, 182, 212, 0.1); }
+
+    .news-icon { font-size: 20px; filter: drop-shadow(0 0 8px rgba(6, 182, 212, 0.5)); }
+
+    .news-text {
+      font-size: clamp(13px, 1.8vw, 15px);
+      font-weight: 700;
+      color: #E2E8F0;
+      line-height: 1.7;
+    }
+
+    .news-text strong { color: var(--cyan-bright); }
+
+    /* ===== FORM INDEX ===== */
+    .form-card {
+      padding: clamp(16px, 2.5vw, 24px);
+      margin-bottom: clamp(24px, 3vw, 32px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-card::before {
+      content: "";
+      position: absolute;
+      top: -60%;
+      left: -20%;
+      width: 140%;
+      height: 220%;
+      background: radial-gradient(circle at 30% 30%, rgba(139, 92, 246, 0.08), transparent 40%),
+                  radial-gradient(circle at 70% 70%, rgba(236, 72, 153, 0.06), transparent 40%);
+      pointer-events: none;
+      animation: formGlow 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes formGlow {
+      0%   { transform: rotate(0deg) scale(1); }
+      100% { transform: rotate(15deg) scale(1.1); }
+    }
+
+    .form-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .form-sub {
+      font-size: clamp(11px, 1.5vw, 13px);
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: clamp(14px, 2vw, 18px);
+      position: relative;
+      z-index: 1;
+    }
+
+    .form-summary {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: clamp(14px, 2vw, 18px);
+      position: relative;
+      z-index: 1;
+    }
+
+    .form-summary-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: clamp(11px, 1.5vw, 13px);
+      font-weight: 800;
+      border: 1px solid;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .form-summary-chip.hot { border-color: rgba(236, 72, 153, 0.35); color: #F9A8D4; background: rgba(236, 72, 153, 0.06); }
+    .form-summary-chip.cold { border-color: rgba(59, 130, 246, 0.35); color: #93C5FD; background: rgba(59, 130, 246, 0.06); }
+
+    .form-list { position: relative; z-index: 1; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: clamp(9px, 1.4vw, 12px) clamp(10px, 1.6vw, 14px);
+      margin-bottom: 8px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(148, 163, 184, 0.06);
+      border-right-width: 3px;
+      transition: transform 0.2s, background 0.2s;
+      animation: rowFadeIn 0.5s ease both;
+    }
+
+    @keyframes rowFadeIn {
+      from { opacity: 0; transform: translateX(10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .form-row:hover { transform: translateX(-4px); background: rgba(139, 92, 246, 0.06); }
+
+    .form-row.rank-1 {
+      background: linear-gradient(90deg, rgba(236, 72, 153, 0.12), rgba(139, 92, 246, 0.04));
+    }
+
+    .form-rank {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      color: var(--violet-bright);
+      flex-shrink: 0;
+    }
+
+    .form-row.rank-1 .form-rank {
+      background: linear-gradient(145deg, #EC4899, #8B5CF6);
+      border-color: #F9A8D4;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(236, 72, 153, 0.5);
+    }
+
+    .form-main { min-width: 0; }
+
+    .form-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+
+    .form-name {
+      font-weight: 800;
+      font-size: clamp(12px, 1.7vw, 14px);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .form-name > span:nth-child(2) {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .form-trend {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .form-trend.up { color: #4ADE80; background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.2); }
+    .form-trend.down { color: #F87171; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.2); }
+    .form-trend.flat { color: #94A3B8; background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.15); }
+
+    .form-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .form-spark {
+      width: 54px;
+      height: 18px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .form-score {
+      font-weight: 900;
+      font-size: clamp(14px, 2.2vw, 17px);
+      min-width: 48px;
+      text-align: center;
+      padding: 3px 10px;
+      border-radius: 12px;
+      border: 1px solid;
+      flex-shrink: 0;
+    }
+
+    .form-track {
+      height: 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      overflow: hidden;
+    }
+
+    .form-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 1.2s cubic-bezier(.2,.9,.3,1);
+    }
+
+    .form-row.hot { border-right-color: rgba(236, 72, 153, 0.6); }
+    .form-row.hot .form-fill { background: linear-gradient(90deg, #EC4899, #F472B6); box-shadow: 0 0 14px rgba(236, 72, 153, 0.5); }
+    .form-row.hot .form-score { color: #F9A8D4; border-color: rgba(236, 72, 153, 0.4); background: rgba(236, 72, 153, 0.08); }
+
+    .form-row.good { border-right-color: rgba(34, 211, 238, 0.6); }
+    .form-row.good .form-fill { background: linear-gradient(90deg, #8B5CF6, #22D3EE); box-shadow: 0 0 14px rgba(34, 211, 238, 0.4); }
+    .form-row.good .form-score { color: #A5F3FC; border-color: rgba(34, 211, 238, 0.4); background: rgba(34, 211, 238, 0.08); }
+
+    .form-row.mid { border-right-color: rgba(139, 92, 246, 0.4); }
+    .form-row.mid .form-fill { background: linear-gradient(90deg, #64748B, #8B5CF6); box-shadow: 0 0 10px rgba(139, 92, 246, 0.3); }
+    .form-row.mid .form-score { color: #C4B5FD; border-color: rgba(139, 92, 246, 0.4); background: rgba(139, 92, 246, 0.08); }
+
+    .form-row.cold { border-right-color: rgba(239, 68, 68, 0.5); }
+    .form-row.cold .form-fill { background: linear-gradient(90deg, #EF4444, #F59E0B); box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+    .form-row.cold .form-score { color: #FCD34D; border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.08); }
+
+    .form-formula {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(139, 92, 246, 0.06);
+      border: 1px solid rgba(139, 92, 246, 0.18);
+      animation: fadeIn 0.3s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-formula-title {
+      font-weight: 900;
+      color: var(--violet-bright);
+      margin-bottom: 12px;
+      font-size: clamp(13px, 1.8vw, 15px);
+    }
+
+    .form-formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .ff-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.06);
+    }
+
+    .ff-w {
+      font-weight: 900;
+      color: var(--cyan-bright);
+      font-size: clamp(12px, 1.7vw, 14px);
+      min-width: 36px;
+    }
+
+    .ff-name {
+      font-weight: 800;
+      color: var(--text-bright);
+      font-size: clamp(11px, 1.5vw, 13px);
+      margin-bottom: 2px;
+    }
+
+    .ff-desc {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: clamp(10px, 1.4vw, 12px);
+      line-height: 1.6;
+    }
+
+    .form-formula-note {
+      margin-top: 12px;
+      font-size: clamp(11px, 1.5vw, 13px);
+      color: var(--text-muted);
+      font-weight: 700;
+      text-align: center;
+    }
 
     @media (max-width: 900px) {
       .league-results-grid { grid-template-columns: 1fr; }
     }
+
     @media (max-width: 640px) {
       .cmp-selects { grid-template-columns: 1fr; }
-      .vs-badge { text-align:center; }
+      .vs-badge { text-align: center; }
       .cmp-heads { grid-template-columns: 1fr; }
       .cmp-label { font-size: 10px; }
+      .form-spark { width: 42px; height: 15px; }
     }
+
     @media (max-width: 480px) {
       .kpi-card { padding: 14px; }
       .results-panel { padding: 14px; }
@@ -317,6 +1322,9 @@
       .results-table tbody td:first-child { width: 56px; }
       .result-medal { width: 34px; height: 34px; font-size: 17px; }
       .week-chip { min-width: 30px; height: 30px; font-size: 12px; }
+      .form-spark { display: none; }
+      .form-rank { width: 28px; height: 28px; font-size: 12px; }
+      .form-score { min-width: 42px; padding: 2px 8px; }
     }
   </style>
 </head>
@@ -337,31 +1345,55 @@
 
   <div class="hunger-banner glass">
     <div class="hunger-item"><span class="hunger-label">تا هانگرگیم برنز‌دزد</span> <span class="hunger-num">۰</span> <span class="hunger-label">هفته</span></div>
-    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم نقره‌دزد</span> <span class="hunger-num">۱۰</span> <span class="hunger-label">هفته</span></div>
-    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم طلا‌دزد</span> <span class="hunger-num">۲۰</span> <span class="hunger-label">هفته</span></div>
+    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم نقره‌دزد</span> <span class="hunger-num">۹</span> <span class="hunger-label">هفته</span></div>
+    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم طلا‌دزد</span> <span class="hunger-num">۱۹</span> <span class="hunger-label">هفته</span></div>
   </div>
 
   <div id="page-home" class="page-section">
     <div class="hero-card">
       <div class="hero-season">فصل ۱۴۰۵-۱۴۰۶</div>
-      <div class="hero-week">هفته ۱۰ ام</div>
+      <div class="hero-week">هفته ۱۱ ام</div>
     </div>
 
-    <!-- بخش اخبار جدید -->
+    <!-- شاخص آمادگی -->
+    <div class="glass form-card">
+      <div class="form-head">
+        <div class="section-title" style="margin-bottom:0;">
+          <span class="icon-badge">⚡</span> شاخص آمادگی (Form Index)
+        </div>
+        <button class="filter-btn" id="formInfoBtn">📐 فرمول</button>
+      </div>
+      <div class="form-sub">محاسبه‌شده بر اساس ۵ هفته اخیر — هرچه بالاتر، سرحال‌تر 🔥</div>
+      <div id="formChart"></div>
+      <div class="form-formula" id="formFormula" style="display:none;">
+        <div class="form-formula-title">📐 فرمول شاخص Form</div>
+        <div class="form-formula-grid">
+          <div class="ff-item"><span class="ff-w">۳۰٪</span><div><div class="ff-name">عملکرد وزنی</div><div class="ff-desc">امتیاز هفتگی با وزن بیشتر برای هفته‌های جدیدتر</div></div></div>
+          <div class="ff-item"><span class="ff-w">۱۵٪</span><div><div class="ff-name">ثبات</div><div class="ff-desc">نوسان کمتر بین هفته‌ها = ثبات بیشتر</div></div></div>
+          <div class="ff-item"><span class="ff-w">۱۵٪</span><div><div class="ff-name">روند</div><div class="ff-desc">شیب خط رگرسیون؛ صعودی یا نزولی بودن مسیر</div></div></div>
+          <div class="ff-item"><span class="ff-w">۱۵٪</span><div><div class="ff-name">مشارکت</div><div class="ff-desc">تعداد هفته‌های امتیازدار از ۵ هفته</div></div></div>
+          <div class="ff-item"><span class="ff-w">۱۰٪</span><div><div class="ff-name">پیک</div><div class="ff-desc">بهترین هفته بازیکن در این بازه</div></div></div>
+          <div class="ff-item"><span class="ff-w">۱۵٪</span><div><div class="ff-name">کیفیت مدال</div><div class="ff-desc">طلا ارزش بیشتری از نقره و برنز دارد</div></div></div>
+        </div>
+        <div class="form-formula-note">نتیجه نهایی به بازه ۱ تا ۱۰ نرمال می‌شود. هرچه بالاتر، فرم بهتر و آماده‌تر 🔥</div>
+      </div>
+    </div>
+
+    <!-- اخبار -->
     <div class="news-section">
       <div class="news-header"><span>📢</span> آخرین اخبار چیپ‌ها</div>
       <div class="news-list">
         <div class="news-item">
-          <span class="news-icon">🔔</span>
-          <div class="news-text">چیپ نجات <strong>سید امیررضا صالحی</strong> برای هفته ۱۱ فعال شد.</div>
-        </div>
-        <div class="news-item">
           <span class="news-icon">🥇</span>
-          <div class="news-text">سید امیرعلی علوی با زدن چیپ ناجی، طلای اول خودش را دشت کرد.</div>
+          <div class="news-text">سید امیررضا صالحی با زدن <strong>چیپ ناجی</strong>، طلا گرفت.</div>
         </div>
         <div class="news-item">
-          <span class="news-icon">💥</span>
-          <div class="news-text">دوئل نقره‌ای <strong>حسین مرانی</strong> شکست خورد و او با یک شکست سنگین، نقره خودش را هم از دست داد.</div>
+          <span class="news-icon">💔</span>
+          <div class="news-text">چیپ ناجی هاتف با عملکرد ریدمانش <strong>شیاف شد</strong>.</div>
+        </div>
+        <div class="news-item">
+          <span class="news-icon">⚖️</span>
+          <div class="news-text">اصلاحات مدالی انجام شد: زین پس در شرایط برابری امتیازات مدال یکسان داده خواهد شد مشابه سیستم بونوس فانتزی.</div>
         </div>
       </div>
     </div>
@@ -373,7 +1405,7 @@
       <div class="overall-leader-inner">
         <div class="overall-leader-label">👑 صدرنشین کل لیگ</div>
         <div class="overall-leader-name"><span class="overall-leader-flag">🇬🇹</span><span>حسین مرانی</span></div>
-        <div class="overall-leader-points">۳۱ امتیاز</div>
+        <div class="overall-leader-points">۳۴ امتیاز</div>
       </div>
     </div>
 
@@ -398,7 +1430,7 @@
   <div id="page-details" class="page-section" style="display:none;">
     <div class="hero-card">
       <div class="hero-week" style="font-size:clamp(28px, 5vw, 38px);">📋 جزئیات نتایج هفتگی</div>
-      <div class="hero-season">فصل ۱۴۰۵-۱۴۰۶ — نگاهی عمیق به ۱۰ هفته گذشته</div>
+      <div class="hero-season">فصل ۱۴۰۵-۱۴۰۶ — نگاهی عمیق به ۱۱ هفته گذشته</div>
     </div>
 
     <div class="section-title"><span class="icon-badge">📅</span> نتایج کامل هفته به هفته</div>
@@ -407,7 +1439,7 @@
       <div class="results-panel draft" id="draftResultsPanel"></div>
     </div>
 
-    <div style="text-align:center; color:#AAAAAE; font-size: clamp(11px,1.5vw,13px); font-weight:700; margin-top: clamp(16px,2.5vw,22px); line-height:1.9;">
+    <div style="text-align:center; color:var(--text-muted); font-size: clamp(11px,1.5vw,13px); font-weight:700; margin-top: clamp(16px,2.5vw,22px); line-height:1.9;">
       🥇 طلا = ۴ امتیاز &nbsp;|&nbsp; 🥈 نقره = ۲ امتیاز &nbsp;|&nbsp; 🥉 برنز = ۱ امتیاز
     </div>
   </div>
@@ -437,16 +1469,16 @@
     <div class="hero-card"><div class="hero-week" style="font-size:clamp(28px, 5vw, 38px);">⚔️ دوئل‌ها</div><div class="hero-season">فصل ۱۴۰۵-۱۴۰۶</div></div>
     <div class="glass" style="padding:clamp(16px, 2.5vw, 25px);">
       <div class="section-title"><span class="icon-badge">⚔️</span> نتایج دوئل‌ها</div>
-      <div id="duelContent" style="text-align:center; padding:clamp(24px,4vw,30px); color:#E2E1EB;">
-        <div style="background:rgba(50,45,39,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(191,132,64,0.2);">
+      <div id="duelContent" style="text-align:center; padding:clamp(24px,4vw,30px); color:#E2E8F0;">
+        <div style="background:rgba(19,26,46,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(139,92,246,0.2);">
           <span class="duel-player">🇬🇹 حسین مرانی</span> <span class="duel-score">۲</span> — <span class="duel-score">۰</span> <span class="duel-player">🇨🇼 مازیار رضایی</span>
           <div class="duel-winner" style="margin-top:10px;">🏆 برنده: حسین مرانی</div>
         </div>
-        <div style="background:rgba(50,45,39,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(191,132,64,0.2);">
+        <div style="background:rgba(19,26,46,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(139,92,246,0.2);">
           <span class="duel-player">🇻🇮 نوید جهانی</span> <span class="duel-score">۱</span> — <span class="duel-score">۱</span> <span class="duel-player">🇳🇴 مهدی علی محمدی</span>
-          <div class="duel-winner" style="margin-top:10px; color:#BF8440;">🍌 برنده موز: نوید جهانی</div>
+          <div class="duel-winner" style="margin-top:10px; color:#A78BFA;">🍌 برنده موز: نوید جهانی</div>
         </div>
-        <div style="background:rgba(50,45,39,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(191,132,64,0.2);">
+        <div style="background:rgba(19,26,46,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(139,92,246,0.2);">
           <span class="duel-player">🇬🇹 حسین مرانی</span> <span class="duel-score">۰</span> — <span class="duel-score">۲</span> <span class="duel-player">🇨🇼 مازیار رضایی</span>
           <div class="duel-winner" style="margin-top:10px;">🏆 برنده: مازیار رضایی</div>
         </div>
@@ -471,62 +1503,64 @@
     <div class="glass" style="padding: clamp(16px, 2.5vw, 24px);"><div class="section-title"><span class="icon-badge">📊</span> رکوردهای تمام دوران</div><div class="table-wrap"><table class="medal-table" style="min-width:600px;"><thead><tr><th>رکورد</th><th>بازیکن</th><th>امتیاز</th></tr></thead><tbody id="recordsBody"></tbody></table></div></div>
   </div>
 
-  <div class="footer-note">طراحی و توسعه سید امیررضا صالحی امیری — نسخه ۴.۸</div>
+  <div class="footer-note">طراحی و توسعه سید امیررضا صالحی امیری — نسخه ۵.۱</div>
 </div>
 
 <script>
   (function() {
-    // ===== داده‌های جدول نهایی مجموع دو لیگ (بر اساس خروجی جدید هفته ۱۰) =====
+    // ===== داده‌های جدول نهایی مجموع دو لیگ — هفته ۱۱ =====
     const overallData = [
-      { name: 'حسین مرانی', flag: '🇬🇹', gold: 7, silver: 1, bronze: 1, points: 31 },
-      { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 1, silver: 6, bronze: 5, points: 21 },
+      { name: 'حسین مرانی', flag: '🇬🇹', gold: 7, silver: 1, bronze: 4, points: 34 },
+      { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 2, silver: 7, bronze: 5, points: 27 },
+      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 4, silver: 3, bronze: -1, points: 21 },
+      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 4, silver: 1, bronze: 1, points: 19 },
+      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 1, silver: 7, bronze: 1, points: 19 },
       { name: 'نوید جهانی', flag: '🇻🇮', gold: 3, silver: 2, bronze: 2, points: 18 },
-      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 3, silver: 2, bronze: 1, points: 17 },
-      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 2, silver: 4, bronze: 1, points: 17 },
+      { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 1, silver: 3, bronze: 4, points: 14 },
       { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 3, silver: 0, bronze: 2, points: 14 },
-      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 2, silver: 3, bronze: -1, points: 13 },
-      { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 1, silver: 2, bronze: 4, points: 12 },
-      { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 1, silver: 0, bronze: 1, points: 5 }
+      { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 1, silver: 1, bronze: 0, points: 6 }
     ];
 
-    // ===== داده‌های جدول کلاسیک (با جریمه) =====
+    // ===== جدول کلاسیک — هفته ۱۱ =====
     const classicData = [
-      { name: 'حسین مرانی', flag: '🇬🇹', gold: 4, silver: 1, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 4, finalS: 1, finalB: 1, points: 19 },
+      { name: 'حسین مرانی', flag: '🇬🇹', gold: 4, silver: 1, bronze: 3, penG: 0, penS: 0, penB: 0, finalG: 4, finalS: 1, finalB: 3, points: 21 },
+      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 3, silver: 1, bronze: 0, penG: 0, penS: 0, penB: -1, finalG: 3, finalS: 1, finalB: -1, points: 13 },
       { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 0, silver: 5, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 5, finalB: 1, points: 11 },
-      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 2, silver: 1, bronze: 0, penG: 0, penS: 0, penB: -1, finalG: 2, finalS: 1, finalB: -1, points: 9 },
-      { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 1, silver: 0, bronze: 2, penG: 0, penS: 0, penB: -1, finalG: 1, finalS: 0, finalB: 1, points: 5 },
+      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 0, silver: 3, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 3, finalB: 1, points: 7 },
+      { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 1, silver: 1, bronze: 1, penG: 0, penS: 0, penB: -1, finalG: 1, finalS: 1, finalB: 0, points: 6 },
       { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 1, silver: 0, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 1, finalS: 0, finalB: 1, points: 5 },
-      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 0, silver: 2, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 2, finalB: 1, points: 5 },
       { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 0, silver: 1, bronze: 2, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 1, finalB: 2, points: 4 },
       { name: 'نوید جهانی', flag: '🇻🇮', gold: 1, silver: 0, bronze: 1, penG: 0, penS: 0, penB: -1, finalG: 1, finalS: 0, finalB: 0, points: 4 },
       { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 1, silver: 0, bronze: 1, penG: 0, penS: 0, penB: -1, finalG: 1, finalS: 0, finalB: 0, points: 4 }
     ];
 
-    // ===== داده‌های جدول درفت =====
+    // ===== جدول درفت — هفته ۱۱ =====
     const draftData = [
-      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 3, silver: 1, bronze: 0, points: 14 },
-      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 2, silver: 2, bronze: 1, points: 13 },
-      { name: 'حسین مرانی', flag: '🇬🇹', gold: 2, silver: 1, bronze: 0, points: 10 },
-      { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 1, silver: 1, bronze: 4, points: 10 },
+      { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 2, silver: 2, bronze: 4, points: 16 },
+      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 3, silver: 1, bronze: 1, points: 15 },
+      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 2, silver: 3, bronze: 0, points: 14 },
+      { name: 'حسین مرانی', flag: '🇬🇹', gold: 2, silver: 1, bronze: 1, points: 11 },
       { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 2, silver: 0, bronze: 1, points: 9 },
+      { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 0, silver: 2, bronze: 2, points: 6 },
       { name: 'نوید جهانی', flag: '🇻🇮', gold: 0, silver: 2, bronze: 2, points: 6 },
       { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 0, silver: 2, bronze: 0, points: 4 },
-      { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 0, silver: 1, bronze: 2, points: 4 },
       { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 0, silver: 0, bronze: 0, points: 0 }
     ];
 
+    // ===== چیپ‌ها =====
     const chipsData = [
       { name: 'مهدی علی محمدی', flag: '🇳🇴', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
       { name: 'سید امیرعلی علوی', flag: '🇫🇷', asc: false, mirror: false, duel: false, duelSilver: false, savior: true },
       { name: 'نوید جهانی', flag: '🇻🇮', asc: false, mirror: true, duel: true, duelSilver: false, savior: false },
-      { name: 'هاتف کیابخت', flag: '🇨🇮', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
-      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
+      { name: 'هاتف کیابخت', flag: '🇨🇮', asc: false, mirror: false, duel: false, duelSilver: false, savior: true },
+      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', asc: false, mirror: false, duel: false, duelSilver: false, savior: true },
       { name: 'فاطمه محمدزاده', flag: '🇸🇪', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
       { name: 'محمدحسین اکبری', flag: '🇬🇪', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
       { name: 'مازیار رضایی', flag: '🇨🇼', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
       { name: 'حسین مرانی', flag: '🇬🇹', asc: false, mirror: false, duel: true, duelSilver: true, savior: false }
     ];
 
+    // ===== گمبیت‌ها =====
     const gambitData = [
       { name: 'مهدی علی محمدی', flag: '🇳🇴', stage1: false, stage2: false, stage3: false },
       { name: 'سید امیرعلی علوی', flag: '🇫🇷', stage1: false, stage2: false, stage3: false },
@@ -549,7 +1583,6 @@
 
     function flagHtml(p){ return `<span class="player-with-flag"><span class="flag-icon">${p.flag}</span> ${p.name}</span>`; }
 
-    // مرتب‌سازی: امتیاز → طلا → نقره → برنز
     function sortByPriority(arr, fields) {
       return arr.sort((a,b) => {
         for (const f of fields) {
@@ -559,37 +1592,53 @@
       });
     }
 
+    function competitionRanks(sortedArr, pointsKey) {
+      const ranks = [];
+      for (let i = 0; i < sortedArr.length; i++) {
+        if (i > 0 && sortedArr[i][pointsKey] === sortedArr[i-1][pointsKey]) {
+          ranks.push(ranks[i-1]);
+        } else {
+          ranks.push(i + 1);
+        }
+      }
+      return ranks;
+    }
+
     // جدول کلی
     const overallBody = document.getElementById('overallTableBody');
-    sortByPriority([...overallData], ['points', 'gold', 'silver', 'bronze']).forEach((p,i) => {
-      overallBody.innerHTML += `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${toPersian(p.gold)}</td><td>${toPersian(p.silver)}</td><td>${toPersian(p.bronze)}</td><td class="total-points">${toPersian(p.points)}</td><td>${toPersian(i+1)}</td></tr>`;
+    const sortedOverall = sortByPriority([...overallData], ['points', 'gold', 'silver', 'bronze']);
+    const overallRanks = competitionRanks(sortedOverall, 'points');
+    sortedOverall.forEach((p,i) => {
+      overallBody.innerHTML += `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${toPersian(p.gold)}</td><td>${toPersian(p.silver)}</td><td>${toPersian(p.bronze)}</td><td class="total-points">${toPersian(p.points)}</td><td>${toPersian(overallRanks[i])}</td></tr>`;
     });
 
     // جدول کلاسیک
     const classicBody = document.getElementById('classicTableBody');
     const sortedClassic = sortByPriority([...classicData], ['points', 'gold', 'silver', 'bronze']);
+    const classicRanks = competitionRanks(sortedClassic, 'points');
     sortedClassic.forEach((p,i) => {
-      classicBody.innerHTML += `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${toPersian(p.gold)}</td><td>${toPersian(p.silver)}</td><td>${toPersian(p.bronze)}</td><td>${toPersian(p.penG)}</td><td>${toPersian(p.penS)}</td><td>${toPersian(p.penB)}</td><td>${toPersian(p.finalG)}</td><td>${toPersian(p.finalS)}</td><td>${toPersian(p.finalB)}</td><td class="total-points">${toPersian(p.points)}</td><td>${toPersian(i+1)}</td></tr>`;
+      classicBody.innerHTML += `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${toPersian(p.gold)}</td><td>${toPersian(p.silver)}</td><td>${toPersian(p.bronze)}</td><td>${toPersian(p.penG)}</td><td>${toPersian(p.penS)}</td><td>${toPersian(p.penB)}</td><td>${toPersian(p.finalG)}</td><td>${toPersian(p.finalS)}</td><td>${toPersian(p.finalB)}</td><td class="total-points">${toPersian(p.points)}</td><td>${toPersian(classicRanks[i])}</td></tr>`;
     });
 
     // جدول درفت
     const draftBody = document.getElementById('draftTableBody');
     const sortedDraft = sortByPriority([...draftData], ['points', 'gold', 'silver', 'bronze']);
+    const draftRanks = competitionRanks(sortedDraft, 'points');
     sortedDraft.forEach((p,i) => {
-      draftBody.innerHTML += `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${toPersian(p.gold)}</td><td>${toPersian(p.silver)}</td><td>${toPersian(p.bronze)}</td><td class="total-points">${toPersian(p.points)}</td><td>${toPersian(i+1)}</td></tr>`;
+      draftBody.innerHTML += `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${toPersian(p.gold)}</td><td>${toPersian(p.silver)}</td><td>${toPersian(p.bronze)}</td><td class="total-points">${toPersian(p.points)}</td><td>${toPersian(draftRanks[i])}</td></tr>`;
     });
 
     // چیپ‌ها
     const chipsBody = document.getElementById('chipsTableBody');
     chipsData.forEach((p,i) => {
-      const tick = (val) => val ? '<span style="color:#BF8440; font-size:1.3em;">✔</span>' : '<span style="color:#7F7265; font-size:1.3em;">✖</span>';
+      const tick = (val) => val ? '<span style="color:#A78BFA; font-size:1.3em;">✔</span>' : '<span style="color:#475569; font-size:1.3em;">✖</span>';
       chipsBody.innerHTML += `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${tick(p.asc)}</td><td>${tick(p.mirror)}</td><td>${tick(p.duel)}</td><td>${tick(p.duelSilver)}</td><td>${tick(p.savior)}</td></tr>`;
     });
 
     // گمبیت‌ها
     const gambitBody = document.getElementById('gambitTableBody');
     gambitData.forEach((p,i) => {
-      const tick = (val) => val ? '<span style="color:#BF8440; font-size:1.2em;">✔</span>' : '<span style="color:#7F7265; font-size:1.2em;">✖</span>';
+      const tick = (val) => val ? '<span style="color:#A78BFA; font-size:1.2em;">✔</span>' : '<span style="color:#475569; font-size:1.2em;">✖</span>';
       gambitBody.innerHTML += `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${tick(p.stage1)}</td><td>${tick(p.stage2)}</td><td>${tick(p.stage3)}</td></tr>`;
     });
 
@@ -665,7 +1714,7 @@
 (function(){
   'use strict';
 
-  // ===== WEEKLY data updated to week 10 =====
+  // ===== WEEKLY data — updated to week 11 =====
   const WEEKLY = [
     // هفته ۱
     { w:1, l:'draft',   p:'فاطمه محمدزاده',              g:1, s:0, b:0 },
@@ -695,19 +1744,21 @@
     { w:4, l:'classic', p:'حسین مرانی',                  g:1, s:0, b:0 },
     { w:4, l:'classic', p:'سید امیررضا صالحی امیری',     g:0, s:1, b:0 },
     { w:4, l:'classic', p:'فاطمه محمدزاده',              g:0, s:0, b:1 },
-    { w:4, l:'draft',   p:'مازیار رضایی',                g:1, s:0, b:0 },
-    { w:4, l:'draft',   p:'فاطمه محمدزاده',              g:0, s:1, b:0 },
+    { w:4, l:'draft',   p:'فاطمه محمدزاده',              g:1, s:0, b:0 },
+    { w:4, l:'draft',   p:'مازیار رضایی',                g:0, s:1, b:0 },
+    { w:4, l:'draft',   p:'مهدی علی محمدی',              g:0, s:0, b:1 },
     { w:4, l:'draft',   p:'سید امیرعلی علوی',            g:0, s:0, b:1 },
     // هفته ۵
     { w:5, l:'classic', p:'حسین مرانی',                  g:1, s:0, b:0 },
     { w:5, l:'classic', p:'مهدی علی محمدی',              g:0, s:1, b:0 },
-    { w:5, l:'classic', p:'هاتف کیابخت',                 g:0, s:0, b:1 },
+    { w:5, l:'classic', p:'هاتف کیابخت',                 g:0, s:1, b:0 },
     { w:5, l:'draft',   p:'فاطمه محمدزاده',              g:1, s:0, b:0 },
     { w:5, l:'draft',   p:'حسین مرانی',                  g:0, s:1, b:0 },
     { w:5, l:'draft',   p:'محمدحسین اکبری',              g:0, s:0, b:1 },
     // هفته ۶
     { w:6, l:'classic', p:'نوید جهانی',                  g:1, s:0, b:0 },
     { w:6, l:'classic', p:'سید امیرعلی علوی',            g:0, s:1, b:0 },
+    { w:6, l:'classic', p:'حسین مرانی',                  g:0, s:0, b:1 },
     { w:6, l:'classic', p:'مهدی علی محمدی',              g:0, s:0, b:1 },
     { w:6, l:'draft',   p:'حسین مرانی',                  g:1, s:0, b:0 },
     { w:6, l:'draft',   p:'مهدی علی محمدی',              g:0, s:1, b:0 },
@@ -741,8 +1792,17 @@
     { w:10, l:'classic', p:'حسین مرانی',                 g:0, s:0, b:1 },
     { w:10, l:'draft',   p:'محمدحسین اکبری',             g:1, s:0, b:0 },
     { w:10, l:'draft',   p:'مازیار رضایی',               g:0, s:1, b:0 },
-    { w:10, l:'draft',   p:'مهدی علی محمدی',             g:0, s:0, b:1 },
-    { w:10, l:'',        p:'سید امیرعلی علوی',           g:1, s:0, b:0, chip: true }
+    { w:10, l:'draft',   p:'سید امیرعلی علوی',           g:0, s:1, b:0 },
+    { w:10, l:'draft',   p:'مهدی علی محمدی',             g:0, s:1, b:0 },
+    { w:10, l:'',        p:'سید امیرعلی علوی',           g:1, s:0, b:0, chip: true },
+    // هفته ۱۱
+    { w:11, l:'classic', p:'سید امیررضا صالحی امیری',    g:1, s:0, b:0 },
+    { w:11, l:'classic', p:'مازیار رضایی',               g:0, s:1, b:0 },
+    { w:11, l:'classic', p:'حسین مرانی',                 g:0, s:0, b:1 },
+    { w:11, l:'draft',   p:'مهدی علی محمدی',             g:1, s:0, b:0 },
+    { w:11, l:'draft',   p:'مازیار رضایی',               g:0, s:1, b:0 },
+    { w:11, l:'draft',   p:'حسین مرانی',                 g:0, s:0, b:1 },
+    { w:11, l:'',        p:'سید امیررضا صالحی امیری',    g:1, s:0, b:0, chip: true }
   ];
 
   const FLAGS = {
@@ -758,40 +1818,43 @@
   };
   const PLAYERS = Object.keys(FLAGS);
 
-  // ===== داده‌های رسمی به‌روز شده هفته ۱۰ =====
+  // ===== داده‌های رسمی — هفته ۱۱ =====
   const OFFICIAL = {
-    'حسین مرانی':              { g:7, s:1, b:1, pts:31 },
-    'مهدی علی محمدی':          { g:1, s:6, b:5, pts:21 },
+    'حسین مرانی':              { g:7, s:1, b:4, pts:34 },
+    'مهدی علی محمدی':          { g:2, s:7, b:5, pts:27 },
+    'سید امیررضا صالحی امیری': { g:4, s:3, b:-1, pts:21 },
+    'فاطمه محمدزاده':          { g:4, s:1, b:1, pts:19 },
+    'مازیار رضایی':            { g:1, s:7, b:1, pts:19 },
     'نوید جهانی':              { g:3, s:2, b:2, pts:18 },
-    'فاطمه محمدزاده':          { g:3, s:2, b:1, pts:17 },
-    'مازیار رضایی':            { g:2, s:4, b:1, pts:17 },
+    'سید امیرعلی علوی':        { g:1, s:3, b:4, pts:14 },
     'محمدحسین اکبری':          { g:3, s:0, b:2, pts:14 },
-    'سید امیررضا صالحی امیری': { g:2, s:3, b:-1, pts:13 },
-    'سید امیرعلی علوی':        { g:1, s:2, b:4, pts:12 },
-    'هاتف کیابخت':             { g:1, s:0, b:1, pts:5 }
+    'هاتف کیابخت':             { g:1, s:1, b:0, pts:6 }
   };
   const OFFICIAL_CLASSIC = {
-    'حسین مرانی': 19, 'مهدی علی محمدی': 11, 'سید امیررضا صالحی امیری': 9,
-    'هاتف کیابخت': 5, 'محمدحسین اکبری': 5, 'مازیار رضایی': 5,
+    'حسین مرانی': 21, 'سید امیررضا صالحی امیری': 13, 'مهدی علی محمدی': 11,
+    'مازیار رضایی': 7, 'هاتف کیابخت': 6, 'محمدحسین اکبری': 5,
     'سید امیرعلی علوی': 4, 'نوید جهانی': 4, 'فاطمه محمدزاده': 4
   };
   const OFFICIAL_DRAFT = {
-    'مازیار رضایی': 14, 'فاطمه محمدزاده': 13, 'حسین مرانی': 10,
-    'مهدی علی محمدی': 10, 'محمدحسین اکبری': 9, 'نوید جهانی': 6,
-    'سید امیررضا صالحی امیری': 4, 'سید امیرعلی علوی': 4, 'هاتف کیابخت': 0
+    'مهدی علی محمدی': 16, 'فاطمه محمدزاده': 15, 'مازیار رضایی': 14,
+    'حسین مرانی': 11, 'محمدحسین اکبری': 9, 'سید امیرعلی علوی': 6,
+    'نوید جهانی': 6, 'سید امیررضا صالحی امیری': 4, 'هاتف کیابخت': 0
   };
 
-  // رتبه‌ها: امتیاز → طلا → نقره → برنز
   const RANKS = (function(){
     const arr = PLAYERS.map(n => ({ n, ...OFFICIAL[n] }));
     arr.sort((a,b) => (b.pts - a.pts) || (b.g - a.g) || (b.s - a.s) || (b.b - a.b));
     const map = {};
-    arr.forEach((p,i) => map[p.n] = i+1);
+    let rank = 1;
+    for (let i = 0; i < arr.length; i++) {
+      if (i > 0 && arr[i].pts !== arr[i-1].pts) rank = i + 1;
+      map[arr[i].n] = rank;
+    }
     return map;
   })();
 
   const ALL_WEEKS = Array.from(new Set(WEEKLY.map(r => r.w))).sort((a,b)=>a-b);
-  const LAST_WEEK = ALL_WEEKS[ALL_WEEKS.length - 1]; // 10
+  const LAST_WEEK = ALL_WEEKS[ALL_WEEKS.length - 1]; // 11
 
   function fa(n){
     const s = String(n);
@@ -801,6 +1864,14 @@
     }
     return s.replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
   }
+
+  function faDec(x, dec) {
+    if (dec === undefined) dec = 1;
+    let s = Number(x).toFixed(dec);
+    s = s.replace('.', '٫');
+    return s.replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
+  }
+
   const ptsOf = r => 4*(r.g||0) + 2*(r.s||0) + (r.b||0);
   const LEAGUE_LABEL = { classic:'کلاسیک', draft:'درفت', '':'ویژه' };
   function pName(name){
@@ -1010,12 +2081,12 @@
         '<div class="cmp-row">' +
           '<div class="cmp-side">' +
             '<div class="cmp-val' + aWin + '">' + m.fmt(m.a) + '</div>' +
-            '<div class="bar-track"><div class="bar-fill" style="width:' + wa.toFixed(1) + '%; background: linear-gradient(90deg,#7F7265,#AAAAAE);"></div></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + wa.toFixed(1) + '%; background: linear-gradient(90deg,#475569,#94A3B8);"></div></div>' +
           '</div>' +
           '<div class="cmp-label">' + m.label + '</div>' +
           '<div class="cmp-side">' +
             '<div class="cmp-val' + bWin + '">' + m.fmt(m.b) + '</div>' +
-            '<div class="bar-track"><div class="bar-fill" style="width:' + wb.toFixed(1) + '%; background: linear-gradient(90deg,#BF8440,#d9a86a);"></div></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + wb.toFixed(1) + '%; background: linear-gradient(90deg,#8B5CF6,#22D3EE);"></div></div>' +
           '</div>' +
         '</div>';
     });
@@ -1030,16 +2101,16 @@
         if (pa === 0 && pb === 0) return;
 
         let verdict;
-        if (pa > pb) verdict = '<span style="color:#BF8440; font-weight:800;">' + (FLAGS[nameA]||'') + ' ' + nameA + '</span>';
-        else if (pb > pa) verdict = '<span style="color:#BF8440; font-weight:800;">' + (FLAGS[nameB]||'') + ' ' + nameB + '</span>';
-        else verdict = '<span style="color:#AAAAAE; font-weight:800;">🤝 مساوی</span>';
+        if (pa > pb) verdict = '<span style="color:#22D3EE; font-weight:800;">' + (FLAGS[nameA]||'') + ' ' + nameA + '</span>';
+        else if (pb > pa) verdict = '<span style="color:#22D3EE; font-weight:800;">' + (FLAGS[nameB]||'') + ' ' + nameB + '</span>';
+        else verdict = '<span style="color:#94A3B8; font-weight:800;">🤝 مساوی</span>';
 
         weekRows +=
           '<tr>' +
             '<td>هفته ' + fa(w) + '</td>' +
             '<td><span class="league-tag ' + (l||'classic') + '">' + (LEAGUE_LABEL[l]||'ویژه') + '</span></td>' +
-            '<td>' + medalLine(mA) + ' <span style="color:#AAAAAE; font-weight:700;">(' + fa(pa) + ')</span></td>' +
-            '<td>' + medalLine(mB) + ' <span style="color:#AAAAAE; font-weight:700;">(' + fa(pb) + ')</span></td>' +
+            '<td>' + medalLine(mA) + ' <span style="color:#94A3B8; font-weight:700;">(' + fa(pa) + ')</span></td>' +
+            '<td>' + medalLine(mB) + ' <span style="color:#94A3B8; font-weight:700;">(' + fa(pb) + ')</span></td>' +
             '<td>' + verdict + '</td>' +
           '</tr>';
       });
@@ -1099,8 +2170,215 @@
             '<tbody>' + weekRows + '</tbody>' +
           '</table>' +
         '</div>' +
-        '<div style="text-align:center; color:#AAAAAE; font-size: clamp(11px,1.5vw,13px); font-weight:700; margin-top:10px;">اعداد داخل پرانتز امتیاز همان هفته است (طلا ۴، نقره ۲، برنز ۱).</div>' +
+        '<div style="text-align:center; color:#94A3B8; font-size: clamp(11px,1.5vw,13px); font-weight:700; margin-top:10px;">اعداد داخل پرانتز امتیاز همان هفته است (طلا ۴، نقره ۲، برنز ۱).</div>' +
       '</div>';
+  }
+
+  /* =========================================================
+     شاخص آمادگی (Form Index)
+     ========================================================= */
+  let sparkIdCounter = 0;
+
+  function sparkline(values, color) {
+    const W = 54, H = 18, PAD = 2;
+    if (!values || !values.length) return '';
+    const max = Math.max.apply(null, values.concat([0]));
+    const min = Math.min.apply(null, values.concat([0]));
+    const range = (max - min) || 1;
+    const stepX = (W - PAD * 2) / Math.max(values.length - 1, 1);
+    const pts = values.map(function (v, i) {
+      const x = PAD + i * stepX;
+      const y = H - PAD - ((v - min) / range) * (H - PAD * 2);
+      return [x, y];
+    });
+    let line = '';
+    pts.forEach(function (p, i) {
+      line += (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ' ';
+    });
+    const last = pts[pts.length - 1];
+    const first = pts[0];
+    const area = line + 'L' + last[0].toFixed(1) + ',' + (H - PAD) + ' L' + first[0].toFixed(1) + ',' + (H - PAD) + ' Z';
+    const gid = 'sg' + (sparkIdCounter++);
+    let dots = '';
+    pts.forEach(function (p) {
+      dots += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="1.4" fill="' + color + '"/>';
+    });
+    return '<svg class="form-spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + color + '" stop-opacity="0.45"/>' +
+      '<stop offset="100%" stop-color="' + color + '" stop-opacity="0"/>' +
+      '</linearGradient></defs>' +
+      '<path d="' + area + '" fill="url(#' + gid + ')"/>' +
+      '<path d="' + line + '" fill="none" stroke="' + color + '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+      dots +
+      '</svg>';
+  }
+
+  function computeFormData() {
+    const weeks = ALL_WEEKS.slice(-5);
+    const n = weeks.length;
+    if (!n) return [];
+
+    // وزن‌های زمانی (خطی صعودی؛ هفته جدیدتر وزن بیشتر)
+    const rawW = weeks.map(function (_, i) { return i + 1; });
+    const sumW = rawW.reduce(function (a, b) { return a + b; }, 0);
+    const weights = rawW.map(function (w) { return w / sumW; });
+
+    const data = PLAYERS.map(function (name) {
+      const weekly = weeks.map(function (w) {
+        return WEEKLY.filter(function (r) { return r.p === name && r.w === w; })
+                     .reduce(function (s, r) { return s + ptsOf(r); }, 0);
+      });
+      let g = 0, s = 0, b = 0;
+      weeks.forEach(function (w) {
+        WEEKLY.filter(function (r) { return r.p === name && r.w === w; }).forEach(function (r) {
+          g += Math.max(0, r.g || 0);
+          s += Math.max(0, r.s || 0);
+          b += Math.max(0, r.b || 0);
+        });
+      });
+      return { name: name, weekly: weekly, g: g, s: s, b: b };
+    });
+
+    // ۱. عملکرد وزنی
+    data.forEach(function (d) {
+      d.weightedPerf = d.weekly.reduce(function (sum, v, i) { return sum + v * weights[i]; }, 0);
+    });
+    const maxPerf = Math.max.apply(null, data.map(function (d) { return d.weightedPerf; }).concat([0]));
+    data.forEach(function (d) {
+      d.perfScore = maxPerf > 0 ? Math.max(0, d.weightedPerf) / maxPerf : 0;
+    });
+
+    // ۲. ثبات
+    data.forEach(function (d) {
+      const mean = d.weekly.reduce(function (a, v) { return a + v; }, 0) / n;
+      const variance = d.weekly.reduce(function (a, v) { return a + Math.pow(v - mean, 2); }, 0) / n;
+      const stdev = Math.sqrt(variance);
+      const cv = stdev / (Math.abs(mean) + 1);
+      d.consistency = 1 / (1 + cv);
+    });
+
+    // ۳. روند (شیب رگرسیون)
+    const xMean = (n - 1) / 2;
+    data.forEach(function (d) {
+      const yMean = d.weekly.reduce(function (a, v) { return a + v; }, 0) / n;
+      let num = 0, den = 0;
+      d.weekly.forEach(function (y, i) {
+        num += (i - xMean) * (y - yMean);
+        den += Math.pow(i - xMean, 2);
+      });
+      d.slope = den ? num / den : 0;
+    });
+    const slopes = data.map(function (d) { return d.slope; });
+    const minSlope = Math.min.apply(null, slopes);
+    const maxSlope = Math.max.apply(null, slopes);
+    const slopeRange = (maxSlope - minSlope);
+    data.forEach(function (d) {
+      d.trendScore = slopeRange > 0.001 ? (d.slope - minSlope) / slopeRange : 0.5;
+    });
+
+    // ۴. مشارکت
+    data.forEach(function (d) {
+      d.participation = d.weekly.filter(function (v) { return v > 0; }).length / n;
+    });
+
+    // ۵. پیک
+    const peaks = data.map(function (d) { return Math.max.apply(null, d.weekly.concat([0])); });
+    const maxPeak = Math.max.apply(null, peaks.concat([0]));
+    data.forEach(function (d, i) {
+      d.peak = maxPeak > 0 ? peaks[i] / maxPeak : 0;
+    });
+
+    // ۶. کیفیت مدال
+    data.forEach(function (d) {
+      const total = d.g + d.s + d.b;
+      if (total === 0) { d.medalQuality = 0; return; }
+      d.medalQuality = (d.g * 1.0 + d.s * 0.55 + d.b * 0.2) / total;
+    });
+
+    // ترکیب نهایی
+    const W = { perf: 0.30, cons: 0.15, trend: 0.15, part: 0.15, peak: 0.10, mq: 0.15 };
+    data.forEach(function (d) {
+      d.composite =
+        W.perf * d.perfScore +
+        W.cons * d.consistency +
+        W.trend * d.trendScore +
+        W.part * d.participation +
+        W.peak * d.peak +
+        W.mq * d.medalQuality;
+      d.composite = Math.max(0, Math.min(1, d.composite));
+      d.form = 1 + 9 * d.composite;
+    });
+
+    data.sort(function (a, b) { return b.form - a.form; });
+    return data;
+  }
+
+  function formClass(form) {
+    if (form >= 8)   return { cls: 'hot',  color: '#EC4899' };
+    if (form >= 6.5) return { cls: 'good', color: '#22D3EE' };
+    if (form >= 5)   return { cls: 'mid',  color: '#8B5CF6' };
+    return { cls: 'cold', color: '#F59E0B' };
+  }
+
+  function renderFormChart() {
+    const host = document.getElementById('formChart');
+    if (!host) return;
+    const data = computeFormData();
+    if (!data.length) {
+      host.innerHTML = '<div class="empty-state">داده‌ای برای محاسبه موجود نیست</div>';
+      return;
+    }
+
+    const hottest = data[0];
+    const coldest = data[data.length - 1];
+
+    let html = '<div class="form-summary">' +
+      '<div class="form-summary-chip hot">🔥 رو فرم‌ترین: ' + (FLAGS[hottest.name] || '') + ' ' + hottest.name + ' — ' + faDec(hottest.form) + '</div>' +
+      '<div class="form-summary-chip cold">🧊 خاموش‌ترین: ' + (FLAGS[coldest.name] || '') + ' ' + coldest.name + ' — ' + faDec(coldest.form) + '</div>' +
+      '</div>';
+
+    html += '<div class="form-list">';
+    data.forEach(function (d, i) {
+      const fc = formClass(d.form);
+      const trendCls = d.slope > 0.15 ? 'up' : (d.slope < -0.15 ? 'down' : 'flat');
+      const trendIcon = d.slope > 0.15 ? '▲' : (d.slope < -0.15 ? '▼' : '◆');
+      const trendText = d.slope > 0.15 ? 'صعودی' : (d.slope < -0.15 ? 'نزولی' : 'ثابت');
+      const barWidth = Math.max(2, Math.min(100, d.form * 10));
+
+      html +=
+        '<div class="form-row ' + fc.cls + (i === 0 ? ' rank-1' : '') + '" style="animation-delay:' + (i * 45) + 'ms">' +
+          '<div class="form-rank">' + fa(i + 1) + '</div>' +
+          '<div class="form-main">' +
+            '<div class="form-top">' +
+              '<div class="form-name">' +
+                '<span>' + (FLAGS[d.name] || '🏳️') + '</span>' +
+                '<span>' + d.name + '</span>' +
+                '<span class="form-trend ' + trendCls + '">' + trendIcon + ' ' + trendText + '</span>' +
+              '</div>' +
+              '<div class="form-right">' +
+                sparkline(d.weekly, fc.color) +
+                '<span class="form-score">' + faDec(d.form) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="form-track"><div class="form-fill" style="width:' + barWidth.toFixed(1) + '%"></div></div>' +
+          '</div>' +
+        '</div>';
+    });
+    html += '</div>';
+
+    host.innerHTML = html;
+  }
+
+  function initFormulaToggle() {
+    const btn = document.getElementById('formInfoBtn');
+    const box = document.getElementById('formFormula');
+    if (!btn || !box) return;
+    btn.addEventListener('click', function () {
+      const isHidden = box.style.display === 'none' || !box.style.display;
+      box.style.display = isHidden ? 'block' : 'none';
+      btn.classList.toggle('active', isHidden);
+    });
   }
 
   function initAll(){
@@ -1108,6 +2386,8 @@
     renderDetailsTables();
     buildCompareSelects();
     renderCompare();
+    renderFormChart();
+    initFormulaToggle();
   }
 
   document.addEventListener('DOMContentLoaded', initAll);
