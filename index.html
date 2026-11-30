@@ -1162,6 +1162,12 @@
       flex: 1;
     }
 
+    .form-player-toggle { background: transparent; border: 0; padding: 4px 0; color: inherit; font: inherit; font-weight: 800; cursor: pointer; text-align: start; }
+    .form-player-toggle::after { content: ' ▾'; color: #A78BFA; }
+    .form-player-toggle[aria-expanded="true"]::after { content: ' ▴'; }
+    .form-player-toggle:focus-visible { outline: 2px solid #A78BFA; outline-offset: 3px; border-radius: 4px; }
+    .form-player-details { margin: 6px 0; padding: 12px 16px; border: 1px solid rgba(139,92,246,.3); border-radius: 12px; color: #CBD5E1; font-size: .9rem; line-height: 1.9; }
+    .form-player-details .table-wrap { margin-top: 8px; }
     .form-name > span:nth-child(2) {
       white-space: nowrap;
       overflow: hidden;
@@ -1234,6 +1240,15 @@
     .form-row.cold { border-right-color: rgba(239, 68, 68, 0.5); }
     .form-row.cold .form-fill { background: linear-gradient(90deg, #EF4444, #F59E0B); box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
     .form-row.cold .form-score { color: #FCD34D; border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.08); }
+
+    .form-row.hot { --tier: 74,222,128; }
+    .form-row.good { --tier: 34,211,238; }
+    .form-row.mid { --tier: 251,191,36; }
+    .form-row.cold { --tier: 248,113,113; }
+    .form-list .form-row { border-right-color: rgba(var(--tier),.7); background: rgba(var(--tier),.06); }
+    .form-list .form-row:hover, .form-list .form-row.rank-1 { background: rgba(var(--tier),.13); }
+    .form-list .form-row .form-fill { background: linear-gradient(90deg,rgba(var(--tier),.45),rgb(var(--tier))); box-shadow: 0 0 12px rgba(var(--tier),.32); }
+    .form-list .form-row .form-score, .form-list .form-row .form-rank { color: rgb(var(--tier)); border-color: rgba(var(--tier),.35); background: rgba(var(--tier),.1); box-shadow: none; }
 
     .form-formula {
       margin-top: 16px;
@@ -1344,15 +1359,15 @@
   </header>
 
   <div class="hunger-banner glass">
-    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم برنز‌دزد</span> <span class="hunger-num">۰</span> <span class="hunger-label">هفته</span></div>
-    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم نقره‌دزد</span> <span class="hunger-num">۹</span> <span class="hunger-label">هفته</span></div>
-    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم طلا‌دزد</span> <span class="hunger-num">۱۹</span> <span class="hunger-label">هفته</span></div>
+    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم برنز‌دزد</span> <span class="hunger-num" data-target-week="10">۰</span> <span class="hunger-label">هفته</span></div>
+    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم نقره‌دزد</span> <span class="hunger-num" data-target-week="20">۸</span> <span class="hunger-label">هفته</span></div>
+    <div class="hunger-item"><span class="hunger-label">تا هانگرگیم طلا‌دزد</span> <span class="hunger-num" data-target-week="30">۱۸</span> <span class="hunger-label">هفته</span></div>
   </div>
 
   <div id="page-home" class="page-section">
     <div class="hero-card">
       <div class="hero-season">فصل ۱۴۰۵-۱۴۰۶</div>
-      <div class="hero-week">هفته ۱۱ ام</div>
+      <div class="hero-week" id="currentWeek">هفته ۱۲</div>
     </div>
 
     <!-- شاخص آمادگی -->
@@ -1363,19 +1378,13 @@
         </div>
         <button class="filter-btn" id="formInfoBtn">📐 فرمول</button>
       </div>
-      <div class="form-sub">محاسبه‌شده بر اساس ۵ هفته اخیر — هرچه بالاتر، سرحال‌تر 🔥</div>
+      <div class="form-sub">فرم مدالی ۵ هفته اخیر · برای دیدن جزئیات روی نام بازیکن بزنید</div>
       <div id="formChart"></div>
       <div class="form-formula" id="formFormula" style="display:none;">
-        <div class="form-formula-title">📐 فرمول شاخص Form</div>
-        <div class="form-formula-grid">
-          <div class="ff-item"><span class="ff-w">۳۰٪</span><div><div class="ff-name">عملکرد وزنی</div><div class="ff-desc">امتیاز هفتگی با وزن بیشتر برای هفته‌های جدیدتر</div></div></div>
-          <div class="ff-item"><span class="ff-w">۱۵٪</span><div><div class="ff-name">ثبات</div><div class="ff-desc">نوسان کمتر بین هفته‌ها = ثبات بیشتر</div></div></div>
-          <div class="ff-item"><span class="ff-w">۱۵٪</span><div><div class="ff-name">روند</div><div class="ff-desc">شیب خط رگرسیون؛ صعودی یا نزولی بودن مسیر</div></div></div>
-          <div class="ff-item"><span class="ff-w">۱۵٪</span><div><div class="ff-name">مشارکت</div><div class="ff-desc">تعداد هفته‌های امتیازدار از ۵ هفته</div></div></div>
-          <div class="ff-item"><span class="ff-w">۱۰٪</span><div><div class="ff-name">پیک</div><div class="ff-desc">بهترین هفته بازیکن در این بازه</div></div></div>
-          <div class="ff-item"><span class="ff-w">۱۵٪</span><div><div class="ff-name">کیفیت مدال</div><div class="ff-desc">طلا ارزش بیشتری از نقره و برنز دارد</div></div></div>
-        </div>
-        <div class="form-formula-note">نتیجه نهایی به بازه ۱ تا ۱۰ نرمال می‌شود. هرچه بالاتر، فرم بهتر و آماده‌تر 🔥</div>
+        <div class="form-formula-title">📐 فرمول شاخص فرم</div>
+        <div class="form-formula-note">امتیاز هر هفته از مدال‌های کلاسیک و درفت به دست می‌آید: طلا ۴، نقره ۲، برنز ۱. وزن هفته‌ها از جدیدترین به قدیمی‌ترین: ۱، ۰٫۷، ۰٫۴۹، ۰٫۳۴۳ و ۰٫۲۴۰۱.</div>
+        <div class="form-formula-note">فرم از ۰ تا ۱۰ = ۸ × (میانگین وزنی امتیاز مدالی ÷ ۸) + ۲ × سهم وزنی هفته‌های مدال‌دار. دو طلا در یک هفته معیار ثابت ۸ امتیاز است؛ امتیاز هفتگی برای شاخص در همین مقدار سقف‌گذاری می‌شود.</div>
+        <div class="form-formula-note">چیپ‌ها جداگانه نمایش داده می‌شوند و چیپ، گمبیت و جریمه در فرم رقابتی دخیل نیستند. صفر یعنی در این بازه مدال رقابتی ثبت نشده، نه اینکه بازیکن شرکت نکرده باشد.</div>
       </div>
     </div>
 
@@ -1385,15 +1394,15 @@
       <div class="news-list">
         <div class="news-item">
           <span class="news-icon">🥇</span>
-          <div class="news-text">سید امیررضا صالحی با زدن <strong>چیپ ناجی</strong>، طلا گرفت.</div>
+          <div class="news-text">محمدحسین اکبری با استفاده از <strong>چیپ ناجی</strong>، یک مدال طلا به دست آورد.</div>
         </div>
         <div class="news-item">
           <span class="news-icon">💔</span>
-          <div class="news-text">چیپ ناجی هاتف با عملکرد ریدمانش <strong>شیاف شد</strong>.</div>
+          <div class="news-text">نوید جهانی در <strong>چیپ صعود</strong> موز دریافت کرد و از این چیپ مدالی به دست نیاورد.</div>
         </div>
         <div class="news-item">
           <span class="news-icon">⚖️</span>
-          <div class="news-text">اصلاحات مدالی انجام شد: زین پس در شرایط برابری امتیازات مدال یکسان داده خواهد شد مشابه سیستم بونوس فانتزی.</div>
+          <div class="news-text">سید امیررضا صالحی امیری پس از تساوی ۱–۱، با تفاضل بهتر در <strong>دوئل نقره‌ای</strong> مقابل محمدحسین اکبری به پیروزی رسید.</div>
         </div>
       </div>
     </div>
@@ -1405,7 +1414,7 @@
       <div class="overall-leader-inner">
         <div class="overall-leader-label">👑 صدرنشین کل لیگ</div>
         <div class="overall-leader-name"><span class="overall-leader-flag">🇬🇹</span><span>حسین مرانی</span></div>
-        <div class="overall-leader-points">۳۴ امتیاز</div>
+        <div class="overall-leader-points">۳۸ امتیاز</div>
       </div>
     </div>
 
@@ -1430,7 +1439,7 @@
   <div id="page-details" class="page-section" style="display:none;">
     <div class="hero-card">
       <div class="hero-week" style="font-size:clamp(28px, 5vw, 38px);">📋 جزئیات نتایج هفتگی</div>
-      <div class="hero-season">فصل ۱۴۰۵-۱۴۰۶ — نگاهی عمیق به ۱۱ هفته گذشته</div>
+      <div class="hero-season">فصل ۱۴۰۵-۱۴۰۶ — نگاهی عمیق به ۱۲ هفته گذشته</div>
     </div>
 
     <div class="section-title"><span class="icon-badge">📅</span> نتایج کامل هفته به هفته</div>
@@ -1482,6 +1491,11 @@
           <span class="duel-player">🇬🇹 حسین مرانی</span> <span class="duel-score">۰</span> — <span class="duel-score">۲</span> <span class="duel-player">🇨🇼 مازیار رضایی</span>
           <div class="duel-winner" style="margin-top:10px;">🏆 برنده: مازیار رضایی</div>
         </div>
+        <div style="background:rgba(19,26,46,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(139,92,246,0.2);">
+          <div>🥈 دوئل نقره‌ای — هفته ۱۲</div>
+          <span class="duel-player">🇸🇾 سید امیررضا صالحی امیری</span> <span class="duel-score">۱</span> — <span class="duel-score">۱</span> <span class="duel-player">🇬🇪 محمدحسین اکبری</span>
+          <div class="duel-winner" style="margin-top:10px;">🏆 برنده با تفاضل بهتر: سید امیررضا صالحی امیری</div>
+        </div>
       </div>
     </div>
   </div>
@@ -1507,43 +1521,44 @@
 </div>
 
 <script>
+  let leagueStandings;
   (function() {
-    // ===== داده‌های جدول نهایی مجموع دو لیگ — هفته ۱۱ =====
+    // ===== داده‌های جدول نهایی مجموع دو لیگ — هفته ۱۲ =====
     const overallData = [
-      { name: 'حسین مرانی', flag: '🇬🇹', gold: 7, silver: 1, bronze: 4, points: 34 },
+      { name: 'حسین مرانی', flag: '🇬🇹', gold: 8, silver: 1, bronze: 4, points: 38 },
       { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 2, silver: 7, bronze: 5, points: 27 },
-      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 4, silver: 3, bronze: -1, points: 21 },
-      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 4, silver: 1, bronze: 1, points: 19 },
-      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 1, silver: 7, bronze: 1, points: 19 },
+      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 5, silver: 4, bronze: -1, points: 27 },
+      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 4, silver: 2, bronze: 1, points: 21 },
+      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 1, silver: 7, bronze: 3, points: 21 },
       { name: 'نوید جهانی', flag: '🇻🇮', gold: 3, silver: 2, bronze: 2, points: 18 },
       { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 1, silver: 3, bronze: 4, points: 14 },
-      { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 3, silver: 0, bronze: 2, points: 14 },
+      { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 4, silver: 1, bronze: 2, points: 20 },
       { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 1, silver: 1, bronze: 0, points: 6 }
     ];
 
-    // ===== جدول کلاسیک — هفته ۱۱ =====
+    // ===== جدول کلاسیک — هفته ۱۲ =====
     const classicData = [
-      { name: 'حسین مرانی', flag: '🇬🇹', gold: 4, silver: 1, bronze: 3, penG: 0, penS: 0, penB: 0, finalG: 4, finalS: 1, finalB: 3, points: 21 },
+      { name: 'حسین مرانی', flag: '🇬🇹', gold: 5, silver: 1, bronze: 3, penG: 0, penS: 0, penB: 0, finalG: 5, finalS: 1, finalB: 3, points: 25 },
       { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 3, silver: 1, bronze: 0, penG: 0, penS: 0, penB: -1, finalG: 3, finalS: 1, finalB: -1, points: 13 },
       { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 0, silver: 5, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 5, finalB: 1, points: 11 },
-      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 0, silver: 3, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 3, finalB: 1, points: 7 },
+      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 0, silver: 3, bronze: 2, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 3, finalB: 2, points: 8 },
       { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 1, silver: 1, bronze: 1, penG: 0, penS: 0, penB: -1, finalG: 1, finalS: 1, finalB: 0, points: 6 },
-      { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 1, silver: 0, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 1, finalS: 0, finalB: 1, points: 5 },
+      { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 1, silver: 1, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 1, finalS: 1, finalB: 1, points: 7 },
       { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 0, silver: 1, bronze: 2, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 1, finalB: 2, points: 4 },
       { name: 'نوید جهانی', flag: '🇻🇮', gold: 1, silver: 0, bronze: 1, penG: 0, penS: 0, penB: -1, finalG: 1, finalS: 0, finalB: 0, points: 4 },
       { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 1, silver: 0, bronze: 1, penG: 0, penS: 0, penB: -1, finalG: 1, finalS: 0, finalB: 0, points: 4 }
     ];
 
-    // ===== جدول درفت — هفته ۱۱ =====
+    // ===== جدول درفت — هفته ۱۲ =====
     const draftData = [
       { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 2, silver: 2, bronze: 4, points: 16 },
-      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 3, silver: 1, bronze: 1, points: 15 },
-      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 2, silver: 3, bronze: 0, points: 14 },
+      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 3, silver: 2, bronze: 1, points: 17 },
+      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 2, silver: 3, bronze: 1, points: 15 },
       { name: 'حسین مرانی', flag: '🇬🇹', gold: 2, silver: 1, bronze: 1, points: 11 },
       { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 2, silver: 0, bronze: 1, points: 9 },
       { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 0, silver: 2, bronze: 2, points: 6 },
       { name: 'نوید جهانی', flag: '🇻🇮', gold: 0, silver: 2, bronze: 2, points: 6 },
-      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 0, silver: 2, bronze: 0, points: 4 },
+      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 1, silver: 2, bronze: 0, points: 8 },
       { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 0, silver: 0, bronze: 0, points: 0 }
     ];
 
@@ -1551,11 +1566,11 @@
     const chipsData = [
       { name: 'مهدی علی محمدی', flag: '🇳🇴', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
       { name: 'سید امیرعلی علوی', flag: '🇫🇷', asc: false, mirror: false, duel: false, duelSilver: false, savior: true },
-      { name: 'نوید جهانی', flag: '🇻🇮', asc: false, mirror: true, duel: true, duelSilver: false, savior: false },
+      { name: 'نوید جهانی', flag: '🇻🇮', asc: true, mirror: true, duel: true, duelSilver: false, savior: false },
       { name: 'هاتف کیابخت', flag: '🇨🇮', asc: false, mirror: false, duel: false, duelSilver: false, savior: true },
-      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', asc: false, mirror: false, duel: false, duelSilver: false, savior: true },
+      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', asc: false, mirror: false, duel: false, duelSilver: true, savior: true },
       { name: 'فاطمه محمدزاده', flag: '🇸🇪', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
-      { name: 'محمدحسین اکبری', flag: '🇬🇪', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
+      { name: 'محمدحسین اکبری', flag: '🇬🇪', asc: false, mirror: false, duel: false, duelSilver: false, savior: true },
       { name: 'مازیار رضایی', flag: '🇨🇼', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
       { name: 'حسین مرانی', flag: '🇬🇹', asc: false, mirror: false, duel: true, duelSilver: true, savior: false }
     ];
@@ -1592,10 +1607,11 @@
       });
     }
 
-    function competitionRanks(sortedArr, pointsKey) {
+    leagueStandings = { overallData, classicData, draftData };
+    function competitionRanks(sortedArr, keys) {
       const ranks = [];
       for (let i = 0; i < sortedArr.length; i++) {
-        if (i > 0 && sortedArr[i][pointsKey] === sortedArr[i-1][pointsKey]) {
+        if (i > 0 && keys.every(k => sortedArr[i][k] === sortedArr[i-1][k])) {
           ranks.push(ranks[i-1]);
         } else {
           ranks.push(i + 1);
@@ -1607,15 +1623,15 @@
     // جدول کلی
     const overallBody = document.getElementById('overallTableBody');
     const sortedOverall = sortByPriority([...overallData], ['points', 'gold', 'silver', 'bronze']);
-    const overallRanks = competitionRanks(sortedOverall, 'points');
+    const overallRanks = competitionRanks(sortedOverall, ['points', 'gold', 'silver', 'bronze']);
     sortedOverall.forEach((p,i) => {
       overallBody.innerHTML += `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${toPersian(p.gold)}</td><td>${toPersian(p.silver)}</td><td>${toPersian(p.bronze)}</td><td class="total-points">${toPersian(p.points)}</td><td>${toPersian(overallRanks[i])}</td></tr>`;
     });
 
     // جدول کلاسیک
     const classicBody = document.getElementById('classicTableBody');
-    const sortedClassic = sortByPriority([...classicData], ['points', 'gold', 'silver', 'bronze']);
-    const classicRanks = competitionRanks(sortedClassic, 'points');
+    const sortedClassic = sortByPriority([...classicData], ['points', 'finalG', 'finalS', 'finalB']);
+    const classicRanks = competitionRanks(sortedClassic, ['points', 'finalG', 'finalS', 'finalB']);
     sortedClassic.forEach((p,i) => {
       classicBody.innerHTML += `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${toPersian(p.gold)}</td><td>${toPersian(p.silver)}</td><td>${toPersian(p.bronze)}</td><td>${toPersian(p.penG)}</td><td>${toPersian(p.penS)}</td><td>${toPersian(p.penB)}</td><td>${toPersian(p.finalG)}</td><td>${toPersian(p.finalS)}</td><td>${toPersian(p.finalB)}</td><td class="total-points">${toPersian(p.points)}</td><td>${toPersian(classicRanks[i])}</td></tr>`;
     });
@@ -1623,7 +1639,7 @@
     // جدول درفت
     const draftBody = document.getElementById('draftTableBody');
     const sortedDraft = sortByPriority([...draftData], ['points', 'gold', 'silver', 'bronze']);
-    const draftRanks = competitionRanks(sortedDraft, 'points');
+    const draftRanks = competitionRanks(sortedDraft, ['points', 'gold', 'silver', 'bronze']);
     sortedDraft.forEach((p,i) => {
       draftBody.innerHTML += `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${toPersian(p.gold)}</td><td>${toPersian(p.silver)}</td><td>${toPersian(p.bronze)}</td><td class="total-points">${toPersian(p.points)}</td><td>${toPersian(draftRanks[i])}</td></tr>`;
     });
@@ -1714,7 +1730,7 @@
 (function(){
   'use strict';
 
-  // ===== WEEKLY data — updated to week 11 =====
+  // ===== WEEKLY data — updated to week 12 =====
   const WEEKLY = [
     // هفته ۱
     { w:1, l:'draft',   p:'فاطمه محمدزاده',              g:1, s:0, b:0 },
@@ -1771,7 +1787,7 @@
     { w:7, l:'classic', p:'مهدی علی محمدی',              g:0, s:1, b:0 },
     { w:7, l:'classic', p:'سید امیرعلی علوی',            g:0, s:0, b:1 },
     { w:7, l:'',        p:'حسین مرانی',                  g:0, s:-1, b:0, chip: true },
-    { w:7, l:'',        p:'مازیار رضایی',                g:0, s:1, b:0, chip: true },
+    { w:null, l:'',     p:'مازیار رضایی',                g:0, s:1, b:0, chip: true },
     // هفته ۸
     { w:8, l:'classic', p:'سید امیررضا صالحی امیری',     g:1, s:0, b:0 },
     { w:8, l:'classic', p:'حسین مرانی',                  g:0, s:1, b:0 },
@@ -1802,7 +1818,16 @@
     { w:11, l:'draft',   p:'مهدی علی محمدی',             g:1, s:0, b:0 },
     { w:11, l:'draft',   p:'مازیار رضایی',               g:0, s:1, b:0 },
     { w:11, l:'draft',   p:'حسین مرانی',                 g:0, s:0, b:1 },
-    { w:11, l:'',        p:'سید امیررضا صالحی امیری',    g:1, s:0, b:0, chip: true }
+    { w:11, l:'',        p:'سید امیررضا صالحی امیری',    g:1, s:0, b:0, chip: true },
+    // هفته ۱۲
+    { w:12, l:'classic', p:'حسین مرانی',                g:1, s:0, b:0 },
+    { w:12, l:'classic', p:'محمدحسین اکبری',             g:0, s:1, b:0 },
+    { w:12, l:'classic', p:'مازیار رضایی',               g:0, s:0, b:1 },
+    { w:12, l:'draft',   p:'سید امیررضا صالحی امیری',    g:1, s:0, b:0 },
+    { w:12, l:'draft',   p:'فاطمه محمدزاده',             g:0, s:1, b:0 },
+    { w:12, l:'draft',   p:'مازیار رضایی',               g:0, s:0, b:1 },
+    { w:12, l:'',        p:'سید امیررضا صالحی امیری',    g:0, s:1, b:0, chip: true },
+    { w:12, l:'',        p:'محمدحسین اکبری',             g:1, s:0, b:0, chip: true }
   ];
 
   const FLAGS = {
@@ -1818,28 +1843,12 @@
   };
   const PLAYERS = Object.keys(FLAGS);
 
-  // ===== داده‌های رسمی — هفته ۱۱ =====
-  const OFFICIAL = {
-    'حسین مرانی':              { g:7, s:1, b:4, pts:34 },
-    'مهدی علی محمدی':          { g:2, s:7, b:5, pts:27 },
-    'سید امیررضا صالحی امیری': { g:4, s:3, b:-1, pts:21 },
-    'فاطمه محمدزاده':          { g:4, s:1, b:1, pts:19 },
-    'مازیار رضایی':            { g:1, s:7, b:1, pts:19 },
-    'نوید جهانی':              { g:3, s:2, b:2, pts:18 },
-    'سید امیرعلی علوی':        { g:1, s:3, b:4, pts:14 },
-    'محمدحسین اکبری':          { g:3, s:0, b:2, pts:14 },
-    'هاتف کیابخت':             { g:1, s:1, b:0, pts:6 }
-  };
-  const OFFICIAL_CLASSIC = {
-    'حسین مرانی': 21, 'سید امیررضا صالحی امیری': 13, 'مهدی علی محمدی': 11,
-    'مازیار رضایی': 7, 'هاتف کیابخت': 6, 'محمدحسین اکبری': 5,
-    'سید امیرعلی علوی': 4, 'نوید جهانی': 4, 'فاطمه محمدزاده': 4
-  };
-  const OFFICIAL_DRAFT = {
-    'مهدی علی محمدی': 16, 'فاطمه محمدزاده': 15, 'مازیار رضایی': 14,
-    'حسین مرانی': 11, 'محمدحسین اکبری': 9, 'سید امیرعلی علوی': 6,
-    'نوید جهانی': 6, 'سید امیررضا صالحی امیری': 4, 'هاتف کیابخت': 0
-  };
+  // مقایسه از همان منبع داده جداول استفاده می‌کند.
+  const OFFICIAL = Object.fromEntries(leagueStandings.overallData.map(p =>
+    [p.name, { g:p.gold, s:p.silver, b:p.bronze, pts:p.points }]));
+  const pointsByPlayer = rows => Object.fromEntries(rows.map(p => [p.name, p.points]));
+  const OFFICIAL_CLASSIC = pointsByPlayer(leagueStandings.classicData);
+  const OFFICIAL_DRAFT = pointsByPlayer(leagueStandings.draftData);
 
   const RANKS = (function(){
     const arr = PLAYERS.map(n => ({ n, ...OFFICIAL[n] }));
@@ -1847,14 +1856,14 @@
     const map = {};
     let rank = 1;
     for (let i = 0; i < arr.length; i++) {
-      if (i > 0 && arr[i].pts !== arr[i-1].pts) rank = i + 1;
+      if (i > 0 && ['pts','g','s','b'].some(k => arr[i][k] !== arr[i-1][k])) rank = i + 1;
       map[arr[i].n] = rank;
     }
     return map;
   })();
 
-  const ALL_WEEKS = Array.from(new Set(WEEKLY.map(r => r.w))).sort((a,b)=>a-b);
-  const LAST_WEEK = ALL_WEEKS[ALL_WEEKS.length - 1]; // 11
+  const ALL_WEEKS = Array.from(new Set(WEEKLY.map(r => r.w).filter(Number.isInteger))).sort((a,b)=>a-b);
+  const LAST_WEEK = ALL_WEEKS[ALL_WEEKS.length - 1];
 
   function fa(n){
     const s = String(n);
@@ -2216,109 +2225,44 @@
 
   function computeFormData() {
     const weeks = ALL_WEEKS.slice(-5);
-    const n = weeks.length;
-    if (!n) return [];
-
-    // وزن‌های زمانی (خطی صعودی؛ هفته جدیدتر وزن بیشتر)
-    const rawW = weeks.map(function (_, i) { return i + 1; });
-    const sumW = rawW.reduce(function (a, b) { return a + b; }, 0);
-    const weights = rawW.map(function (w) { return w / sumW; });
-
-    const data = PLAYERS.map(function (name) {
-      const weekly = weeks.map(function (w) {
-        return WEEKLY.filter(function (r) { return r.p === name && r.w === w; })
-                     .reduce(function (s, r) { return s + ptsOf(r); }, 0);
-      });
-      let g = 0, s = 0, b = 0;
-      weeks.forEach(function (w) {
-        WEEKLY.filter(function (r) { return r.p === name && r.w === w; }).forEach(function (r) {
-          g += Math.max(0, r.g || 0);
-          s += Math.max(0, r.s || 0);
-          b += Math.max(0, r.b || 0);
-        });
-      });
-      return { name: name, weekly: weekly, g: g, s: s, b: b };
-    });
-
-    // ۱. عملکرد وزنی
-    data.forEach(function (d) {
-      d.weightedPerf = d.weekly.reduce(function (sum, v, i) { return sum + v * weights[i]; }, 0);
-    });
-    const maxPerf = Math.max.apply(null, data.map(function (d) { return d.weightedPerf; }).concat([0]));
-    data.forEach(function (d) {
-      d.perfScore = maxPerf > 0 ? Math.max(0, d.weightedPerf) / maxPerf : 0;
-    });
-
-    // ۲. ثبات
-    data.forEach(function (d) {
-      const mean = d.weekly.reduce(function (a, v) { return a + v; }, 0) / n;
-      const variance = d.weekly.reduce(function (a, v) { return a + Math.pow(v - mean, 2); }, 0) / n;
-      const stdev = Math.sqrt(variance);
-      const cv = stdev / (Math.abs(mean) + 1);
-      d.consistency = 1 / (1 + cv);
-    });
-
-    // ۳. روند (شیب رگرسیون)
-    const xMean = (n - 1) / 2;
-    data.forEach(function (d) {
-      const yMean = d.weekly.reduce(function (a, v) { return a + v; }, 0) / n;
-      let num = 0, den = 0;
-      d.weekly.forEach(function (y, i) {
-        num += (i - xMean) * (y - yMean);
-        den += Math.pow(i - xMean, 2);
-      });
-      d.slope = den ? num / den : 0;
-    });
-    const slopes = data.map(function (d) { return d.slope; });
-    const minSlope = Math.min.apply(null, slopes);
-    const maxSlope = Math.max.apply(null, slopes);
-    const slopeRange = (maxSlope - minSlope);
-    data.forEach(function (d) {
-      d.trendScore = slopeRange > 0.001 ? (d.slope - minSlope) / slopeRange : 0.5;
-    });
-
-    // ۴. مشارکت
-    data.forEach(function (d) {
-      d.participation = d.weekly.filter(function (v) { return v > 0; }).length / n;
-    });
-
-    // ۵. پیک
-    const peaks = data.map(function (d) { return Math.max.apply(null, d.weekly.concat([0])); });
-    const maxPeak = Math.max.apply(null, peaks.concat([0]));
-    data.forEach(function (d, i) {
-      d.peak = maxPeak > 0 ? peaks[i] / maxPeak : 0;
-    });
-
-    // ۶. کیفیت مدال
-    data.forEach(function (d) {
-      const total = d.g + d.s + d.b;
-      if (total === 0) { d.medalQuality = 0; return; }
-      d.medalQuality = (d.g * 1.0 + d.s * 0.55 + d.b * 0.2) / total;
-    });
-
-    // ترکیب نهایی
-    const W = { perf: 0.30, cons: 0.15, trend: 0.15, part: 0.15, peak: 0.10, mq: 0.15 };
-    data.forEach(function (d) {
-      d.composite =
-        W.perf * d.perfScore +
-        W.cons * d.consistency +
-        W.trend * d.trendScore +
-        W.part * d.participation +
-        W.peak * d.peak +
-        W.mq * d.medalQuality;
-      d.composite = Math.max(0, Math.min(1, d.composite));
-      d.form = 1 + 9 * d.composite;
-    });
-
-    data.sort(function (a, b) { return b.form - a.form; });
-    return data;
+    if (!weeks.length) return [];
+    const weights = weeks.map(w => 0.7 ** (LAST_WEEK - w));
+    const totalWeight = weights.reduce((a,b) => a+b, 0);
+    const weighted = values => values.reduce((sum,v,i) => sum + v*weights[i], 0) / totalWeight;
+    const sum = values => values.reduce((a,b) => a+b, 0);
+    const avg = values => sum(values) / Math.max(1, values.length);
+    return PLAYERS.map(name => {
+      const rows = weeklyRows(name).filter(r => weeks.includes(r.w));
+      const competitive = rows.filter(r => (r.l === 'classic' || r.l === 'draft') && !r.chip && !r.gambit);
+      const medalTotals = ['g','s','b'].map(k => sum(competitive.map(r => Math.max(0,r[k] || 0))));
+      const leagueSeries = league => weeks.map(w => sum(competitive.filter(r => r.w === w && r.l === league)
+        .map(r => ptsOf({ g:Math.max(0,r.g || 0), s:Math.max(0,r.s || 0), b:Math.max(0,r.b || 0) }))));
+      const classic = leagueSeries('classic'), draft = leagueSeries('draft');
+      const weekly = classic.map((v,i) => v + draft[i]);
+      const chips = weeks.map(w => sum(rows.filter(r => r.w === w && r.chip).map(ptsOf)));
+      const covered = weekly.map(v => Number(v > 0));
+      const weightedPerf = weighted(weekly.map(v => Math.min(8,v)));
+      const weightedCoverage = weighted(covered);
+      const form = weightedPerf + 2 * weightedCoverage;
+      const prior = weekly.slice(0,-2);
+      const trend = prior.length ? avg(weekly.slice(-2)) - avg(prior) : 0;
+      const peak = Math.max(...weekly);
+      const bestWeek = peak ? weeks[weekly.lastIndexOf(peak)] : null;
+      let streak = 0;
+      for (let i = weekly.length - 1; i >= 0 && weekly[i] > 0; i--) streak++;
+      return { name, weeks, weights, weekly, classic, draft, chips, medalTotals, form,
+        weightedPerf, weightedCoverage, trend, bestWeek, peak, streak, medalWeeks:sum(covered) };
+    }).sort((a,b) => b.form - a.form || b.weekly.at(-1) - a.weekly.at(-1) ||
+      b.medalTotals[0] - a.medalTotals[0] || b.medalTotals[1] - a.medalTotals[1] ||
+      b.medalTotals[2] - a.medalTotals[2] || a.name.localeCompare(b.name,'fa'));
   }
 
-  function formClass(form) {
-    if (form >= 8)   return { cls: 'hot',  color: '#EC4899' };
-    if (form >= 6.5) return { cls: 'good', color: '#22D3EE' };
-    if (form >= 5)   return { cls: 'mid',  color: '#8B5CF6' };
-    return { cls: 'cold', color: '#F59E0B' };
+  function formClass(index, total) {
+    const position = index / Math.max(1, total - 1);
+    if (position < 0.34) return { cls: 'hot', color: '#4ADE80' };
+    if (position < 0.60) return { cls: 'good', color: '#22D3EE' };
+    if (position < 0.85) return { cls: 'mid', color: '#FBBF24' };
+    return { cls: 'cold', color: '#F87171' };
   }
 
   function renderFormChart() {
@@ -2330,31 +2274,34 @@
       return;
     }
 
-    const hottest = data[0];
-    const coldest = data[data.length - 1];
-
-    let html = '<div class="form-summary">' +
-      '<div class="form-summary-chip hot">🔥 رو فرم‌ترین: ' + (FLAGS[hottest.name] || '') + ' ' + hottest.name + ' — ' + faDec(hottest.form) + '</div>' +
-      '<div class="form-summary-chip cold">🧊 خاموش‌ترین: ' + (FLAGS[coldest.name] || '') + ' ' + coldest.name + ' — ' + faDec(coldest.form) + '</div>' +
-      '</div>';
-
-    html += '<div class="form-list">';
+    let html = '<div class="form-list">';
     data.forEach(function (d, i) {
-      const fc = formClass(d.form);
-      const trendCls = d.slope > 0.15 ? 'up' : (d.slope < -0.15 ? 'down' : 'flat');
-      const trendIcon = d.slope > 0.15 ? '▲' : (d.slope < -0.15 ? '▼' : '◆');
-      const trendText = d.slope > 0.15 ? 'صعودی' : (d.slope < -0.15 ? 'نزولی' : 'ثابت');
-      const barWidth = Math.max(2, Math.min(100, d.form * 10));
+      const fc = formClass(i, data.length);
+      const trendCls = d.trend > 0.5 ? 'up' : (d.trend < -0.5 ? 'down' : 'flat');
+      const trendText = {up:'▲ صعودی',down:'▼ نزولی',flat:'◆ تقریباً ثابت'}[trendCls];
+      const barWidth = d.form * 10;
+      const id = 'form-player-' + i;
+      const [g,s,b] = d.medalTotals;
+      const recent = d.weeks.map((w,j) => `<tr><td>${fa(w)}</td><td>${fa(d.classic[j])}</td><td>${fa(d.draft[j])}</td><td>${fa(d.weekly[j])}</td><td>${fa(d.chips[j])}</td></tr>`).reverse().join('');
+      const best = d.bestWeek ? `هفته ${fa(d.bestWeek)} با ${fa(d.peak)} امتیاز مدالی` : 'مدالی ثبت نشده';
+      const details = `<section class="form-player-details" id="${id}" hidden aria-label="جزئیات فرم ${d.name}">
+        <p>🥇 ${fa(g)} طلا · 🥈 ${fa(s)} نقره · 🥉 ${fa(b)} برنز رقابتی</p>
+        <p>📅 ${fa(d.medalWeeks)} از ${fa(d.weeks.length)} هفته مدال‌دار · دنباله فعلی: ${fa(d.streak)} هفته</p>
+        <p>⭐ بهترین عملکرد: ${best}</p>
+        <p>📐 سهم امتیاز مدالی: ${faDec(d.weightedPerf,2)} از ۸ · سهم تداوم: ${faDec(2*d.weightedCoverage,2)} از ۲</p>
+        <p>📈 روند: ${trendText} (دو هفته آخر در مقایسه با هفته‌های قبلِ همین بازه)</p>
+        <div class="table-wrap"><table class="medal-table" style="min-width:370px"><thead><tr><th>هفته</th><th>کلاسیک</th><th>درفت</th><th>رقابتی</th><th>چیپ (جدا)</th></tr></thead><tbody>${recent}</tbody></table></div>
+      </section>`;
 
       html +=
-        '<div class="form-row ' + fc.cls + (i === 0 ? ' rank-1' : '') + '" style="animation-delay:' + (i * 45) + 'ms">' +
+        '<div><div class="form-row ' + fc.cls + (i === 0 ? ' rank-1' : '') + '" style="animation-delay:' + (i * 45) + 'ms">' +
           '<div class="form-rank">' + fa(i + 1) + '</div>' +
           '<div class="form-main">' +
             '<div class="form-top">' +
               '<div class="form-name">' +
                 '<span>' + (FLAGS[d.name] || '🏳️') + '</span>' +
-                '<span>' + d.name + '</span>' +
-                '<span class="form-trend ' + trendCls + '">' + trendIcon + ' ' + trendText + '</span>' +
+                '<button type="button" class="form-player-toggle" aria-expanded="false" aria-controls="' + id + '">' + d.name + '</button>' +
+                '<span class="form-trend ' + trendCls + '">' + trendText + '</span>' +
               '</div>' +
               '<div class="form-right">' +
                 sparkline(d.weekly, fc.color) +
@@ -2363,11 +2310,18 @@
             '</div>' +
             '<div class="form-track"><div class="form-fill" style="width:' + barWidth.toFixed(1) + '%"></div></div>' +
           '</div>' +
-        '</div>';
+        '</div>' + details + '</div>';
     });
     html += '</div>';
 
     host.innerHTML = html;
+    host.querySelectorAll('.form-player-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const panel = document.getElementById(btn.getAttribute('aria-controls'));
+        panel.hidden = !panel.hidden;
+        btn.setAttribute('aria-expanded', String(!panel.hidden));
+      });
+    });
   }
 
   function initFormulaToggle() {
@@ -2382,6 +2336,12 @@
   }
 
   function initAll(){
+    if (Number.isInteger(LAST_WEEK)) {
+      document.getElementById('currentWeek').textContent = 'هفته ' + fa(LAST_WEEK);
+      document.querySelectorAll('.hunger-num[data-target-week]').forEach(counter => {
+        counter.textContent = fa(Math.max(0, Number(counter.dataset.targetWeek) - LAST_WEEK));
+      });
+    }
     renderPodium();
     renderDetailsTables();
     buildCompareSelects();
