@@ -1,10 +1,8 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
+<!DOCTYPE html><html lang="fa" dir="rtl"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
   <title>المپیک فانتزی شمال کشور | فصل ۱۴۰۵-۱۴۰۶</title>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800;900&amp;display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
@@ -1341,29 +1339,90 @@
       .form-rank { width: 28px; height: 28px; font-size: 12px; }
       .form-score { min-width: 42px; padding: 2px 8px; }
     }
-    /* تم زمردی: سطوح تیره با تأکید مرجانی و کهربایی */
+    /* تم شبِ ورزشگاه: سرمه‌ای، آبی یخی و کهربایی */
     :root {
-      --bg-base:#081615; --bg-surface:#102524; --bg-elevated:#183330;
-      --violet:#fb927e; --violet-bright:#ffb3a3;
-      --cyan:#38cfaa; --cyan-bright:#83f3d2; --pink:#f4ac66;
-      --text:#e4f5ef; --text-bright:#f5fff9; --text-muted:#acc9bf;
-      --border-subtle:#78c8af29; --border-glow:#67d9b35c; --glass-bg:#102724e8;
+      --bg-base:#090e1e; --bg-surface:#121b31; --bg-elevated:#1b2843;
+      --violet:#9cafff; --violet-bright:#b9c6ff;
+      --cyan:#52d4ee; --cyan-bright:#9ceeff; --pink:#ffcc83;
+      --text:#e6eeff; --text-bright:#f5f8ff; --text-muted:#b1bfd8;
+      --border-subtle:#88acff28; --border-glow:#86aaff54; --glass-bg:#141e35ec;
     }
     body {
-      background: radial-gradient(ellipse at 15% 0%, #2d69544d, transparent 48%),
-        radial-gradient(ellipse at 90% 20%, #b65b3f33, transparent 44%),
-        linear-gradient(160deg,#091817,#112c28 58%,#101d1b);
+      background:radial-gradient(ellipse at 12% 0%, #2857a04f, transparent 52%),
+        radial-gradient(ellipse at 90% 22%, #634ab446, transparent 46%),
+        linear-gradient(160deg,#090e1e,#111a32 60%,#0b1226);
       background-attachment:fixed;
     }
-    .bg-glow { background: radial-gradient(circle at 25% 25%,#54d6a733,transparent 36%),
-      radial-gradient(circle at 75% 65%,#f39b5f26,transparent 38%); }
+    .bg-glow { background:radial-gradient(circle at 25% 25%,#61d1ff26,transparent 38%),
+      radial-gradient(circle at 75% 65%,#9a79f725,transparent 40%); }
     .hero-card,.news-section,.podium-card,.leader-card {
-      background:linear-gradient(145deg,#22453c,#132c29 65%,#3b2c27);
+      background:linear-gradient(145deg,#202f53,#141f39 68%,#252143);
       border-color:var(--border-glow);
     }
-    .hero-week { background-image:linear-gradient(110deg,#a5f7db,#ffd39a 60%,#ffab99); }
-    .nav-pill.active { background:linear-gradient(120deg,#175848,#773e33); color:#fff; }
-    .hunger-item,.medal-table th { background:#1c3d35; border-color:var(--border-glow); }
+    .hero-week { background-image:linear-gradient(110deg,#99ecff,#d2ceff 60%,#ffd294); }
+    .nav-pill { text-decoration:none; }
+    .nav-pill.active { background:linear-gradient(120deg,#284a8b,#544089); color:#fff; }
+    .page-section { scroll-margin-top:16px; }
+    .page-section[hidden] { display:none !important; }
+    .form-list details summary { cursor:pointer; list-style:none; }
+    .form-list details summary::-webkit-details-marker { display:none; }
+    .form-list details[open] .form-player-toggle::after { content:' ▴'; }
+    .form-list details .form-main,.form-list details .form-track,.form-list details .form-fill { display:block; }
+    .hunger-item,.medal-table th { background:#202e4c; border-color:var(--border-glow); }
+    :focus-visible { outline:2px solid var(--cyan-bright); outline-offset:3px; }
+    .chip-board { padding:clamp(14px,3vw,26px); }
+    .chip-board-caption { color:var(--text-muted); margin:0 0 15px; font-size:.86rem; }
+    .chip-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; list-style:none; margin:0; padding:0; }
+    .chip-tile {
+      --status:#ffcc83; --wash:#edb76c15;
+      display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0;
+      padding:clamp(10px,1.4vw,16px); border:1px solid var(--border-subtle);
+      border-block-start:2px solid var(--status); border-radius:16px;
+      background:linear-gradient(155deg,var(--wash),transparent 72%),var(--bg-surface);
+    }
+    .chip-tile.success { --status:#82efb5; --wash:#43d98620; }
+    .chip-tile.burned { --status:#ffacb7; --wash:#ff566523; }
+    .chip-tile-top { display:flex; justify-content:space-between; align-items:center; gap:6px; width:100%; color:var(--text-muted); font-size:.75rem; }
+    .chip-emblem { display:grid; place-items:center; width:2.15rem; height:2.15rem; border-radius:11px; background:var(--wash); font-size:1.1rem; }
+    .chip-title { color:var(--text-bright); font-size:.92rem; }
+    .chip-player,.chip-detail { color:var(--text-muted); font-size:.8rem; line-height:1.65; }
+    .chip-status { margin-block-start:auto; color:var(--status); background:var(--wash); padding:3px 9px; border-radius:20px; font-weight:800; font-size:.75rem; }
+    .form-shift { display:grid; gap:1px; flex:none; text-align:center; padding:4px 9px; border:1px solid var(--border-subtle); border-radius:10px; background:#101b31; color:var(--text); font-size:.78rem; line-height:1.25; font-variant-numeric:tabular-nums; }
+    .form-shift small { color:var(--text-muted); font-size:.63rem; }
+    .form-shift.up b,.form-shift.up .shift-delta { color:#82efb5; }.form-shift.down b,.form-shift.down .shift-delta { color:#ffacb7; }
+    .form-row .form-name .form-player-toggle { white-space:normal; overflow:visible; }
+    .form-evolution { padding:clamp(14px,3vw,26px); margin-bottom:clamp(24px,3vw,32px); }
+    .evo-settings { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin:12px 0; }
+    .evo-settings[hidden],.evo-week-tabs[hidden] { display:none; }
+    .evo-settings label { display:inline-flex; align-items:center; gap:6px; color:var(--text); font-size:.81rem; }
+    .evo-settings input { accent-color:var(--cyan); }
+    .evo-settings .filter-btn,.evo-settings .filter-select { font-size:.76rem; padding:6px 10px; }
+    .evo-legend { display:flex; flex-wrap:wrap; gap:7px; margin:10px 0 14px; }
+    .evo-key { font:inherit; font-size:.77rem; color:var(--text); background:#111c34; border:1px solid var(--border-subtle); border-radius:999px; padding:5px 9px; }
+    button.evo-key { cursor:pointer; }
+    button.evo-key[aria-pressed="false"] { opacity:.61; background:transparent; }
+    .evo-dot { display:inline-block; width:.62rem; height:.62rem; margin-inline-end:5px; border-radius:50%; background:var(--series-color); }
+    .evo-plot { overflow-x:auto; border:1px solid var(--border-subtle); border-radius:16px; background:radial-gradient(ellipse at top,#223556,#101a30 77%); }
+    .evo-plot svg { width:100%; min-width:430px; display:block; }
+    .evo-grid { stroke:#7189bb42; stroke-width:1; }
+    .evo-axis { fill:#c3d1eb; font-family:inherit; font-size:16px; }
+    .evo-line,.evo-marker { vector-effect:non-scaling-stroke; }
+    .evo-week-tabs { display:flex; flex-wrap:wrap; gap:6px; margin-block:12px 8px; }
+    .evo-week-tabs .filter-btn { padding:5px 9px; font-size:.77rem; }
+    .evo-week-tabs .filter-btn[aria-pressed="true"] { border-color:var(--cyan); color:var(--cyan-bright); }
+    .evo-week-values { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,158px),1fr)); gap:6px; }
+    .evo-week-values li { display:flex; align-items:center; justify-content:space-between; gap:6px; border:1px solid var(--border-subtle); border-radius:9px; background:#111c34; color:var(--text); font-size:.76rem; padding:6px 8px; }
+    .evo-week-values strong { color:var(--series-color); }
+    .evo-data { margin-top:13px; }.evo-data summary { cursor:pointer; color:var(--cyan-bright); font-size:.82rem; }
+    .evo-data .table-wrap { margin-top:8px; }
+    .duel-match { background:var(--bg-surface); border-radius:20px; padding:20px; margin:12px 0; border:1px solid var(--border-glow); }
+    .duel-match.silver { border-color:#c3d7f69e; border-inline-start:4px solid #c2d7f6; background:linear-gradient(145deg,#2b3954,#151e35); }
+    .duel-meta { color:var(--text-muted); margin-block-end:8px; }
+    .duel-match.silver .duel-meta { color:#d7e7ff; }
+    .duel-line { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 14px; }
+    .duel-winner { margin-block-start:10px; }
+    @media (max-width:900px) { .chip-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width:540px) { .chip-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .chip-tile:first-child { grid-column:1/-1; } }
     .hunger-item.is-complete { opacity:.82; }
     .hunger-item.is-complete .hunger-num { font-size:inherit; color:var(--text-muted); }
     @media (prefers-reduced-motion: reduce) { .bg-glow { animation:none; } }
@@ -1374,26 +1433,26 @@
 <div class="container">
   <header class="glass main-header">
     <div class="logo"><span class="logo-icon">🏆</span> المپیک فانتزی شمال کشور</div>
-    <div class="nav-pills">
-      <button class="nav-pill active" data-page="home">خانه</button>
-      <button class="nav-pill" data-page="details">جزئیات نتایج</button>
-      <button class="nav-pill" data-page="compare">مقایسه بازیکنان</button>
-      <button class="nav-pill" data-page="duels">دوئل‌ها</button>
-      <button class="nav-pill" data-page="chips">چیپ‌ها و گمبیت</button>
-      <button class="nav-pill" data-page="history">تاریخچه</button>
-    </div>
+    <nav class="nav-pills" aria-label="بخش‌های سایت">
+      <a class="nav-pill active" href="#page-home">خانه</a>
+      <a class="nav-pill" href="#page-details">جزئیات نتایج</a>
+      <a class="nav-pill" href="#page-compare">مقایسه بازیکنان</a>
+      <a class="nav-pill" href="#page-duels">دوئل‌ها</a>
+      <a class="nav-pill" href="#page-chips">چیپ‌ها و گمبیت</a>
+      <a class="nav-pill" href="#page-history">تاریخچه</a>
+    </nav>
   </header>
 
   <div class="hunger-banner glass">
-    <div class="hunger-item is-complete"><span class="hunger-label">هانگرگیم برنزدزد</span> <span class="hunger-num" data-target-week="10">برگزار شد</span> <span class="hunger-label" hidden>هفته</span></div>
-    <div class="hunger-item"><span class="hunger-label">هانگرگیم نقره‌دزد</span> <span class="hunger-num" data-target-week="20">۷</span> <span class="hunger-label">هفته</span></div>
-    <div class="hunger-item"><span class="hunger-label">هانگرگیم طلادزد</span> <span class="hunger-num" data-target-week="30">۱۷</span> <span class="hunger-label">هفته</span></div>
+    <div class="hunger-item is-complete"><span class="hunger-label">هانگرگیم برنزدزد</span> <span class="hunger-num" data-target-week="10">برگزار شد</span> <span class="hunger-label" hidden="">هفته</span></div>
+    <div class="hunger-item"><span class="hunger-label">هانگرگیم نقره‌دزد</span> <span class="hunger-num" data-target-week="20">۶</span> <span class="hunger-label">هفته</span></div>
+    <div class="hunger-item"><span class="hunger-label">هانگرگیم طلادزد</span> <span class="hunger-num" data-target-week="30">۱۶</span> <span class="hunger-label">هفته</span></div>
   </div>
 
   <div id="page-home" class="page-section">
     <div class="hero-card">
       <div class="hero-season">فصل ۱۴۰۵-۱۴۰۶</div>
-      <div class="hero-week" id="currentWeek">هفته ۱۳</div>
+      <div class="hero-week" id="currentWeek">هفته ۱۴</div>
     </div>
 
     <!-- شاخص آمادگی -->
@@ -1402,84 +1461,172 @@
         <div class="section-title" style="margin-bottom:0;">
           <span class="icon-badge">⚡</span> شاخص آمادگی (Form Index)
         </div>
-        <button class="filter-btn" id="formInfoBtn">📐 فرمول</button>
       </div>
       <div class="form-sub">فرم مدالی ۵ هفته اخیر · برای دیدن جزئیات روی نام بازیکن بزنید</div>
-      <div id="formChart"></div>
-      <div class="form-formula" id="formFormula" style="display:none;">
-        <div class="form-formula-title">📐 فرمول شاخص فرم</div>
-        <div class="form-formula-note">امتیاز هر هفته از مدال‌های کلاسیک و درفت به دست می‌آید: طلا ۴، نقره ۲، برنز ۱. وزن هفته‌ها از جدیدترین به قدیمی‌ترین: ۱، ۰٫۷، ۰٫۴۹، ۰٫۳۴۳ و ۰٫۲۴۰۱.</div>
-        <div class="form-formula-note">فرم از ۰ تا ۱۰ = ۸ × (میانگین وزنی امتیاز مدالی ÷ ۸) + ۲ × سهم وزنی هفته‌های مدال‌دار. دو طلا در یک هفته معیار ثابت ۸ امتیاز است؛ امتیاز هفتگی برای شاخص در همین مقدار سقف‌گذاری می‌شود.</div>
-        <div class="form-formula-note">چیپ‌ها جداگانه نمایش داده می‌شوند و چیپ، گمبیت و جریمه در فرم رقابتی دخیل نیستند. صفر یعنی در این بازه مدال رقابتی ثبت نشده، نه اینکه بازیکن شرکت نکرده باشد.</div>
-      </div>
+      <div id="formChart"><div class="form-list"><details><summary class="form-row hot rank-1" style="animation-delay:0ms"><span class="form-rank">۱</span><span class="form-main"><span class="form-top"><span class="form-name"><span>🇸🇾</span><span class="form-player-toggle">سید امیررضا صالحی امیری</span><span class="form-trend up">▲ صعودی</span></span><span class="form-right"><svg class="form-spark" viewBox="0 0 54 18" preserveAspectRatio="none"><defs><linearGradient id="sg0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4ADE80" stop-opacity="0.45"></stop><stop offset="100%" stop-color="#4ADE80" stop-opacity="0"></stop></linearGradient></defs><path d="M2.0,16.0 L14.5,4.8 L27.0,4.8 L39.5,2.0 L52.0,4.8 L52.0,16 L2.0,16 Z" fill="url(#sg0)"></path><path d="M2.0,16.0 L14.5,4.8 L27.0,4.8 L39.5,2.0 L52.0,4.8 " fill="none" stroke="#4ADE80" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="2.0" cy="16.0" r="1.4" fill="#4ADE80"></circle><circle cx="14.5" cy="4.8" r="1.4" fill="#4ADE80"></circle><circle cx="27.0" cy="4.8" r="1.4" fill="#4ADE80"></circle><circle cx="39.5" cy="2.0" r="1.4" fill="#4ADE80"></circle><circle cx="52.0" cy="4.8" r="1.4" fill="#4ADE80"></circle></svg><span class="form-shift up" aria-label="از ۵٫۱ در هفتهٔ ۱۳ به ۵٫۷ در هفتهٔ ۱۴؛ افزایش ۰٫۶"><small>هفتهٔ ۱۳ تا ۱۴</small><b dir="ltr">۵٫۱ → ۵٫۷</b><small class="shift-delta">افزایش ۰٫۶</small></span></span></span><span class="form-track"><span class="form-fill" style="width:57.3%"></span></span></span></summary><section class="form-player-details" aria-label="جزئیات فرم سید امیررضا صالحی امیری">
+        <p>🥇 ۴ طلا · 🥈 ۰ نقره · 🥉 ۱ برنز رقابتی</p>
+        <p>📅 ۴ از ۵ هفته مدال‌دار · دنباله فعلی: ۴ هفته</p>
+        <p>⭐ بهترین عملکرد: هفته ۱۳ با ۵ امتیاز مدالی</p>
+        <p>📈 روند: ▲ صعودی (دو هفته آخر در مقایسه با هفته‌های قبلِ همین بازه)</p>
+        <div class="table-wrap"><table class="medal-table" style="min-width:370px"><thead><tr><th>هفته</th><th>کلاسیک</th><th>درفت</th><th>رقابتی</th><th>چیپ (جدا)</th></tr></thead><tbody><tr><td>۱۴</td><td>۰</td><td>۴</td><td>۴</td><td>۰</td></tr><tr><td>۱۳</td><td>۴</td><td>۱</td><td>۵</td><td>۰</td></tr><tr><td>۱۲</td><td>۰</td><td>۴</td><td>۴</td><td>۲</td></tr><tr><td>۱۱</td><td>۴</td><td>۰</td><td>۴</td><td>۴</td></tr><tr><td>۱۰</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr></tbody></table></div>
+      </section></details><details><summary class="form-row hot" style="animation-delay:45ms"><span class="form-rank">۲</span><span class="form-main"><span class="form-top"><span class="form-name"><span>🇨🇼</span><span class="form-player-toggle">مازیار رضایی</span><span class="form-trend down">▼ نزولی</span></span><span class="form-right"><svg class="form-spark" viewBox="0 0 54 18" preserveAspectRatio="none"><defs><linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4ADE80" stop-opacity="0.45"></stop><stop offset="100%" stop-color="#4ADE80" stop-opacity="0"></stop></linearGradient></defs><path d="M2.0,9.0 L14.5,2.0 L27.0,9.0 L39.5,16.0 L52.0,5.5 L52.0,16 L2.0,16 Z" fill="url(#sg1)"></path><path d="M2.0,9.0 L14.5,2.0 L27.0,9.0 L39.5,16.0 L52.0,5.5 " fill="none" stroke="#4ADE80" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="2.0" cy="9.0" r="1.4" fill="#4ADE80"></circle><circle cx="14.5" cy="2.0" r="1.4" fill="#4ADE80"></circle><circle cx="27.0" cy="9.0" r="1.4" fill="#4ADE80"></circle><circle cx="39.5" cy="16.0" r="1.4" fill="#4ADE80"></circle><circle cx="52.0" cy="5.5" r="1.4" fill="#4ADE80"></circle></svg><span class="form-shift up" aria-label="از ۲٫۹ در هفتهٔ ۱۳ به ۳٫۶ در هفتهٔ ۱۴؛ افزایش ۰٫۷"><small>هفتهٔ ۱۳ تا ۱۴</small><b dir="ltr">۲٫۹ → ۳٫۶</b><small class="shift-delta">افزایش ۰٫۷</small></span></span></span><span class="form-track"><span class="form-fill" style="width:36.0%"></span></span></span></summary><section class="form-player-details" aria-label="جزئیات فرم مازیار رضایی">
+        <p>🥇 ۰ طلا · 🥈 ۴ نقره · 🥉 ۳ برنز رقابتی</p>
+        <p>📅 ۴ از ۵ هفته مدال‌دار · دنباله فعلی: ۱ هفته</p>
+        <p>⭐ بهترین عملکرد: هفته ۱۱ با ۴ امتیاز مدالی</p>
+        <p>📈 روند: ▼ نزولی (دو هفته آخر در مقایسه با هفته‌های قبلِ همین بازه)</p>
+        <div class="table-wrap"><table class="medal-table" style="min-width:370px"><thead><tr><th>هفته</th><th>کلاسیک</th><th>درفت</th><th>رقابتی</th><th>چیپ (جدا)</th></tr></thead><tbody><tr><td>۱۴</td><td>۱</td><td>۲</td><td>۳</td><td>۲</td></tr><tr><td>۱۳</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۲</td><td>۱</td><td>۱</td><td>۲</td><td>۰</td></tr><tr><td>۱۱</td><td>۲</td><td>۲</td><td>۴</td><td>۰</td></tr><tr><td>۱۰</td><td>۰</td><td>۲</td><td>۲</td><td>۰</td></tr></tbody></table></div>
+      </section></details><details><summary class="form-row hot" style="animation-delay:90ms"><span class="form-rank">۳</span><span class="form-main"><span class="form-top"><span class="form-name"><span>🇬🇹</span><span class="form-player-toggle">حسین مرانی</span><span class="form-trend flat">◆ تقریباً ثابت</span></span><span class="form-right"><svg class="form-spark" viewBox="0 0 54 18" preserveAspectRatio="none"><defs><linearGradient id="sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4ADE80" stop-opacity="0.45"></stop><stop offset="100%" stop-color="#4ADE80" stop-opacity="0"></stop></linearGradient></defs><path d="M2.0,13.2 L14.5,10.4 L27.0,4.8 L39.5,2.0 L52.0,16.0 L52.0,16 L2.0,16 Z" fill="url(#sg2)"></path><path d="M2.0,13.2 L14.5,10.4 L27.0,4.8 L39.5,2.0 L52.0,16.0 " fill="none" stroke="#4ADE80" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="2.0" cy="13.2" r="1.4" fill="#4ADE80"></circle><circle cx="14.5" cy="10.4" r="1.4" fill="#4ADE80"></circle><circle cx="27.0" cy="4.8" r="1.4" fill="#4ADE80"></circle><circle cx="39.5" cy="2.0" r="1.4" fill="#4ADE80"></circle><circle cx="52.0" cy="16.0" r="1.4" fill="#4ADE80"></circle></svg><span class="form-shift down" aria-label="از ۵٫۱ در هفتهٔ ۱۳ به ۳٫۶ در هفتهٔ ۱۴؛ کاهش ۱٫۵"><small>هفتهٔ ۱۳ تا ۱۴</small><b dir="ltr">۵٫۱ → ۳٫۶</b><small class="shift-delta">کاهش ۱٫۵</small></span></span></span><span class="form-track"><span class="form-fill" style="width:35.8%"></span></span></span></summary><section class="form-player-details" aria-label="جزئیات فرم حسین مرانی">
+        <p>🥇 ۲ طلا · 🥈 ۰ نقره · 🥉 ۴ برنز رقابتی</p>
+        <p>📅 ۴ از ۵ هفته مدال‌دار · دنباله فعلی: ۰ هفته</p>
+        <p>⭐ بهترین عملکرد: هفته ۱۳ با ۵ امتیاز مدالی</p>
+        <p>📈 روند: ◆ تقریباً ثابت (دو هفته آخر در مقایسه با هفته‌های قبلِ همین بازه)</p>
+        <div class="table-wrap"><table class="medal-table" style="min-width:370px"><thead><tr><th>هفته</th><th>کلاسیک</th><th>درفت</th><th>رقابتی</th><th>چیپ (جدا)</th></tr></thead><tbody><tr><td>۱۴</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۳</td><td>۱</td><td>۴</td><td>۵</td><td>۰</td></tr><tr><td>۱۲</td><td>۴</td><td>۰</td><td>۴</td><td>۰</td></tr><tr><td>۱۱</td><td>۱</td><td>۱</td><td>۲</td><td>۰</td></tr><tr><td>۱۰</td><td>۱</td><td>۰</td><td>۱</td><td>۰</td></tr></tbody></table></div>
+      </section></details><details><summary class="form-row good" style="animation-delay:135ms"><span class="form-rank">۴</span><span class="form-main"><span class="form-top"><span class="form-name"><span>🇸🇪</span><span class="form-player-toggle">فاطمه محمدزاده</span><span class="form-trend up">▲ صعودی</span></span><span class="form-right"><svg class="form-spark" viewBox="0 0 54 18" preserveAspectRatio="none"><defs><linearGradient id="sg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22D3EE" stop-opacity="0.45"></stop><stop offset="100%" stop-color="#22D3EE" stop-opacity="0"></stop></linearGradient></defs><path d="M2.0,16.0 L14.5,16.0 L27.0,9.0 L39.5,16.0 L52.0,2.0 L52.0,16 L2.0,16 Z" fill="url(#sg3)"></path><path d="M2.0,16.0 L14.5,16.0 L27.0,9.0 L39.5,16.0 L52.0,2.0 " fill="none" stroke="#22D3EE" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="2.0" cy="16.0" r="1.4" fill="#22D3EE"></circle><circle cx="14.5" cy="16.0" r="1.4" fill="#22D3EE"></circle><circle cx="27.0" cy="9.0" r="1.4" fill="#22D3EE"></circle><circle cx="39.5" cy="16.0" r="1.4" fill="#22D3EE"></circle><circle cx="52.0" cy="2.0" r="1.4" fill="#22D3EE"></circle></svg><span class="form-shift up" aria-label="از ۱٫۴ در هفتهٔ ۱۳ به ۲٫۹ در هفتهٔ ۱۴؛ افزایش ۱٫۵"><small>هفتهٔ ۱۳ تا ۱۴</small><b dir="ltr">۱٫۴ → ۲٫۹</b><small class="shift-delta">افزایش ۱٫۵</small></span></span></span><span class="form-track"><span class="form-fill" style="width:28.7%"></span></span></span></summary><section class="form-player-details" aria-label="جزئیات فرم فاطمه محمدزاده">
+        <p>🥇 ۱ طلا · 🥈 ۱ نقره · 🥉 ۰ برنز رقابتی</p>
+        <p>📅 ۲ از ۵ هفته مدال‌دار · دنباله فعلی: ۱ هفته</p>
+        <p>⭐ بهترین عملکرد: هفته ۱۴ با ۴ امتیاز مدالی</p>
+        <p>📈 روند: ▲ صعودی (دو هفته آخر در مقایسه با هفته‌های قبلِ همین بازه)</p>
+        <div class="table-wrap"><table class="medal-table" style="min-width:370px"><thead><tr><th>هفته</th><th>کلاسیک</th><th>درفت</th><th>رقابتی</th><th>چیپ (جدا)</th></tr></thead><tbody><tr><td>۱۴</td><td>۴</td><td>۰</td><td>۴</td><td>۰</td></tr><tr><td>۱۳</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۲</td><td>۰</td><td>۲</td><td>۲</td><td>۰</td></tr><tr><td>۱۱</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۰</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr></tbody></table></div>
+      </section></details><details><summary class="form-row good" style="animation-delay:180ms"><span class="form-rank">۵</span><span class="form-main"><span class="form-top"><span class="form-name"><span>🇬🇪</span><span class="form-player-toggle">محمدحسین اکبری</span><span class="form-trend down">▼ نزولی</span></span><span class="form-right"><svg class="form-spark" viewBox="0 0 54 18" preserveAspectRatio="none"><defs><linearGradient id="sg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22D3EE" stop-opacity="0.45"></stop><stop offset="100%" stop-color="#22D3EE" stop-opacity="0"></stop></linearGradient></defs><path d="M2.0,2.0 L14.5,16.0 L27.0,12.5 L39.5,16.0 L52.0,14.3 L52.0,16 L2.0,16 Z" fill="url(#sg4)"></path><path d="M2.0,2.0 L14.5,16.0 L27.0,12.5 L39.5,16.0 L52.0,14.3 " fill="none" stroke="#22D3EE" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="2.0" cy="2.0" r="1.4" fill="#22D3EE"></circle><circle cx="14.5" cy="16.0" r="1.4" fill="#22D3EE"></circle><circle cx="27.0" cy="12.5" r="1.4" fill="#22D3EE"></circle><circle cx="39.5" cy="16.0" r="1.4" fill="#22D3EE"></circle><circle cx="52.0" cy="14.3" r="1.4" fill="#22D3EE"></circle></svg><span class="form-shift up" aria-label="از ۲٫۵ در هفتهٔ ۱۳ به ۲٫۷ در هفتهٔ ۱۴؛ افزایش ۰٫۲"><small>هفتهٔ ۱۳ تا ۱۴</small><b dir="ltr">۲٫۵ → ۲٫۷</b><small class="shift-delta">افزایش ۰٫۲</small></span></span></span><span class="form-track"><span class="form-fill" style="width:26.5%"></span></span></span></summary><section class="form-player-details" aria-label="جزئیات فرم محمدحسین اکبری">
+        <p>🥇 ۲ طلا · 🥈 ۱ نقره · 🥉 ۱ برنز رقابتی</p>
+        <p>📅 ۳ از ۵ هفته مدال‌دار · دنباله فعلی: ۱ هفته</p>
+        <p>⭐ بهترین عملکرد: هفته ۱۰ با ۸ امتیاز مدالی</p>
+        <p>📈 روند: ▼ نزولی (دو هفته آخر در مقایسه با هفته‌های قبلِ همین بازه)</p>
+        <div class="table-wrap"><table class="medal-table" style="min-width:370px"><thead><tr><th>هفته</th><th>کلاسیک</th><th>درفت</th><th>رقابتی</th><th>چیپ (جدا)</th></tr></thead><tbody><tr><td>۱۴</td><td>۰</td><td>۱</td><td>۱</td><td>۰</td></tr><tr><td>۱۳</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۲</td><td>۲</td><td>۰</td><td>۲</td><td>۲</td></tr><tr><td>۱۱</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۰</td><td>۴</td><td>۴</td><td>۸</td><td>۰</td></tr></tbody></table></div>
+      </section></details><details><summary class="form-row mid" style="animation-delay:225ms"><span class="form-rank">۶</span><span class="form-main"><span class="form-top"><span class="form-name"><span>🇳🇴</span><span class="form-player-toggle">مهدی علی محمدی</span><span class="form-trend down">▼ نزولی</span></span><span class="form-right"><svg class="form-spark" viewBox="0 0 54 18" preserveAspectRatio="none"><defs><linearGradient id="sg5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FBBF24" stop-opacity="0.45"></stop><stop offset="100%" stop-color="#FBBF24" stop-opacity="0"></stop></linearGradient></defs><path d="M2.0,2.0 L14.5,2.0 L27.0,16.0 L39.5,9.0 L52.0,16.0 L52.0,16 L2.0,16 Z" fill="url(#sg5)"></path><path d="M2.0,2.0 L14.5,2.0 L27.0,16.0 L39.5,9.0 L52.0,16.0 " fill="none" stroke="#FBBF24" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="2.0" cy="2.0" r="1.4" fill="#FBBF24"></circle><circle cx="14.5" cy="2.0" r="1.4" fill="#FBBF24"></circle><circle cx="27.0" cy="16.0" r="1.4" fill="#FBBF24"></circle><circle cx="39.5" cy="9.0" r="1.4" fill="#FBBF24"></circle><circle cx="52.0" cy="16.0" r="1.4" fill="#FBBF24"></circle></svg><span class="form-shift down" aria-label="از ۳٫۸ در هفتهٔ ۱۳ به ۲٫۳ در هفتهٔ ۱۴؛ کاهش ۱٫۵"><small>هفتهٔ ۱۳ تا ۱۴</small><b dir="ltr">۳٫۸ → ۲٫۳</b><small class="shift-delta">کاهش ۱٫۵</small></span></span></span><span class="form-track"><span class="form-fill" style="width:22.7%"></span></span></span></summary><section class="form-player-details" aria-label="جزئیات فرم مهدی علی محمدی">
+        <p>🥇 ۱ طلا · 🥈 ۳ نقره · 🥉 ۰ برنز رقابتی</p>
+        <p>📅 ۳ از ۵ هفته مدال‌دار · دنباله فعلی: ۰ هفته</p>
+        <p>⭐ بهترین عملکرد: هفته ۱۱ با ۴ امتیاز مدالی</p>
+        <p>📈 روند: ▼ نزولی (دو هفته آخر در مقایسه با هفته‌های قبلِ همین بازه)</p>
+        <div class="table-wrap"><table class="medal-table" style="min-width:370px"><thead><tr><th>هفته</th><th>کلاسیک</th><th>درفت</th><th>رقابتی</th><th>چیپ (جدا)</th></tr></thead><tbody><tr><td>۱۴</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۳</td><td>۲</td><td>۰</td><td>۲</td><td>۰</td></tr><tr><td>۱۲</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۱</td><td>۰</td><td>۴</td><td>۴</td><td>۰</td></tr><tr><td>۱۰</td><td>۲</td><td>۲</td><td>۴</td><td>۰</td></tr></tbody></table></div>
+      </section></details><details><summary class="form-row mid" style="animation-delay:270ms"><span class="form-rank">۷</span><span class="form-main"><span class="form-top"><span class="form-name"><span>🇨🇮</span><span class="form-player-toggle">هاتف کیابخت</span><span class="form-trend up">▲ صعودی</span></span><span class="form-right"><svg class="form-spark" viewBox="0 0 54 18" preserveAspectRatio="none"><defs><linearGradient id="sg6" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FBBF24" stop-opacity="0.45"></stop><stop offset="100%" stop-color="#FBBF24" stop-opacity="0"></stop></linearGradient></defs><path d="M2.0,16.0 L14.5,16.0 L27.0,16.0 L39.5,9.0 L52.0,2.0 L52.0,16 L2.0,16 Z" fill="url(#sg6)"></path><path d="M2.0,16.0 L14.5,16.0 L27.0,16.0 L39.5,9.0 L52.0,2.0 " fill="none" stroke="#FBBF24" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="2.0" cy="16.0" r="1.4" fill="#FBBF24"></circle><circle cx="14.5" cy="16.0" r="1.4" fill="#FBBF24"></circle><circle cx="27.0" cy="16.0" r="1.4" fill="#FBBF24"></circle><circle cx="39.5" cy="9.0" r="1.4" fill="#FBBF24"></circle><circle cx="52.0" cy="2.0" r="1.4" fill="#FBBF24"></circle></svg><span class="form-shift up" aria-label="از ۱٫۶ در هفتهٔ ۱۳ به ۲٫۲ در هفتهٔ ۱۴؛ افزایش ۰٫۶"><small>هفتهٔ ۱۳ تا ۱۴</small><b dir="ltr">۱٫۶ → ۲٫۲</b><small class="shift-delta">افزایش ۰٫۶</small></span></span></span><span class="form-track"><span class="form-fill" style="width:22.0%"></span></span></span></summary><section class="form-player-details" aria-label="جزئیات فرم هاتف کیابخت">
+        <p>🥇 ۰ طلا · 🥈 ۱ نقره · 🥉 ۱ برنز رقابتی</p>
+        <p>📅 ۲ از ۵ هفته مدال‌دار · دنباله فعلی: ۲ هفته</p>
+        <p>⭐ بهترین عملکرد: هفته ۱۴ با ۲ امتیاز مدالی</p>
+        <p>📈 روند: ▲ صعودی (دو هفته آخر در مقایسه با هفته‌های قبلِ همین بازه)</p>
+        <div class="table-wrap"><table class="medal-table" style="min-width:370px"><thead><tr><th>هفته</th><th>کلاسیک</th><th>درفت</th><th>رقابتی</th><th>چیپ (جدا)</th></tr></thead><tbody><tr><td>۱۴</td><td>۲</td><td>۰</td><td>۲</td><td>۰</td></tr><tr><td>۱۳</td><td>۰</td><td>۱</td><td>۱</td><td>۰</td></tr><tr><td>۱۲</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۱</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۰</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr></tbody></table></div>
+      </section></details><details><summary class="form-row cold" style="animation-delay:315ms"><span class="form-rank">۸</span><span class="form-main"><span class="form-top"><span class="form-name"><span>🇻🇮</span><span class="form-player-toggle">نوید جهانی</span><span class="form-trend up">▲ صعودی</span></span><span class="form-right"><svg class="form-spark" viewBox="0 0 54 18" preserveAspectRatio="none"><defs><linearGradient id="sg7" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F87171" stop-opacity="0.45"></stop><stop offset="100%" stop-color="#F87171" stop-opacity="0"></stop></linearGradient></defs><path d="M2.0,16.0 L14.5,16.0 L27.0,16.0 L39.5,2.0 L52.0,16.0 L52.0,16 L2.0,16 Z" fill="url(#sg7)"></path><path d="M2.0,16.0 L14.5,16.0 L27.0,16.0 L39.5,2.0 L52.0,16.0 " fill="none" stroke="#F87171" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="2.0" cy="16.0" r="1.4" fill="#F87171"></circle><circle cx="14.5" cy="16.0" r="1.4" fill="#F87171"></circle><circle cx="27.0" cy="16.0" r="1.4" fill="#F87171"></circle><circle cx="39.5" cy="2.0" r="1.4" fill="#F87171"></circle><circle cx="52.0" cy="16.0" r="1.4" fill="#F87171"></circle></svg><span class="form-shift down" aria-label="از ۱٫۷ در هفتهٔ ۱۳ به ۱٫۰ در هفتهٔ ۱۴؛ کاهش ۰٫۷"><small>هفتهٔ ۱۳ تا ۱۴</small><b dir="ltr">۱٫۷ → ۱٫۰</b><small class="shift-delta">کاهش ۰٫۷</small></span></span></span><span class="form-track"><span class="form-fill" style="width:10.1%"></span></span></span></summary><section class="form-player-details" aria-label="جزئیات فرم نوید جهانی">
+        <p>🥇 ۰ طلا · 🥈 ۱ نقره · 🥉 ۰ برنز رقابتی</p>
+        <p>📅 ۱ از ۵ هفته مدال‌دار · دنباله فعلی: ۰ هفته</p>
+        <p>⭐ بهترین عملکرد: هفته ۱۳ با ۲ امتیاز مدالی</p>
+        <p>📈 روند: ▲ صعودی (دو هفته آخر در مقایسه با هفته‌های قبلِ همین بازه)</p>
+        <div class="table-wrap"><table class="medal-table" style="min-width:370px"><thead><tr><th>هفته</th><th>کلاسیک</th><th>درفت</th><th>رقابتی</th><th>چیپ (جدا)</th></tr></thead><tbody><tr><td>۱۴</td><td>۰</td><td>۰</td><td>۰</td><td><span class="negative">۲-</span></td></tr><tr><td>۱۳</td><td>۰</td><td>۲</td><td>۲</td><td>۴</td></tr><tr><td>۱۲</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۱</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۰</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr></tbody></table></div>
+      </section></details><details><summary class="form-row cold" style="animation-delay:360ms"><span class="form-rank">۹</span><span class="form-main"><span class="form-top"><span class="form-name"><span>🇫🇷</span><span class="form-player-toggle">سید امیرعلی علوی</span><span class="form-trend down">▼ نزولی</span></span><span class="form-right"><svg class="form-spark" viewBox="0 0 54 18" preserveAspectRatio="none"><defs><linearGradient id="sg8" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F87171" stop-opacity="0.45"></stop><stop offset="100%" stop-color="#F87171" stop-opacity="0"></stop></linearGradient></defs><path d="M2.0,2.0 L14.5,16.0 L27.0,16.0 L39.5,16.0 L52.0,16.0 L52.0,16 L2.0,16 Z" fill="url(#sg8)"></path><path d="M2.0,2.0 L14.5,16.0 L27.0,16.0 L39.5,16.0 L52.0,16.0 " fill="none" stroke="#F87171" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="2.0" cy="2.0" r="1.4" fill="#F87171"></circle><circle cx="14.5" cy="16.0" r="1.4" fill="#F87171"></circle><circle cx="27.0" cy="16.0" r="1.4" fill="#F87171"></circle><circle cx="39.5" cy="16.0" r="1.4" fill="#F87171"></circle><circle cx="52.0" cy="16.0" r="1.4" fill="#F87171"></circle></svg><span class="form-shift down" aria-label="از ۰٫۵ در هفتهٔ ۱۳ به ۰٫۳ در هفتهٔ ۱۴؛ کاهش ۰٫۲"><small>هفتهٔ ۱۳ تا ۱۴</small><b dir="ltr">۰٫۵ → ۰٫۳</b><small class="shift-delta">کاهش ۰٫۲</small></span></span></span><span class="form-track"><span class="form-fill" style="width:3.5%"></span></span></span></summary><section class="form-player-details" aria-label="جزئیات فرم سید امیرعلی علوی">
+        <p>🥇 ۰ طلا · 🥈 ۱ نقره · 🥉 ۰ برنز رقابتی</p>
+        <p>📅 ۱ از ۵ هفته مدال‌دار · دنباله فعلی: ۰ هفته</p>
+        <p>⭐ بهترین عملکرد: هفته ۱۰ با ۲ امتیاز مدالی</p>
+        <p>📈 روند: ▼ نزولی (دو هفته آخر در مقایسه با هفته‌های قبلِ همین بازه)</p>
+        <div class="table-wrap"><table class="medal-table" style="min-width:370px"><thead><tr><th>هفته</th><th>کلاسیک</th><th>درفت</th><th>رقابتی</th><th>چیپ (جدا)</th></tr></thead><tbody><tr><td>۱۴</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۳</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۲</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۱</td><td>۰</td><td>۰</td><td>۰</td><td>۰</td></tr><tr><td>۱۰</td><td>۰</td><td>۲</td><td>۲</td><td>۴</td></tr></tbody></table></div>
+      </section></details></div></div>
     </div>
 
-    <!-- اخبار -->
-    <div class="news-section">
-      <div class="news-header"><span>📢</span> آخرین اخبار چیپ‌ها</div>
-      <div class="news-list">
-        <div class="news-item">
-          <span class="news-icon">🥇</span>
-          <div class="news-text">هفته ۱۳: نوید جهانی با <strong>چیپ ناجی</strong> یک مدال طلا گرفت.</div>
-        </div>
-        <div class="news-item">
-          <span class="news-icon">🧩</span>
-          <div class="news-text">هفته ۱۳: مازیار رضایی <strong>چیپ صعود</strong> را مصرف کرد.</div>
-        </div>
-        <div class="news-item">
-          <span class="news-icon">🥇</span>
-          <div class="news-text">محمدحسین اکبری با استفاده از <strong>چیپ ناجی</strong>، یک مدال طلا به دست آورد.</div>
-        </div>
-        <div class="news-item">
-          <span class="news-icon">💔</span>
-          <div class="news-text">نوید جهانی در <strong>چیپ صعود</strong> موز دریافت کرد و از این چیپ مدالی به دست نیاورد.</div>
-        </div>
-        <div class="news-item">
-          <span class="news-icon">⚖️</span>
-          <div class="news-text">سید امیررضا صالحی امیری پس از تساوی ۱–۱، با تفاضل بهتر در <strong>دوئل نقره‌ای</strong> مقابل محمدحسین اکبری به پیروزی رسید.</div>
-        </div>
+    <section class="glass form-evolution" aria-labelledby="evoTitle">
+      <h2 class="section-title" id="evoTitle"><span class="icon-badge" aria-hidden="true">📈</span> روند آمادگی بازیکنان</h2>
+      <p class="form-sub">هفته‌های <span id="evoWeekSpan">۱۰ تا ۱۴</span> · هر نقطه، شاخص آمادگی در پایان همان هفته است.</p>
+      <div class="evo-settings" id="evoSettings" hidden="">
+        <button class="filter-btn" id="evoAll" type="button">همهٔ بازیکنان</button>
+        <button class="filter-btn" id="evoTop" type="button">سه نفر برتر فعلی</button>
+        <label>فقط یک بازیکن <select id="evoFocus" class="filter-select"><option value="">انتخاب بازیکن</option><option>حسین مرانی</option><option>فاطمه محمدزاده</option><option>نوید جهانی</option><option>مهدی علی محمدی</option><option>سید امیررضا صالحی امیری</option><option>سید امیرعلی علوی</option><option>محمدحسین اکبری</option><option>هاتف کیابخت</option><option>مازیار رضایی</option></select></label>
+        <label>بازه <select id="evoRange" class="filter-select"><option value="5">۵ هفته</option><option value="3">۳ هفته</option></select></label>
+        <label><input id="evoPoints" type="checkbox" checked=""> نشانگر نقاط</label>
+        <label><input id="evoZoom" type="checkbox"> مقیاس متناسب با داده‌ها</label>
       </div>
-    </div>
+      <div class="evo-legend" id="evoLegend" aria-label="راهنما و فیلتر بازیکنان"><span class="evo-key" style="--series-color: #73e1fc;"><span class="evo-dot" aria-hidden="true"></span>حسین مرانی</span><span class="evo-key" style="--series-color: #ffd078;"><span class="evo-dot" aria-hidden="true"></span>فاطمه محمدزاده</span><span class="evo-key" style="--series-color: #f798cb;"><span class="evo-dot" aria-hidden="true"></span>نوید جهانی</span><span class="evo-key" style="--series-color: #93e8a9;"><span class="evo-dot" aria-hidden="true"></span>مهدی علی محمدی</span><span class="evo-key" style="--series-color: #bdacff;"><span class="evo-dot" aria-hidden="true"></span>سید امیررضا صالحی امیری</span><span class="evo-key" style="--series-color: #ff9785;"><span class="evo-dot" aria-hidden="true"></span>سید امیرعلی علوی</span><span class="evo-key" style="--series-color: #82acff;"><span class="evo-dot" aria-hidden="true"></span>محمدحسین اکبری</span><span class="evo-key" style="--series-color: #d7ec81;"><span class="evo-dot" aria-hidden="true"></span>هاتف کیابخت</span><span class="evo-key" style="--series-color: #74dfce;"><span class="evo-dot" aria-hidden="true"></span>مازیار رضایی</span></div>
+      <div class="evo-plot" id="evoPlot" tabindex="0" aria-label="نمودار روند آمادگی"><svg viewBox="0 0 850 318" role="img" aria-label="نمودار خطی شاخص آمادگی از هفتهٔ ۱۰ تا ۱۴" direction="ltr"><line class="evo-grid" x1="62" x2="788" y1="263" y2="263"></line><text class="evo-axis" x="49" y="268" text-anchor="end">۰</text><line class="evo-grid" x1="62" x2="788" y1="215.4" y2="215.4"></line><text class="evo-axis" x="49" y="220.4" text-anchor="end">۲</text><line class="evo-grid" x1="62" x2="788" y1="167.8" y2="167.8"></line><text class="evo-axis" x="49" y="172.8" text-anchor="end">۴</text><line class="evo-grid" x1="62" x2="788" y1="120.19999999999999" y2="120.19999999999999"></line><text class="evo-axis" x="49" y="125.19999999999999" text-anchor="end">۶</text><line class="evo-grid" x1="62" x2="788" y1="72.6" y2="72.6"></line><text class="evo-axis" x="49" y="77.6" text-anchor="end">۸</text><line class="evo-grid" x1="62" x2="788" y1="25" y2="25"></line><text class="evo-axis" x="49" y="30" text-anchor="end">۱۰</text><line class="evo-line" x1="788" x2="788" y1="25" y2="263" stroke="#a9e6ff" stroke-opacity=".65" stroke-dasharray="4 5"></line><text class="evo-axis" x="62" y="296" text-anchor="middle" direction="rtl">هفته ۱۰</text><text class="evo-axis" x="243.5" y="296" text-anchor="middle" direction="rtl">هفته ۱۱</text><text class="evo-axis" x="425" y="296" text-anchor="middle" direction="rtl">هفته ۱۲</text><text class="evo-axis" x="606.5" y="296" text-anchor="middle" direction="rtl">هفته ۱۳</text><text class="evo-axis" x="788" y="296" text-anchor="middle" direction="rtl">هفته ۱۴</text><polyline class="evo-line" fill="none" stroke="#73e1fc" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" points="62,206.01 243.5,198.87 425,166.62 606.5,141.22 788,177.76"></polyline><circle class="evo-marker" cx="62" cy="206.00650535501785" r="3.5" fill="#73e1fc" stroke="#10203c" stroke-width="1.4"><title>حسین مرانی · هفتهٔ ۱۰: ۲٫۴</title></circle><circle class="evo-marker" cx="243.5" cy="198.8719123003137" r="3.5" fill="#73e1fc" stroke="#10203c" stroke-width="1.4"><title>حسین مرانی · هفتهٔ ۱۱: ۲٫۷</title></circle><circle class="evo-marker" cx="425" cy="166.61562150661715" r="3.5" fill="#73e1fc" stroke="#10203c" stroke-width="1.4"><title>حسین مرانی · هفتهٔ ۱۲: ۴٫۰</title></circle><circle class="evo-marker" cx="606.5" cy="141.22357650283078" r="3.5" fill="#73e1fc" stroke="#10203c" stroke-width="1.4"><title>حسین مرانی · هفتهٔ ۱۳: ۵٫۱</title></circle><circle class="evo-marker" cx="788" cy="177.75650355198152" r="5" fill="#73e1fc" stroke="#10203c" stroke-width="1.4"><title>حسین مرانی · هفتهٔ ۱۴: ۳٫۶</title></circle><polyline class="evo-line" fill="none" stroke="#ffd078" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" points="62,238.97 243.5,246.18 425,216.90 606.5,230.73 788,194.68"></polyline><circle class="evo-marker" cx="62" cy="238.96913201831885" r="3.5" fill="#ffd078" stroke="#10203c" stroke-width="1.4"><title>فاطمه محمدزاده · هفتهٔ ۱۰: ۱٫۰</title></circle><circle class="evo-marker" cx="243.5" cy="246.1783924128232" r="3.5" fill="#ffd078" stroke="#10203c" stroke-width="1.4"><title>فاطمه محمدزاده · هفتهٔ ۱۱: ۰٫۷</title></circle><circle class="evo-marker" cx="425" cy="216.89506328657458" r="3.5" fill="#ffd078" stroke="#10203c" stroke-width="1.4"><title>فاطمه محمدزاده · هفتهٔ ۱۲: ۱٫۹</title></circle><circle class="evo-marker" cx="606.5" cy="230.7265443006022" r="3.5" fill="#ffd078" stroke="#10203c" stroke-width="1.4"><title>فاطمه محمدزاده · هفتهٔ ۱۳: ۱٫۴</title></circle><circle class="evo-marker" cx="788" cy="194.68367530922072" r="5" fill="#ffd078" stroke="#10203c" stroke-width="1.4"><title>فاطمه محمدزاده · هفتهٔ ۱۴: ۲٫۹</title></circle><polyline class="evo-line" fill="none" stroke="#f798cb" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" points="62,201.96 243.5,230.37 425,245.93 606.5,222.49 788,238.97"></polyline><circle class="evo-marker" cx="62" cy="201.95558760953446" r="3.5" fill="#f798cb" stroke="#10203c" stroke-width="1.4"><title>نوید جهانی · هفتهٔ ۱۰: ۲٫۶</title></circle><circle class="evo-marker" cx="243.5" cy="230.36608128087698" r="3.5" fill="#f798cb" stroke="#10203c" stroke-width="1.4"><title>نوید جهانی · هفتهٔ ۱۱: ۱٫۴</title></circle><circle class="evo-marker" cx="425" cy="245.92606829901555" r="3.5" fill="#f798cb" stroke="#10203c" stroke-width="1.4"><title>نوید جهانی · هفتهٔ ۱۲: ۰٫۷</title></circle><circle class="evo-marker" cx="606.5" cy="222.48824780931088" r="3.5" fill="#f798cb" stroke="#10203c" stroke-width="1.4"><title>نوید جهانی · هفتهٔ ۱۳: ۱٫۷</title></circle><circle class="evo-marker" cx="788" cy="238.96913201831885" r="5" fill="#f798cb" stroke="#10203c" stroke-width="1.4"><title>نوید جهانی · هفتهٔ ۱۴: ۱٫۰</title></circle><polyline class="evo-line" fill="none" stroke="#93e8a9" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" points="62,150.44 243.5,139.92 425,184.06 606.5,173.41 788,208.94"></polyline><circle class="evo-marker" cx="62" cy="150.4368396379503" r="3.5" fill="#93e8a9" stroke="#10203c" stroke-width="1.4"><title>مهدی علی محمدی · هفتهٔ ۱۰: ۴٫۷</title></circle><circle class="evo-marker" cx="243.5" cy="139.92333489596479" r="3.5" fill="#93e8a9" stroke="#10203c" stroke-width="1.4"><title>مهدی علی محمدی · هفتهٔ ۱۱: ۵٫۲</title></circle><circle class="evo-marker" cx="425" cy="184.05859868017743" r="3.5" fill="#93e8a9" stroke="#10203c" stroke-width="1.4"><title>مهدی علی محمدی · هفتهٔ ۱۲: ۳٫۳</title></circle><circle class="evo-marker" cx="606.5" cy="173.41120767372254" r="3.5" fill="#93e8a9" stroke="#10203c" stroke-width="1.4"><title>مهدی علی محمدی · هفتهٔ ۱۳: ۳٫۸</title></circle><circle class="evo-marker" cx="788" cy="208.94256247520823" r="5" fill="#93e8a9" stroke="#10203c" stroke-width="1.4"><title>مهدی علی محمدی · هفتهٔ ۱۴: ۲٫۳</title></circle><polyline class="evo-line" fill="none" stroke="#bdacff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" points="62,220.10 243.5,181.48 425,163.10 606.5,141.64 788,126.56"></polyline><circle class="evo-marker" cx="62" cy="220.10490065269914" r="3.5" fill="#bdacff" stroke="#10203c" stroke-width="1.4"><title>سید امیررضا صالحی امیری · هفتهٔ ۱۰: ۱٫۸</title></circle><circle class="evo-marker" cx="243.5" cy="181.47871335328693" r="3.5" fill="#bdacff" stroke="#10203c" stroke-width="1.4"><title>سید امیررضا صالحی امیری · هفتهٔ ۱۱: ۳٫۴</title></circle><circle class="evo-marker" cx="425" cy="163.09509934730082" r="3.5" fill="#bdacff" stroke="#10203c" stroke-width="1.4"><title>سید امیررضا صالحی امیری · هفتهٔ ۱۲: ۴٫۲</title></circle><circle class="evo-marker" cx="606.5" cy="141.64411669251018" r="3.5" fill="#bdacff" stroke="#10203c" stroke-width="1.4"><title>سید امیررضا صالحی امیری · هفتهٔ ۱۳: ۵٫۱</title></circle><circle class="evo-marker" cx="788" cy="126.55616458115463" r="5" fill="#bdacff" stroke="#10203c" stroke-width="1.4"><title>سید امیررضا صالحی امیری · هفتهٔ ۱۴: ۵٫۷</title></circle><polyline class="evo-line" fill="none" stroke="#ff9785" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" points="62,198.98 243.5,223.96 425,240.00 606.5,251.22 788,254.76"></polyline><circle class="evo-marker" cx="62" cy="198.98005120623128" r="3.5" fill="#ff9785" stroke="#10203c" stroke-width="1.4"><title>سید امیرعلی علوی · هفتهٔ ۱۰: ۲٫۷</title></circle><circle class="evo-marker" cx="243.5" cy="223.95584724676354" r="3.5" fill="#ff9785" stroke="#10203c" stroke-width="1.4"><title>سید امیرعلی علوی · هفتهٔ ۱۱: ۱٫۶</title></circle><circle class="evo-marker" cx="425" cy="239.99645162453572" r="3.5" fill="#ff9785" stroke="#10203c" stroke-width="1.4"><title>سید امیرعلی علوی · هفتهٔ ۱۲: ۱٫۰</title></circle><circle class="evo-marker" cx="606.5" cy="251.22487468897623" r="3.5" fill="#ff9785" stroke="#10203c" stroke-width="1.4"><title>سید امیرعلی علوی · هفتهٔ ۱۳: ۰٫۵</title></circle><circle class="evo-marker" cx="788" cy="254.75741228228335" r="5" fill="#ff9785" stroke="#10203c" stroke-width="1.4"><title>سید امیرعلی علوی · هفتهٔ ۱۴: ۰٫۳</title></circle><polyline class="evo-line" fill="none" stroke="#82acff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 4 2 4" points="62,159.15 243.5,190.31 425,177.78 606.5,203.35 788,199.82"></polyline><circle class="evo-marker" cx="62" cy="159.15232050773503" r="3.5" fill="#82acff" stroke="#10203c" stroke-width="1.4"><title>محمدحسین اکبری · هفتهٔ ۱۰: ۴٫۴</title></circle><circle class="evo-marker" cx="243.5" cy="190.3066243554145" r="3.5" fill="#82acff" stroke="#10203c" stroke-width="1.4"><title>محمدحسین اکبری · هفتهٔ ۱۱: ۳٫۱</title></circle><circle class="evo-marker" cx="425" cy="177.78482564638853" r="3.5" fill="#82acff" stroke="#10203c" stroke-width="1.4"><title>محمدحسین اکبری · هفتهٔ ۱۲: ۳٫۶</title></circle><circle class="evo-marker" cx="606.5" cy="203.34937795247197" r="3.5" fill="#82acff" stroke="#10203c" stroke-width="1.4"><title>محمدحسین اکبری · هفتهٔ ۱۳: ۲٫۵</title></circle><circle class="evo-marker" cx="788" cy="199.82456456673037" r="5" fill="#82acff" stroke="#10203c" stroke-width="1.4"><title>محمدحسین اکبری · هفتهٔ ۱۴: ۲٫۷</title></circle><polyline class="evo-line" fill="none" stroke="#d7ec81" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4" points="62,226.95 243.5,237.77 425,245.34 606.5,224.89 788,210.65"></polyline><circle class="evo-marker" cx="62" cy="226.95369802747825" r="3.5" fill="#d7ec81" stroke="#10203c" stroke-width="1.4"><title>هاتف کیابخت · هفتهٔ ۱۰: ۱٫۵</title></circle><circle class="evo-marker" cx="243.5" cy="237.7675886192348" r="3.5" fill="#d7ec81" stroke="#10203c" stroke-width="1.4"><title>هاتف کیابخت · هفتهٔ ۱۱: ۱٫۱</title></circle><circle class="evo-marker" cx="425" cy="245.33731203346434" r="3.5" fill="#d7ec81" stroke="#10203c" stroke-width="1.4"><title>هاتف کیابخت · هفتهٔ ۱۲: ۰٫۷</title></circle><circle class="evo-marker" cx="606.5" cy="224.8887598716238" r="3.5" fill="#d7ec81" stroke="#10203c" stroke-width="1.4"><title>هاتف کیابخت · هفتهٔ ۱۳: ۱٫۶</title></circle><circle class="evo-marker" cx="788" cy="210.64703761133748" r="5" fill="#d7ec81" stroke="#10203c" stroke-width="1.4"><title>هاتف کیابخت · هفتهٔ ۱۴: ۲٫۲</title></circle><polyline class="evo-line" fill="none" stroke="#74dfce" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 5" points="62,157.54 243.5,137.68 425,149.60 606.5,193.72 788,177.36"></polyline><circle class="evo-marker" cx="62" cy="157.53881937182214" r="3.5" fill="#74dfce" stroke="#10203c" stroke-width="1.4"><title>مازیار رضایی · هفتهٔ ۱۰: ۴٫۴</title></circle><circle class="evo-marker" cx="243.5" cy="137.68245645667304" r="3.5" fill="#74dfce" stroke="#10203c" stroke-width="1.4"><title>مازیار رضایی · هفتهٔ ۱۱: ۵٫۳</title></circle><circle class="evo-marker" cx="425" cy="149.60262522087194" r="3.5" fill="#74dfce" stroke="#10203c" stroke-width="1.4"><title>مازیار رضایی · هفتهٔ ۱۲: ۴٫۸</title></circle><circle class="evo-marker" cx="606.5" cy="193.71900760881323" r="3.5" fill="#74dfce" stroke="#10203c" stroke-width="1.4"><title>مازیار رضایی · هفتهٔ ۱۳: ۲٫۹</title></circle><circle class="evo-marker" cx="788" cy="177.36085247556886" r="5" fill="#74dfce" stroke="#10203c" stroke-width="1.4"><title>مازیار رضایی · هفتهٔ ۱۴: ۳٫۶</title></circle></svg></div>
+      <div class="evo-week-tabs" id="evoWeekTabs" aria-label="هفتهٔ مورد بررسی" hidden=""><button class="filter-btn" type="button" data-week="10" aria-pressed="false">هفتهٔ ۱۰</button><button class="filter-btn" type="button" data-week="11" aria-pressed="false">هفتهٔ ۱۱</button><button class="filter-btn" type="button" data-week="12" aria-pressed="false">هفتهٔ ۱۲</button><button class="filter-btn" type="button" data-week="13" aria-pressed="false">هفتهٔ ۱۳</button><button class="filter-btn" type="button" data-week="14" aria-pressed="true">هفتهٔ ۱۴</button></div>
+      <div id="evoReadout" aria-live="polite"><ul class="evo-week-values" aria-label="امتیازهای هفتهٔ ۱۴"><li style="--series-color:#bdacff"><span><span class="evo-dot" aria-hidden="true"></span>سید امیررضا صالحی امیری</span><strong>۵٫۷</strong></li><li style="--series-color:#74dfce"><span><span class="evo-dot" aria-hidden="true"></span>مازیار رضایی</span><strong>۳٫۶</strong></li><li style="--series-color:#73e1fc"><span><span class="evo-dot" aria-hidden="true"></span>حسین مرانی</span><strong>۳٫۶</strong></li><li style="--series-color:#ffd078"><span><span class="evo-dot" aria-hidden="true"></span>فاطمه محمدزاده</span><strong>۲٫۹</strong></li><li style="--series-color:#82acff"><span><span class="evo-dot" aria-hidden="true"></span>محمدحسین اکبری</span><strong>۲٫۷</strong></li><li style="--series-color:#93e8a9"><span><span class="evo-dot" aria-hidden="true"></span>مهدی علی محمدی</span><strong>۲٫۳</strong></li><li style="--series-color:#d7ec81"><span><span class="evo-dot" aria-hidden="true"></span>هاتف کیابخت</span><strong>۲٫۲</strong></li><li style="--series-color:#f798cb"><span><span class="evo-dot" aria-hidden="true"></span>نوید جهانی</span><strong>۱٫۰</strong></li><li style="--series-color:#ff9785"><span><span class="evo-dot" aria-hidden="true"></span>سید امیرعلی علوی</span><strong>۰٫۳</strong></li></ul></div>
+      <details class="evo-data" id="evoData"><summary>جدول کامل اعداد پنج هفته</summary><div class="table-wrap"><table class="medal-table"><thead><tr><th scope="col">بازیکن</th><th scope="col">هفتهٔ ۱۰</th><th scope="col">هفتهٔ ۱۱</th><th scope="col">هفتهٔ ۱۲</th><th scope="col">هفتهٔ ۱۳</th><th scope="col">هفتهٔ ۱۴</th></tr></thead><tbody><tr><th scope="row">حسین مرانی</th><td>۲٫۴</td><td>۲٫۷</td><td>۴٫۰</td><td>۵٫۱</td><td>۳٫۶</td></tr><tr><th scope="row">فاطمه محمدزاده</th><td>۱٫۰</td><td>۰٫۷</td><td>۱٫۹</td><td>۱٫۴</td><td>۲٫۹</td></tr><tr><th scope="row">نوید جهانی</th><td>۲٫۶</td><td>۱٫۴</td><td>۰٫۷</td><td>۱٫۷</td><td>۱٫۰</td></tr><tr><th scope="row">مهدی علی محمدی</th><td>۴٫۷</td><td>۵٫۲</td><td>۳٫۳</td><td>۳٫۸</td><td>۲٫۳</td></tr><tr><th scope="row">سید امیررضا صالحی امیری</th><td>۱٫۸</td><td>۳٫۴</td><td>۴٫۲</td><td>۵٫۱</td><td>۵٫۷</td></tr><tr><th scope="row">سید امیرعلی علوی</th><td>۲٫۷</td><td>۱٫۶</td><td>۱٫۰</td><td>۰٫۵</td><td>۰٫۳</td></tr><tr><th scope="row">محمدحسین اکبری</th><td>۴٫۴</td><td>۳٫۱</td><td>۳٫۶</td><td>۲٫۵</td><td>۲٫۷</td></tr><tr><th scope="row">هاتف کیابخت</th><td>۱٫۵</td><td>۱٫۱</td><td>۰٫۷</td><td>۱٫۶</td><td>۲٫۲</td></tr><tr><th scope="row">مازیار رضایی</th><td>۴٫۴</td><td>۵٫۳</td><td>۴٫۸</td><td>۲٫۹</td><td>۳٫۶</td></tr></tbody></table></div></details>
+    </section>
+
+    <section class="news-section chip-board" aria-labelledby="chip-board-title">
+      <div class="news-header" id="chip-board-title"><span aria-hidden="true">🧩</span> آخرین چیپ‌ها</div>
+      <p class="chip-board-caption">۵ مصرف اخیر · سبز: موفق، قرمز: سوخت</p>
+      <ul class="chip-grid" id="recentChipGrid">
+      <li class="chip-tile burned">
+        <div class="chip-tile-top"><span class="chip-emblem" aria-hidden="true">🥈</span><span>هفته ۱۴</span></div>
+        <strong class="chip-title">دوئل نقره‌ای</strong>
+        <span class="chip-player"><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></span>
+        <span class="chip-detail">باخت <bdi dir="ltr">۰–۲</bdi> برابر مازیار رضایی؛ یک نقره از دست رفت.</span>
+        <span class="chip-status">✕ سوخت</span>
+      </li>
+      <li class="chip-tile success">
+        <div class="chip-tile-top"><span class="chip-emblem" aria-hidden="true">🛟</span><span>هفته ۱۳</span></div>
+        <strong class="chip-title">ناجی</strong>
+        <span class="chip-player"><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></span>
+        <span class="chip-detail">یک مدال طلا</span>
+        <span class="chip-status">✓ موفق</span>
+      </li>
+      <li class="chip-tile burned">
+        <div class="chip-tile-top"><span class="chip-emblem" aria-hidden="true">🚀</span><span>هفته ۱۳</span></div>
+        <strong class="chip-title">صعود</strong>
+        <span class="chip-player"><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></span>
+        <span class="chip-detail">بدون مدال از چیپ صعود</span>
+        <span class="chip-status">✕ سوخت</span>
+      </li>
+      <li class="chip-tile success">
+        <div class="chip-tile-top"><span class="chip-emblem" aria-hidden="true">🛟</span><span>هفته ۱۲</span></div>
+        <strong class="chip-title">ناجی</strong>
+        <span class="chip-player"><span class="player-with-flag"><span class="flag-icon">🇬🇪</span> محمدحسین اکبری</span></span>
+        
+        <span class="chip-status">✓ موفق</span>
+      </li>
+      <li class="chip-tile success">
+        <div class="chip-tile-top"><span class="chip-emblem" aria-hidden="true">🥈</span><span>هفته ۱۲</span></div>
+        <strong class="chip-title">دوئل نقره‌ای</strong>
+        <span class="chip-player"><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></span>
+        
+        <span class="chip-status">✓ موفق</span>
+      </li></ul>
+    </section>
 
     <div class="section-title"><span class="icon-badge">🔥</span> برترین‌های آخرین هفته</div>
-    <div id="lastWeekPodium"></div>
+    <div id="lastWeekPodium"><div class="podium-grid"><div class="podium-card"><div class="podium-head"><span>🏅 لیگ کلاسیک</span><span class="podium-chip">هفته ۱۴</span></div><div class="podium-row gold"><span class="podium-medal">🥇</span><span class="podium-player"><span class="player-with-flag"><span class="flag-icon">🇸🇪</span> فاطمه محمدزاده</span></span><span class="podium-tag">طلا</span></div><div class="podium-row silver"><span class="podium-medal">🥈</span><span class="podium-player"><span class="player-with-flag"><span class="flag-icon">🇨🇮</span> هاتف کیابخت</span></span><span class="podium-tag">نقره</span></div><div class="podium-row bronze"><span class="podium-medal">🥉</span><span class="podium-player"><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></span><span class="podium-tag">برنز</span></div></div><div class="podium-card"><div class="podium-head"><span>🎯 لیگ درفت</span><span class="podium-chip">هفته ۱۴</span></div><div class="podium-row gold"><span class="podium-medal">🥇</span><span class="podium-player"><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></span><span class="podium-tag">طلا</span></div><div class="podium-row silver"><span class="podium-medal">🥈</span><span class="podium-player"><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></span><span class="podium-tag">نقره</span></div><div class="podium-row bronze"><span class="podium-medal">🥉</span><span class="podium-player"><span class="player-with-flag"><span class="flag-icon">🇬🇪</span> محمدحسین اکبری</span></span><span class="podium-tag">برنز</span></div></div></div></div>
 
     <div class="overall-leader-premium">
       <div class="overall-leader-inner">
         <div class="overall-leader-label">👑 صدرنشین کل لیگ</div>
-        <div class="overall-leader-name"><span class="overall-leader-flag">🇬🇹</span><span>حسین مرانی</span></div>
-        <div class="overall-leader-points">۴۳ امتیاز</div>
+        <div class="overall-leader-name" id="overallLeaderName"><span class="overall-leader-flag">🇬🇹</span><span>حسین مرانی</span></div>
+        <div class="overall-leader-points" id="overallLeaderPoints">۴۳ امتیاز</div>
       </div>
     </div>
 
-    <div class="leaders-grid" id="topLeadersGrid"></div>
+    <div class="leaders-grid" id="topLeadersGrid">
+      <div class="leader-card">
+        <div class="leader-header">👑 سه نفر برتر کلاسیک</div>
+        <div class="leader-row"><span>🇬🇹 حسین مرانی</span><span>۲۶ امتیاز</span></div><div class="leader-row"><span>🇸🇾 سید امیررضا صالحی امیری</span><span>۱۷ امتیاز</span></div><div class="leader-row"><span>🇳🇴 مهدی علی محمدی</span><span>۱۳ امتیاز</span></div>
+      </div>
+      <div class="leader-card">
+        <div class="leader-header">👑 سه نفر برتر درفت</div>
+        <div class="leader-row"><span>🇸🇪 فاطمه محمدزاده</span><span>۱۷ امتیاز</span></div><div class="leader-row"><span>🇨🇼 مازیار رضایی</span><span>۱۷ امتیاز</span></div><div class="leader-row"><span>🇳🇴 مهدی علی محمدی</span><span>۱۶ امتیاز</span></div>
+      </div>
+    </div>
 
     <div class="glass" style="padding: clamp(16px, 2.5vw, 24px); margin-bottom: clamp(24px, 3vw, 32px);">
       <div class="section-title"><span class="icon-badge">📊</span> جدول نهایی مجموع دو لیگ</div>
-      <div class="table-wrap"><table class="medal-table"><thead><tr><th>رتبه</th><th>بازیکن</th><th>طلا</th><th>نقره</th><th>برنز</th><th>امتیاز کل</th></tr></thead><tbody id="overallTableBody"></tbody></table></div>
+      <div class="table-wrap"><table class="medal-table"><thead><tr><th>رتبه</th><th>بازیکن</th><th>طلا</th><th>نقره</th><th>برنز</th><th>امتیاز کل</th></tr></thead><tbody id="overallTableBody"><tr><td>۱</td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td>۹</td><td>۱</td><td>۵</td><td class="total-points">۴۳</td></tr><tr><td>۲</td><td><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></td><td>۷</td><td>۴</td><td>۰</td><td class="total-points">۳۶</td></tr><tr><td>۳</td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td>۲</td><td>۸</td><td>۵</td><td class="total-points">۲۹</td></tr><tr><td>۴</td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td>۱</td><td>۹</td><td>۴</td><td class="total-points">۲۶</td></tr><tr><td>۵</td><td><span class="player-with-flag"><span class="flag-icon">🇸🇪</span> فاطمه محمدزاده</span></td><td>۵</td><td>۲</td><td>۱</td><td class="total-points">۲۵</td></tr><tr><td>۶</td><td><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></td><td>۴</td><td>۲</td><td>۲</td><td class="total-points">۲۲</td></tr><tr><td>۷</td><td><span class="player-with-flag"><span class="flag-icon">🇬🇪</span> محمدحسین اکبری</span></td><td>۴</td><td>۰</td><td>۳</td><td class="total-points">۱۹</td></tr><tr><td>۸</td><td><span class="player-with-flag"><span class="flag-icon">🇫🇷</span> سید امیرعلی علوی</span></td><td>۱</td><td>۳</td><td>۴</td><td class="total-points">۱۴</td></tr><tr><td>۹</td><td><span class="player-with-flag"><span class="flag-icon">🇨🇮</span> هاتف کیابخت</span></td><td>۱</td><td>۲</td><td>۱</td><td class="total-points">۹</td></tr></tbody></table></div>
     </div>
 
     <div class="glass" style="padding: clamp(16px, 2.5vw, 24px); margin-bottom: clamp(24px, 3vw, 32px);">
       <div class="section-title"><span class="icon-badge">🏅</span> جدول لیگ کلاسیک</div>
-      <div class="table-wrap"><table class="medal-table"><thead><tr><th>رتبه</th><th>بازیکن</th><th>طلا</th><th>نقره</th><th>برنز</th></tr></thead><tbody id="classicTableBody"></tbody></table></div>
+      <div class="table-wrap"><table class="medal-table"><thead><tr><th>رتبه</th><th>بازیکن</th><th>طلا</th><th>نقره</th><th>برنز</th><th>امتیاز کل</th></tr></thead><tbody id="classicTableBody"><tr><td>۱</td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td>۵</td><td>۱</td><td>۴</td><td class="total-points">۲۶</td></tr><tr><td>۲</td><td><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></td><td>۴</td><td>۱</td><td><span class="negative">۱-</span></td><td class="total-points">۱۷</td></tr><tr><td>۳</td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td>۰</td><td>۶</td><td>۱</td><td class="total-points">۱۳</td></tr><tr><td>۴</td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td>۰</td><td>۳</td><td>۳</td><td class="total-points">۹</td></tr><tr><td>۵</td><td><span class="player-with-flag"><span class="flag-icon">🇨🇮</span> هاتف کیابخت</span></td><td>۱</td><td>۲</td><td>۰</td><td class="total-points">۸</td></tr><tr><td>۵</td><td><span class="player-with-flag"><span class="flag-icon">🇸🇪</span> فاطمه محمدزاده</span></td><td>۲</td><td>۰</td><td>۰</td><td class="total-points">۸</td></tr><tr><td>۷</td><td><span class="player-with-flag"><span class="flag-icon">🇬🇪</span> محمدحسین اکبری</span></td><td>۱</td><td>۱</td><td>۱</td><td class="total-points">۷</td></tr><tr><td>۸</td><td><span class="player-with-flag"><span class="flag-icon">🇫🇷</span> سید امیرعلی علوی</span></td><td>۰</td><td>۱</td><td>۲</td><td class="total-points">۴</td></tr><tr><td>۸</td><td><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></td><td>۱</td><td>۰</td><td>۰</td><td class="total-points">۴</td></tr></tbody></table></div>
     </div>
 
     <div class="glass" style="padding: clamp(16px, 2.5vw, 24px); margin-bottom: clamp(24px, 3vw, 32px);">
       <div class="section-title"><span class="icon-badge">🎯</span> جدول لیگ درفت</div>
-      <div class="table-wrap"><table class="medal-table"><thead><tr><th>رتبه</th><th>بازیکن</th><th>طلا</th><th>نقره</th><th>برنز</th><th>امتیاز کل</th></tr></thead><tbody id="draftTableBody"></tbody></table></div>
+      <div class="table-wrap"><table class="medal-table"><thead><tr><th>رتبه</th><th>بازیکن</th><th>طلا</th><th>نقره</th><th>برنز</th><th>امتیاز کل</th></tr></thead><tbody id="draftTableBody"><tr><td>۱</td><td><span class="player-with-flag"><span class="flag-icon">🇸🇪</span> فاطمه محمدزاده</span></td><td>۳</td><td>۲</td><td>۱</td><td class="total-points">۱۷</td></tr><tr><td>۱</td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td>۲</td><td>۴</td><td>۱</td><td class="total-points">۱۷</td></tr><tr><td>۳</td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td>۲</td><td>۲</td><td>۴</td><td class="total-points">۱۶</td></tr><tr><td>۴</td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td>۳</td><td>۱</td><td>۱</td><td class="total-points">۱۵</td></tr><tr><td>۵</td><td><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></td><td>۲</td><td>۲</td><td>۱</td><td class="total-points">۱۳</td></tr><tr><td>۶</td><td><span class="player-with-flag"><span class="flag-icon">🇬🇪</span> محمدحسین اکبری</span></td><td>۲</td><td>۰</td><td>۲</td><td class="total-points">۱۰</td></tr><tr><td>۷</td><td><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></td><td>۰</td><td>۳</td><td>۲</td><td class="total-points">۸</td></tr><tr><td>۸</td><td><span class="player-with-flag"><span class="flag-icon">🇫🇷</span> سید امیرعلی علوی</span></td><td>۰</td><td>۲</td><td>۲</td><td class="total-points">۶</td></tr><tr><td>۹</td><td><span class="player-with-flag"><span class="flag-icon">🇨🇮</span> هاتف کیابخت</span></td><td>۰</td><td>۰</td><td>۱</td><td class="total-points">۱</td></tr></tbody></table></div>
     </div>
   </div>
 
-  <div id="page-details" class="page-section" style="display:none;">
+  <div id="page-details" class="page-section">
     <div class="hero-card">
       <div class="hero-week" style="font-size:clamp(28px, 5vw, 38px);">📋 جزئیات نتایج هفتگی</div>
-      <div class="hero-season">فصل ۱۴۰۵-۱۴۰۶ — نگاهی به ۱۳ هفته گذشته</div>
+      <div class="hero-season" id="detailsWeek">فصل ۱۴۰۵-۱۴۰۶ — نگاهی به ۱۴ هفته گذشته</div>
     </div>
 
     <div class="section-title"><span class="icon-badge">📅</span> نتایج کامل هفته به هفته</div>
     <div class="league-results-grid">
-      <div class="results-panel classic" id="classicResultsPanel"></div>
-      <div class="results-panel draft" id="draftResultsPanel"></div>
+      <div class="results-panel classic" id="classicResultsPanel"><div class="results-panel-head"><div class="results-panel-title"><span class="results-panel-icon">🏅</span><span>لیگ کلاسیک</span></div><span class="results-panel-count">۴۳ مدال</span></div><table class="results-table"><thead><tr><th>هفته</th><th>بازیکن</th><th>مدال</th></tr></thead><tbody><tr><td><span class="week-chip">۱</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۱</span></td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۱</span></td><td><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۲</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇪</span> فاطمه محمدزاده</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۲</span></td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۲</span></td><td><span class="player-with-flag"><span class="flag-icon">🇫🇷</span> سید امیرعلی علوی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۳</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۳</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۳</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇮</span> هاتف کیابخت</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۴</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۴</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۴</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇪</span> فاطمه محمدزاده</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۵</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۵</span></td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۵</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇮</span> هاتف کیابخت</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۶</span></td><td><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۶</span></td><td><span class="player-with-flag"><span class="flag-icon">🇫🇷</span> سید امیرعلی علوی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۶</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۶</span></td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۷</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۷</span></td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۷</span></td><td><span class="player-with-flag"><span class="flag-icon">🇫🇷</span> سید امیرعلی علوی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۸</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۸</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۸</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۹</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇮</span> هاتف کیابخت</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۹</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۹</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇪</span> محمدحسین اکبری</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۱۰</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇪</span> محمدحسین اکبری</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۱۰</span></td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۱۰</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۱۱</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۱۱</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۱۱</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۱۲</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۱۲</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇪</span> محمدحسین اکبری</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۱۲</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۱۳</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۱۳</span></td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۱۳</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۱۴</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇪</span> فاطمه محمدزاده</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۱۴</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇮</span> هاتف کیابخت</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۱۴</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td><span class="result-medal bronze">🥉</span></td></tr></tbody></table></div>
+      <div class="results-panel draft" id="draftResultsPanel"><div class="results-panel-head"><div class="results-panel-title"><span class="results-panel-icon">🎯</span><span>لیگ درفت</span></div><span class="results-panel-count">۴۵ مدال</span></div><table class="results-table"><thead><tr><th>هفته</th><th>بازیکن</th><th>مدال</th></tr></thead><tbody><tr><td><span class="week-chip">۱</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇪</span> فاطمه محمدزاده</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۱</span></td><td><span class="player-with-flag"><span class="flag-icon">🇫🇷</span> سید امیرعلی علوی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۱</span></td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۲</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇪</span> محمدحسین اکبری</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۲</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۲</span></td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۳</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۳</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۳</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇪</span> فاطمه محمدزاده</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۴</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇪</span> فاطمه محمدزاده</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۴</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۴</span></td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۴</span></td><td><span class="player-with-flag"><span class="flag-icon">🇫🇷</span> سید امیرعلی علوی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۵</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇪</span> فاطمه محمدزاده</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۵</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۵</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇪</span> محمدحسین اکبری</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۶</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۶</span></td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۶</span></td><td><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۷</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۷</span></td><td><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۷</span></td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۸</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۸</span></td><td><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۸</span></td><td><span class="player-with-flag"><span class="flag-icon">🇫🇷</span> سید امیرعلی علوی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۹</span></td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۹</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇪</span> فاطمه محمدزاده</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۹</span></td><td><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۱۰</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇪</span> محمدحسین اکبری</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۱۰</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۱۰</span></td><td><span class="player-with-flag"><span class="flag-icon">🇫🇷</span> سید امیرعلی علوی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۱۰</span></td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۱۱</span></td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۱۱</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۱۱</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۱۲</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۱۲</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇪</span> فاطمه محمدزاده</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۱۲</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۱۳</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۱۳</span></td><td><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۱۳</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۱۳</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇮</span> هاتف کیابخت</span></td><td><span class="result-medal bronze">🥉</span></td></tr><tr><td><span class="week-chip">۱۴</span></td><td><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></td><td><span class="result-medal gold">🥇</span></td></tr><tr><td><span class="week-chip">۱۴</span></td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td><span class="result-medal silver">🥈</span></td></tr><tr><td><span class="week-chip">۱۴</span></td><td><span class="player-with-flag"><span class="flag-icon">🇬🇪</span> محمدحسین اکبری</span></td><td><span class="result-medal bronze">🥉</span></td></tr></tbody></table></div>
     </div>
 
     <div style="text-align:center; color:var(--text-muted); font-size: clamp(11px,1.5vw,13px); font-weight:700; margin-top: clamp(16px,2.5vw,22px); line-height:1.9;">
@@ -1487,17 +1634,18 @@
     </div>
   </div>
 
-  <div id="page-compare" class="page-section" style="display:none;">
+  <div id="page-compare" class="page-section">
     <div class="hero-card">
       <div class="hero-week" style="font-size:clamp(28px, 5vw, 38px);">⚖️ مقایسه بازیکنان</div>
       <div class="hero-season">تحلیل رو در رو، هفته به هفته</div>
     </div>
 
-    <div class="glass" style="padding: clamp(16px, 2.5vw, 24px); margin-bottom: clamp(20px, 3vw, 28px);">
+    <noscript><p class="form-sub">نمونهٔ مقایسه در ادامه آمده است. برای انتخاب دو بازیکن دیگر، جاوااسکریپت لازم است.</p></noscript>
+    <div class="glass" id="compareControls" style="padding: clamp(16px, 2.5vw, 24px); margin-bottom: clamp(20px, 3vw, 28px);" hidden="">
       <div class="cmp-selects">
-        <select id="cmpPlayerA" class="filter-select"></select>
+        <select id="cmpPlayerA" class="filter-select"><option value="حسین مرانی">حسین مرانی</option><option value="فاطمه محمدزاده">فاطمه محمدزاده</option><option value="نوید جهانی">نوید جهانی</option><option value="مهدی علی محمدی">مهدی علی محمدی</option><option value="سید امیررضا صالحی امیری">سید امیررضا صالحی امیری</option><option value="سید امیرعلی علوی">سید امیرعلی علوی</option><option value="محمدحسین اکبری">محمدحسین اکبری</option><option value="هاتف کیابخت">هاتف کیابخت</option><option value="مازیار رضایی">مازیار رضایی</option></select>
         <div class="vs-badge">VS</div>
-        <select id="cmpPlayerB" class="filter-select"></select>
+        <select id="cmpPlayerB" class="filter-select"><option value="حسین مرانی">حسین مرانی</option><option value="فاطمه محمدزاده">فاطمه محمدزاده</option><option value="نوید جهانی">نوید جهانی</option><option value="مهدی علی محمدی">مهدی علی محمدی</option><option value="سید امیررضا صالحی امیری">سید امیررضا صالحی امیری</option><option value="سید امیرعلی علوی">سید امیرعلی علوی</option><option value="محمدحسین اکبری">محمدحسین اکبری</option><option value="هاتف کیابخت">هاتف کیابخت</option><option value="مازیار رضایی">مازیار رضایی</option></select>
       </div>
       <div class="filter-group" style="justify-content:center; margin-top: clamp(12px,2vw,16px);">
         <button class="filter-btn" id="cmpSwap">⇄ جابه‌جایی</button>
@@ -1505,94 +1653,101 @@
       </div>
     </div>
 
-    <div id="compareResult"></div>
+    <div id="compareResult"><div class="glass" style="padding: clamp(16px, 2.5vw, 24px); margin-bottom: clamp(24px, 3vw, 32px);"><div class="cmp-heads"><div class="cmp-head a"><div class="cmp-head-name">🇬🇹 حسین مرانی</div><div class="cmp-head-pts">۴۳ امتیاز</div><div class="cmp-head-sub"><span>رتبه ۱</span><span>🥇 ۹</span><span>🥈 ۱</span><span>🥉 ۵</span></div></div><div class="cmp-head b"><div class="cmp-head-name">🇸🇪 فاطمه محمدزاده</div><div class="cmp-head-pts">۲۵ امتیاز</div><div class="cmp-head-sub"><span>رتبه ۵</span><span>🥇 ۵</span><span>🥈 ۲</span><span>🥉 ۱</span></div></div></div><div class="cmp-row"><div class="cmp-side"><div class="cmp-val win">۴۳</div><div class="bar-track"><div class="bar-fill" style="width:100.0%; background: linear-gradient(90deg,#475569,#94A3B8);"></div></div></div><div class="cmp-label">امتیاز کل</div><div class="cmp-side"><div class="cmp-val">۲۵</div><div class="bar-track"><div class="bar-fill" style="width:58.1%; background: linear-gradient(90deg,#8B5CF6,#22D3EE);"></div></div></div></div><div class="cmp-row"><div class="cmp-side"><div class="cmp-val win">۹</div><div class="bar-track"><div class="bar-fill" style="width:100.0%; background: linear-gradient(90deg,#475569,#94A3B8);"></div></div></div><div class="cmp-label">🥇 طلا</div><div class="cmp-side"><div class="cmp-val">۵</div><div class="bar-track"><div class="bar-fill" style="width:55.6%; background: linear-gradient(90deg,#8B5CF6,#22D3EE);"></div></div></div></div><div class="cmp-row"><div class="cmp-side"><div class="cmp-val">۱</div><div class="bar-track"><div class="bar-fill" style="width:50.0%; background: linear-gradient(90deg,#475569,#94A3B8);"></div></div></div><div class="cmp-label">🥈 نقره</div><div class="cmp-side"><div class="cmp-val win">۲</div><div class="bar-track"><div class="bar-fill" style="width:100.0%; background: linear-gradient(90deg,#8B5CF6,#22D3EE);"></div></div></div></div><div class="cmp-row"><div class="cmp-side"><div class="cmp-val win">۵</div><div class="bar-track"><div class="bar-fill" style="width:100.0%; background: linear-gradient(90deg,#475569,#94A3B8);"></div></div></div><div class="cmp-label">🥉 برنز</div><div class="cmp-side"><div class="cmp-val">۱</div><div class="bar-track"><div class="bar-fill" style="width:20.0%; background: linear-gradient(90deg,#8B5CF6,#22D3EE);"></div></div></div></div><div class="cmp-row"><div class="cmp-side"><div class="cmp-val win">۲۶</div><div class="bar-track"><div class="bar-fill" style="width:100.0%; background: linear-gradient(90deg,#475569,#94A3B8);"></div></div></div><div class="cmp-label">امتیاز کلاسیک</div><div class="cmp-side"><div class="cmp-val">۸</div><div class="bar-track"><div class="bar-fill" style="width:30.8%; background: linear-gradient(90deg,#8B5CF6,#22D3EE);"></div></div></div></div><div class="cmp-row"><div class="cmp-side"><div class="cmp-val">۱۵</div><div class="bar-track"><div class="bar-fill" style="width:88.2%; background: linear-gradient(90deg,#475569,#94A3B8);"></div></div></div><div class="cmp-label">امتیاز درفت</div><div class="cmp-side"><div class="cmp-val win">۱۷</div><div class="bar-track"><div class="bar-fill" style="width:100.0%; background: linear-gradient(90deg,#8B5CF6,#22D3EE);"></div></div></div></div><div class="cmp-row"><div class="cmp-side"><div class="cmp-val win">۱۷</div><div class="bar-track"><div class="bar-fill" style="width:100.0%; background: linear-gradient(90deg,#475569,#94A3B8);"></div></div></div><div class="cmp-label">هفته‌های مدال‌دار</div><div class="cmp-side"><div class="cmp-val">۹</div><div class="bar-track"><div class="bar-fill" style="width:52.9%; background: linear-gradient(90deg,#8B5CF6,#22D3EE);"></div></div></div></div><div class="cmp-row"><div class="cmp-side"><div class="cmp-val win">۱۲</div><div class="bar-track"><div class="bar-fill" style="width:100.0%; background: linear-gradient(90deg,#475569,#94A3B8);"></div></div></div><div class="cmp-label">بهترین هفته</div><div class="cmp-side"><div class="cmp-val">۵</div><div class="bar-track"><div class="bar-fill" style="width:41.7%; background: linear-gradient(90deg,#8B5CF6,#22D3EE);"></div></div></div></div><div class="cmp-row"><div class="cmp-side"><div class="cmp-val win">۱۴</div><div class="bar-track"><div class="bar-fill" style="width:100.0%; background: linear-gradient(90deg,#475569,#94A3B8);"></div></div></div><div class="cmp-label">برتری رو در رو</div><div class="cmp-side"><div class="cmp-val">۷</div><div class="bar-track"><div class="bar-fill" style="width:50.0%; background: linear-gradient(90deg,#8B5CF6,#22D3EE);"></div></div></div></div><div class="cmp-verdict">👑 <strong>حسین مرانی</strong> با ۴۳ امتیاز در مجموع جلوتر است.<br>⚔️ در هفته‌های رویارو، <strong>حسین مرانی</strong> با ۱۴ برد در مقابل ۷ برد برتری دارد.</div></div><div class="glass" style="padding: clamp(16px, 2.5vw, 24px); margin-bottom: clamp(24px, 3vw, 32px);"><div class="section-title"><span class="icon-badge">📅</span> رویارویی هفته به هفته</div><div class="table-wrap"><table class="medal-table" style="min-width:700px;"><thead><tr><th>هفته</th><th>لیگ</th><th>🇬🇹 حسین مرانی</th><th>🇸🇪 فاطمه محمدزاده</th><th>برنده</th></tr></thead><tbody><tr><td>هفته ۱</td><td><span class="league-tag classic">کلاسیک</span></td><td><span class="medal-badge medal-gold">🥇 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۴)</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇬🇹 حسین مرانی</span></td></tr><tr><td>هفته ۱</td><td><span class="league-tag draft">درفت</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span class="medal-badge medal-gold">🥇 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۴)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇸🇪 فاطمه محمدزاده</span></td></tr><tr><td>هفته ۲</td><td><span class="league-tag classic">کلاسیک</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span class="medal-badge medal-gold">🥇 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۴)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇸🇪 فاطمه محمدزاده</span></td></tr><tr><td>هفته ۳</td><td><span class="league-tag classic">کلاسیک</span></td><td><span class="medal-badge medal-gold">🥇 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۴)</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇬🇹 حسین مرانی</span></td></tr><tr><td>هفته ۳</td><td><span class="league-tag draft">درفت</span></td><td><span class="medal-badge medal-gold">🥇 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۴)</span></td><td><span class="medal-badge medal-bronze">🥉 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۱)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇬🇹 حسین مرانی</span></td></tr><tr><td>هفته ۴</td><td><span class="league-tag classic">کلاسیک</span></td><td><span class="medal-badge medal-gold">🥇 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۴)</span></td><td><span class="medal-badge medal-bronze">🥉 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۱)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇬🇹 حسین مرانی</span></td></tr><tr><td>هفته ۴</td><td><span class="league-tag draft">درفت</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span class="medal-badge medal-gold">🥇 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۴)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇸🇪 فاطمه محمدزاده</span></td></tr><tr><td>هفته ۵</td><td><span class="league-tag classic">کلاسیک</span></td><td><span class="medal-badge medal-gold">🥇 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۴)</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇬🇹 حسین مرانی</span></td></tr><tr><td>هفته ۵</td><td><span class="league-tag draft">درفت</span></td><td><span class="medal-badge medal-silver">🥈 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۲)</span></td><td><span class="medal-badge medal-gold">🥇 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۴)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇸🇪 فاطمه محمدزاده</span></td></tr><tr><td>هفته ۶</td><td><span class="league-tag classic">کلاسیک</span></td><td><span class="medal-badge medal-bronze">🥉 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۱)</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇬🇹 حسین مرانی</span></td></tr><tr><td>هفته ۶</td><td><span class="league-tag draft">درفت</span></td><td><span class="medal-badge medal-gold">🥇 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۴)</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇬🇹 حسین مرانی</span></td></tr><tr><td>هفته ۸</td><td><span class="league-tag classic">کلاسیک</span></td><td><span class="medal-badge medal-silver">🥈 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۲)</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇬🇹 حسین مرانی</span></td></tr><tr><td>هفته ۹</td><td><span class="league-tag draft">درفت</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span class="medal-badge medal-silver">🥈 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۲)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇸🇪 فاطمه محمدزاده</span></td></tr><tr><td>هفته ۱۰</td><td><span class="league-tag classic">کلاسیک</span></td><td><span class="medal-badge medal-bronze">🥉 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۱)</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇬🇹 حسین مرانی</span></td></tr><tr><td>هفته ۱۱</td><td><span class="league-tag classic">کلاسیک</span></td><td><span class="medal-badge medal-bronze">🥉 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۱)</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇬🇹 حسین مرانی</span></td></tr><tr><td>هفته ۱۱</td><td><span class="league-tag draft">درفت</span></td><td><span class="medal-badge medal-bronze">🥉 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۱)</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇬🇹 حسین مرانی</span></td></tr><tr><td>هفته ۱۲</td><td><span class="league-tag classic">کلاسیک</span></td><td><span class="medal-badge medal-gold">🥇 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۴)</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇬🇹 حسین مرانی</span></td></tr><tr><td>هفته ۱۲</td><td><span class="league-tag draft">درفت</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span class="medal-badge medal-silver">🥈 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۲)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇸🇪 فاطمه محمدزاده</span></td></tr><tr><td>هفته ۱۳</td><td><span class="league-tag classic">کلاسیک</span></td><td><span class="medal-badge medal-bronze">🥉 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۱)</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇬🇹 حسین مرانی</span></td></tr><tr><td>هفته ۱۳</td><td><span class="league-tag draft">درفت</span></td><td><span class="medal-badge medal-gold">🥇 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۴)</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇬🇹 حسین مرانی</span></td></tr><tr><td>هفته ۱۴</td><td><span class="league-tag classic">کلاسیک</span></td><td><span style="opacity:.3">—</span> <span style="color:#94A3B8; font-weight:700;">(۰)</span></td><td><span class="medal-badge medal-gold">🥇 ۱</span> <span style="color:#94A3B8; font-weight:700;">(۴)</span></td><td><span style="color:#22D3EE; font-weight:800;">🇸🇪 فاطمه محمدزاده</span></td></tr></tbody></table></div><div style="text-align:center; color:#94A3B8; font-size: clamp(11px,1.5vw,13px); font-weight:700; margin-top:10px;">اعداد داخل پرانتز امتیاز همان هفته است (طلا ۴، نقره ۲، برنز ۱).</div></div></div>
   </div>
 
-  <div id="page-duels" class="page-section" style="display:none;">
+  <div id="page-duels" class="page-section">
     <div class="hero-card"><div class="hero-week" style="font-size:clamp(28px, 5vw, 38px);">⚔️ دوئل‌ها</div><div class="hero-season">فصل ۱۴۰۵-۱۴۰۶</div></div>
     <div class="glass" style="padding:clamp(16px, 2.5vw, 25px);">
       <div class="section-title"><span class="icon-badge">⚔️</span> نتایج دوئل‌ها</div>
-      <div id="duelContent" style="text-align:center; padding:clamp(24px,4vw,30px); color:#E2E8F0;">
-        <div style="background:rgba(19,26,46,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(139,92,246,0.2);">
-          <span class="duel-player">🇬🇹 حسین مرانی</span> <span class="duel-score">۲</span> — <span class="duel-score">۰</span> <span class="duel-player">🇨🇼 مازیار رضایی</span>
-          <div class="duel-winner" style="margin-top:10px;">🏆 برنده: حسین مرانی</div>
-        </div>
-        <div style="background:rgba(19,26,46,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(139,92,246,0.2);">
-          <span class="duel-player">🇻🇮 نوید جهانی</span> <span class="duel-score">۱</span> — <span class="duel-score">۱</span> <span class="duel-player">🇳🇴 مهدی علی محمدی</span>
-          <div class="duel-winner" style="margin-top:10px; color:#A78BFA;">🍌 برنده موز: نوید جهانی</div>
-        </div>
-        <div style="background:rgba(19,26,46,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(139,92,246,0.2);">
-          <span class="duel-player">🇬🇹 حسین مرانی</span> <span class="duel-score">۰</span> — <span class="duel-score">۲</span> <span class="duel-player">🇨🇼 مازیار رضایی</span>
-          <div class="duel-winner" style="margin-top:10px;">🏆 برنده: مازیار رضایی</div>
-        </div>
-        <div style="background:rgba(19,26,46,0.6); border-radius:20px; padding:20px; margin:12px 0; border:1px solid rgba(139,92,246,0.2);">
-          <div>🥈 دوئل نقره‌ای — هفته ۱۲</div>
-          <span class="duel-player">🇸🇾 سید امیررضا صالحی امیری</span> <span class="duel-score">۱</span> — <span class="duel-score">۱</span> <span class="duel-player">🇬🇪 محمدحسین اکبری</span>
-          <div class="duel-winner" style="margin-top:10px;">🏆 برنده با تفاضل بهتر: سید امیررضا صالحی امیری</div>
-        </div>
-      </div>
+      <div id="duelContent" style="text-align:center; padding:clamp(12px,3vw,24px); color:var(--text);">
+      <article class="duel-match silver">
+        <div class="duel-meta">🥈 دوئل نقره‌ای — هفتهٔ ۱۴</div>
+        <div class="duel-line"><span class="duel-player"><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></span><bdi dir="ltr" class="duel-score">۲–۰</bdi><span class="duel-player"><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></span></div>
+        <div class="duel-winner">🏆 برنده: مازیار رضایی</div>
+      </article>
+      <article class="duel-match silver">
+        <div class="duel-meta">🥈 دوئل نقره‌ای — هفتهٔ ۱۲</div>
+        <div class="duel-line"><span class="duel-player"><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></span><bdi dir="ltr" class="duel-score">۱–۱</bdi><span class="duel-player"><span class="player-with-flag"><span class="flag-icon">🇬🇪</span> محمدحسین اکبری</span></span></div>
+        <div class="duel-winner">🏆 برنده با تفاضل بهتر: سید امیررضا صالحی امیری</div>
+      </article>
+      <article class="duel-match">
+        <div class="duel-meta">⚔️ دوئل</div>
+        <div class="duel-line"><span class="duel-player"><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></span><bdi dir="ltr" class="duel-score">۲–۰</bdi><span class="duel-player"><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></span></div>
+        <div class="duel-winner">🏆 برنده: حسین مرانی</div>
+      </article>
+      <article class="duel-match">
+        <div class="duel-meta">⚔️ دوئل</div>
+        <div class="duel-line"><span class="duel-player"><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></span><bdi dir="ltr" class="duel-score">۱–۱</bdi><span class="duel-player"><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></span></div>
+        <div class="duel-winner">🍌 برندهٔ موز: نوید جهانی</div>
+      </article>
+      <article class="duel-match">
+        <div class="duel-meta">⚔️ دوئل</div>
+        <div class="duel-line"><span class="duel-player"><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></span><bdi dir="ltr" class="duel-score">۰–۲</bdi><span class="duel-player"><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></span></div>
+        <div class="duel-winner">🏆 برنده: مازیار رضایی</div>
+      </article></div>
     </div>
   </div>
 
-  <div id="page-chips" class="page-section" style="display:none;">
+  <div id="page-chips" class="page-section">
     <div class="hero-card"><div class="hero-week" style="font-size:clamp(28px, 5vw, 38px);">🧩 چیپ‌ها و گمبیت‌ها</div><div class="hero-season">وضعیت مصرف بازیکنان</div></div>
     <div class="glass" style="padding: clamp(16px, 2.5vw, 24px); margin-bottom: clamp(24px, 3vw, 32px);">
       <div class="section-title"><span class="icon-badge">🧩</span> چیپ‌های ویژه</div>
-      <div class="table-wrap"><table class="medal-table"><thead><tr><th>ردیف</th><th>بازیکن</th><th>صعود</th><th>آینه</th><th>دوئل</th><th>دوئل نقره‌ای</th><th>ناجی</th></tr></thead><tbody id="chipsTableBody"></tbody></table></div>
+      <div class="table-wrap"><table class="medal-table"><thead><tr><th>ردیف</th><th>بازیکن</th><th>صعود</th><th>آینه</th><th>دوئل</th><th>دوئل نقره‌ای</th><th>ناجی</th></tr></thead><tbody id="chipsTableBody"><tr><td>۱</td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td></tr><tr><td>۲</td><td><span class="player-with-flag"><span class="flag-icon">🇫🇷</span> سید امیرعلی علوی</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#A78BFA; font-size:1.3em;">✔</span></td></tr><tr><td>۳</td><td><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></td><td><span style="color:#A78BFA; font-size:1.3em;">✔</span></td><td><span style="color:#A78BFA; font-size:1.3em;">✔</span></td><td><span style="color:#A78BFA; font-size:1.3em;">✔</span></td><td><span style="color:#A78BFA; font-size:1.3em;">✔</span></td><td><span style="color:#A78BFA; font-size:1.3em;">✔</span></td></tr><tr><td>۴</td><td><span class="player-with-flag"><span class="flag-icon">🇨🇮</span> هاتف کیابخت</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#A78BFA; font-size:1.3em;">✔</span></td></tr><tr><td>۵</td><td><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#A78BFA; font-size:1.3em;">✔</span></td><td><span style="color:#A78BFA; font-size:1.3em;">✔</span></td></tr><tr><td>۶</td><td><span class="player-with-flag"><span class="flag-icon">🇸🇪</span> فاطمه محمدزاده</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td></tr><tr><td>۷</td><td><span class="player-with-flag"><span class="flag-icon">🇬🇪</span> محمدحسین اکبری</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#A78BFA; font-size:1.3em;">✔</span></td></tr><tr><td>۸</td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td><span style="color:#A78BFA; font-size:1.3em;">✔</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td></tr><tr><td>۹</td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td><td><span style="color:#A78BFA; font-size:1.3em;">✔</span></td><td><span style="color:#A78BFA; font-size:1.3em;">✔</span></td><td><span style="color:#475569; font-size:1.3em;">✖</span></td></tr></tbody></table></div>
       <div class="gambit-separator"></div>
       <div class="section-title"><span class="icon-badge">👑</span> گمبیت‌ها (فقط لیگ درفت)</div>
-      <div class="table-wrap"><table class="medal-table"><thead><tr><th>ردیف</th><th>بازیکن</th><th>مرحله ۱</th><th>مرحله ۲</th><th>مرحله ۳</th></tr></thead><tbody id="gambitTableBody"></tbody></table></div>
+      <div class="table-wrap"><table class="medal-table"><thead><tr><th>ردیف</th><th>بازیکن</th><th>مرحله ۱</th><th>مرحله ۲</th><th>مرحله ۳</th></tr></thead><tbody id="gambitTableBody"><tr><td>۱</td><td><span class="player-with-flag"><span class="flag-icon">🇳🇴</span> مهدی علی محمدی</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td></tr><tr><td>۲</td><td><span class="player-with-flag"><span class="flag-icon">🇫🇷</span> سید امیرعلی علوی</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td></tr><tr><td>۳</td><td><span class="player-with-flag"><span class="flag-icon">🇻🇮</span> نوید جهانی</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td></tr><tr><td>۴</td><td><span class="player-with-flag"><span class="flag-icon">🇨🇮</span> هاتف کیابخت</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td></tr><tr><td>۵</td><td><span class="player-with-flag"><span class="flag-icon">🇸🇾</span> سید امیررضا صالحی امیری</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td></tr><tr><td>۶</td><td><span class="player-with-flag"><span class="flag-icon">🇸🇪</span> فاطمه محمدزاده</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td></tr><tr><td>۷</td><td><span class="player-with-flag"><span class="flag-icon">🇬🇪</span> محمدحسین اکبری</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td></tr><tr><td>۸</td><td><span class="player-with-flag"><span class="flag-icon">🇨🇼</span> مازیار رضایی</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td></tr><tr><td>۹</td><td><span class="player-with-flag"><span class="flag-icon">🇬🇹</span> حسین مرانی</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td><td><span style="color:#475569; font-size:1.2em;">✖</span></td></tr></tbody></table></div>
     </div>
   </div>
 
-  <div id="page-history" class="page-section" style="display:none;">
+  <div id="page-history" class="page-section">
     <div class="hero-card"><div class="hero-week" style="font-size:clamp(28px, 5vw, 38px);">📚 تاریخچه لیگ</div><div class="hero-season">قهرمانان گذشته</div></div>
-    <div class="glass" style="padding: clamp(16px, 2.5vw, 24px); margin-bottom: clamp(24px, 3vw, 32px);"><div class="table-wrap"><table class="medal-table"><thead><tr><th>فصل</th><th>کلاسیک</th><th>هد تو هد</th><th>درفت</th><th>جام حذفی</th><th>جام جهانی</th><th>یورو</th></tr></thead><tbody id="historyTableBody"></tbody></table></div></div>
-    <div class="glass" style="padding: clamp(16px, 2.5vw, 24px);"><div class="section-title"><span class="icon-badge">📊</span> رکوردهای تمام دوران</div><div class="table-wrap"><table class="medal-table" style="min-width:600px;"><thead><tr><th>رکورد</th><th>بازیکن</th><th>امتیاز</th></tr></thead><tbody id="recordsBody"></tbody></table></div></div>
+    <div class="glass" style="padding: clamp(16px, 2.5vw, 24px); margin-bottom: clamp(24px, 3vw, 32px);"><div class="table-wrap"><table class="medal-table"><thead><tr><th>فصل</th><th>کلاسیک</th><th>هد تو هد</th><th>درفت</th><th>جام حذفی</th><th>جام جهانی</th><th>یورو</th></tr></thead><tbody id="historyTableBody"><tr><td>۱۳۹۷-۱۳۹۸</td><td>امیررضا صالحی</td><td>امیررضا صالحی</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>۱۳۹۸-۱۳۹۹</td><td>امیرعلی علوی</td><td>مهدی علی محمدی</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>۱۳۹۹-۱۴۰۰</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>۱۴۰۰-۱۴۰۱</td><td>نوید جهانی</td><td>نوید جهانی</td><td>-</td><td>امیررضا صالحی</td><td>-</td><td>امیررضا صالحی</td></tr><tr><td>۱۴۰۱-۱۴۰۲</td><td>مهدی علی محمدی</td><td>مهدی علی محمدی</td><td>امیررضا صالحی</td><td>محمد توکلی</td><td>علی نوری</td><td>-</td></tr><tr><td>۱۴۰۲-۱۴۰۳</td><td>امیررضا صالحی</td><td>امیررضا صالحی</td><td>امیرعلی علوی</td><td>مهدی علی محمدی</td><td>-</td><td>محمدحسین اکبری</td></tr><tr><td>۱۴۰۳-۱۴۰۴</td><td>امیررضا صالحی</td><td>نوید جهانی</td><td>رسول</td><td>علی نوری</td><td>-</td><td>-</td></tr><tr><td>۱۴۰۴-۱۴۰۵</td><td>-</td><td>-</td><td>-</td><td>-</td><td>مهدی علی محمدی</td><td>-</td></tr></tbody></table></div></div>
+    <div class="glass" style="padding: clamp(16px, 2.5vw, 24px);"><div class="section-title"><span class="icon-badge">📊</span> رکوردهای تمام دوران</div><div class="table-wrap"><table class="medal-table" style="min-width:600px;"><thead><tr><th>رکورد</th><th>بازیکن</th><th>امتیاز</th></tr></thead><tbody id="recordsBody"><tr><td>بیشترین امتیاز با چیپ</td><td>امیرعلی علوی</td><td>۱۵۷</td></tr><tr><td>بیشترین امتیاز بی چیپ</td><td>امیرعلی علوی</td><td>۱۲۹</td></tr><tr><td>بیشترین امتیاز با دبل گیمویک درفت</td><td>امیررضا صالحی</td><td>۹۳</td></tr><tr><td>بیشترین امتیاز بی دبل گیمویک درفت</td><td>امیرعلی علوی</td><td>۸۱</td></tr><tr><td>بهترین تریپل</td><td>امیررضا صالحی</td><td>۸۷</td></tr><tr><td>بیشترین تساوی</td><td>امیررضا صالحی</td><td>۵</td></tr><tr><td>سنگین ترین برد</td><td>مهدی علی محمدی در مقابل محمد توکلی</td><td>۹۱ اختلاف</td></tr><tr><td>کمترین امتیاز</td><td>رضا غلامی</td><td>۳</td></tr><tr><td>سنگین ترین برد درفت</td><td>امیرعلی علوی در مقابل رضا</td><td>۵۹ اختلاف</td></tr><tr><td>کمترین امتیاز درفت</td><td>نوید جهانی</td><td>۰</td></tr></tbody></table></div></div>
   </div>
 
-  <div class="footer-note">طراحی و توسعه سید امیررضا صالحی امیری — نسخه ۵.۲</div>
+  <div class="footer-note">طراحی و توسعه سید امیررضا صالحی امیری — نسخه ۵.۴</div>
 </div>
 
 <script>
   let leagueStandings;
   (function() {
-    // ===== داده‌های جدول نهایی مجموع دو لیگ — هفته ۱۳ =====
+    // ===== داده‌های رسمی هفته ۱۴ =====
     const overallData = [
       { name: 'حسین مرانی', flag: '🇬🇹', gold: 9, silver: 1, bronze: 5, points: 43 },
+      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 7, silver: 4, bronze: 0, points: 36 },
       { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 2, silver: 8, bronze: 5, points: 29 },
-      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 6, silver: 4, bronze: 0, points: 32 },
-      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 4, silver: 2, bronze: 1, points: 21 },
-      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 1, silver: 7, bronze: 3, points: 21 },
-      { name: 'نوید جهانی', flag: '🇻🇮', gold: 4, silver: 3, bronze: 2, points: 24 },
+      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 1, silver: 9, bronze: 4, points: 26 },
+      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 5, silver: 2, bronze: 1, points: 25 },
+      { name: 'نوید جهانی', flag: '🇻🇮', gold: 4, silver: 2, bronze: 2, points: 22 },
+      { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 4, silver: 0, bronze: 3, points: 19 },
       { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 1, silver: 3, bronze: 4, points: 14 },
-      { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 4, silver: 0, bronze: 2, points: 18 },
-      { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 1, silver: 1, bronze: 1, points: 7 }
+      { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 1, silver: 2, bronze: 1, points: 9 }
     ];
 
-    // ===== جدول کلاسیک — هفته ۱۳ =====
+    // ===== جدول کلاسیک — هفته ۱۴ =====
     const classicData = [
       { name: 'حسین مرانی', flag: '🇬🇹', gold: 5, silver: 1, bronze: 4, penG: 0, penS: 0, penB: 0, finalG: 5, finalS: 1, finalB: 4, points: 26 },
       { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 4, silver: 1, bronze: 0, penG: 0, penS: 0, penB: -1, finalG: 4, finalS: 1, finalB: -1, points: 17 },
       { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 0, silver: 6, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 6, finalB: 1, points: 13 },
-      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 0, silver: 3, bronze: 2, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 3, finalB: 2, points: 8 },
-      { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 1, silver: 1, bronze: 1, penG: 0, penS: 0, penB: -1, finalG: 1, finalS: 1, finalB: 0, points: 6 },
+      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 0, silver: 3, bronze: 3, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 3, finalB: 3, points: 9 },
+      { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 1, silver: 2, bronze: 1, penG: 0, penS: 0, penB: -1, finalG: 1, finalS: 2, finalB: 0, points: 8 },
+      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 2, silver: 0, bronze: 1, penG: 0, penS: 0, penB: -1, finalG: 2, finalS: 0, finalB: 0, points: 8 },
       { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 1, silver: 1, bronze: 1, penG: 0, penS: 0, penB: 0, finalG: 1, finalS: 1, finalB: 1, points: 7 },
       { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 0, silver: 1, bronze: 2, penG: 0, penS: 0, penB: 0, finalG: 0, finalS: 1, finalB: 2, points: 4 },
-      { name: 'نوید جهانی', flag: '🇻🇮', gold: 1, silver: 0, bronze: 1, penG: 0, penS: 0, penB: -1, finalG: 1, finalS: 0, finalB: 0, points: 4 },
-      { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 1, silver: 0, bronze: 1, penG: 0, penS: 0, penB: -1, finalG: 1, finalS: 0, finalB: 0, points: 4 }
+      { name: 'نوید جهانی', flag: '🇻🇮', gold: 1, silver: 0, bronze: 1, penG: 0, penS: 0, penB: -1, finalG: 1, finalS: 0, finalB: 0, points: 4 }
     ];
 
-    // ===== جدول درفت — هفته ۱۳ =====
+    // ===== جدول درفت — هفته ۱۴ =====
     const draftData = [
-      { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 2, silver: 2, bronze: 4, points: 16 },
       { name: 'فاطمه محمدزاده', flag: '🇸🇪', gold: 3, silver: 2, bronze: 1, points: 17 },
-      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 2, silver: 3, bronze: 1, points: 15 },
+      { name: 'مازیار رضایی', flag: '🇨🇼', gold: 2, silver: 4, bronze: 1, points: 17 },
+      { name: 'مهدی علی محمدی', flag: '🇳🇴', gold: 2, silver: 2, bronze: 4, points: 16 },
       { name: 'حسین مرانی', flag: '🇬🇹', gold: 3, silver: 1, bronze: 1, points: 15 },
-      { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 2, silver: 0, bronze: 1, points: 9 },
-      { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 0, silver: 2, bronze: 2, points: 6 },
+      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 2, silver: 2, bronze: 1, points: 13 },
+      { name: 'محمدحسین اکبری', flag: '🇬🇪', gold: 2, silver: 0, bronze: 2, points: 10 },
       { name: 'نوید جهانی', flag: '🇻🇮', gold: 0, silver: 3, bronze: 2, points: 8 },
-      { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', gold: 1, silver: 2, bronze: 1, points: 9 },
+      { name: 'سید امیرعلی علوی', flag: '🇫🇷', gold: 0, silver: 2, bronze: 2, points: 6 },
       { name: 'هاتف کیابخت', flag: '🇨🇮', gold: 0, silver: 0, bronze: 1, points: 1 }
     ];
 
@@ -1600,7 +1755,7 @@
     const chipsData = [
       { name: 'مهدی علی محمدی', flag: '🇳🇴', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
       { name: 'سید امیرعلی علوی', flag: '🇫🇷', asc: false, mirror: false, duel: false, duelSilver: false, savior: true },
-      { name: 'نوید جهانی', flag: '🇻🇮', asc: true, mirror: true, duel: true, duelSilver: false, savior: true },
+      { name: 'نوید جهانی', flag: '🇻🇮', asc: true, mirror: true, duel: true, duelSilver: true, savior: true },
       { name: 'هاتف کیابخت', flag: '🇨🇮', asc: false, mirror: false, duel: false, duelSilver: false, savior: true },
       { name: 'سید امیررضا صالحی امیری', flag: '🇸🇾', asc: false, mirror: false, duel: false, duelSilver: true, savior: true },
       { name: 'فاطمه محمدزاده', flag: '🇸🇪', asc: false, mirror: false, duel: false, duelSilver: false, savior: false },
@@ -1658,39 +1813,42 @@
     const overallBody = document.getElementById('overallTableBody');
     const sortedOverall = sortByPriority([...overallData], ['points', 'gold', 'silver', 'bronze']);
     const overallRanks = competitionRanks(sortedOverall, ['points', 'gold', 'silver', 'bronze']);
-    sortedOverall.forEach((p,i) => {
-      overallBody.innerHTML += `<tr><td>${toPersian(overallRanks[i])}</td><td>${flagHtml(p)}</td><td>${toPersian(p.gold)}</td><td>${toPersian(p.silver)}</td><td>${toPersian(p.bronze)}</td><td class="total-points">${toPersian(p.points)}</td></tr>`;
-    });
+    const leader = sortedOverall[0];
+    document.getElementById('overallLeaderName').innerHTML = `<span class="overall-leader-flag">${leader.flag}</span><span>${leader.name}</span>`;
+    document.getElementById('overallLeaderPoints').textContent = `${toPersian(leader.points)} امتیاز`;
+    overallBody.innerHTML = sortedOverall.map((p,i) =>
+      `<tr><td>${toPersian(overallRanks[i])}</td><td>${flagHtml(p)}</td><td>${toPersian(p.gold)}</td><td>${toPersian(p.silver)}</td><td>${toPersian(p.bronze)}</td><td class="total-points">${toPersian(p.points)}</td></tr>`
+    ).join('');
 
     // جدول کلاسیک
     const classicBody = document.getElementById('classicTableBody');
-    const sortedClassic = sortByPriority([...classicData], ['points', 'finalG', 'finalS', 'finalB']);
-    const classicRanks = competitionRanks(sortedClassic, ['points', 'finalG', 'finalS', 'finalB']);
-    sortedClassic.forEach((p,i) => {
-      classicBody.innerHTML += `<tr><td>${toPersian(classicRanks[i])}</td><td>${flagHtml(p)}</td><td>${toPersian(p.finalG)}</td><td>${toPersian(p.finalS)}</td><td>${toPersian(p.finalB)}</td></tr>`;
-    });
+    const sortedClassic = sortByPriority([...classicData], ['points']);
+    const classicRanks = competitionRanks(sortedClassic, ['points']);
+    classicBody.innerHTML = sortedClassic.map((p,i) =>
+      `<tr><td>${toPersian(classicRanks[i])}</td><td>${flagHtml(p)}</td><td>${toPersian(p.finalG)}</td><td>${toPersian(p.finalS)}</td><td>${toPersian(p.finalB)}</td><td class="total-points">${toPersian(p.points)}</td></tr>`
+    ).join('');
 
     // جدول درفت
     const draftBody = document.getElementById('draftTableBody');
-    const sortedDraft = sortByPriority([...draftData], ['points', 'gold', 'silver', 'bronze']);
-    const draftRanks = competitionRanks(sortedDraft, ['points', 'gold', 'silver', 'bronze']);
-    sortedDraft.forEach((p,i) => {
-      draftBody.innerHTML += `<tr><td>${toPersian(draftRanks[i])}</td><td>${flagHtml(p)}</td><td>${toPersian(p.gold)}</td><td>${toPersian(p.silver)}</td><td>${toPersian(p.bronze)}</td><td class="total-points">${toPersian(p.points)}</td></tr>`;
-    });
+    const sortedDraft = sortByPriority([...draftData], ['points']);
+    const draftRanks = competitionRanks(sortedDraft, ['points']);
+    draftBody.innerHTML = sortedDraft.map((p,i) =>
+      `<tr><td>${toPersian(draftRanks[i])}</td><td>${flagHtml(p)}</td><td>${toPersian(p.gold)}</td><td>${toPersian(p.silver)}</td><td>${toPersian(p.bronze)}</td><td class="total-points">${toPersian(p.points)}</td></tr>`
+    ).join('');
 
     // چیپ‌ها
     const chipsBody = document.getElementById('chipsTableBody');
-    chipsData.forEach((p,i) => {
+    chipsBody.innerHTML = chipsData.map((p,i) => {
       const tick = (val) => val ? '<span style="color:#A78BFA; font-size:1.3em;">✔</span>' : '<span style="color:#475569; font-size:1.3em;">✖</span>';
-      chipsBody.innerHTML += `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${tick(p.asc)}</td><td>${tick(p.mirror)}</td><td>${tick(p.duel)}</td><td>${tick(p.duelSilver)}</td><td>${tick(p.savior)}</td></tr>`;
-    });
+      return `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${tick(p.asc)}</td><td>${tick(p.mirror)}</td><td>${tick(p.duel)}</td><td>${tick(p.duelSilver)}</td><td>${tick(p.savior)}</td></tr>`;
+    }).join('');
 
     // گمبیت‌ها
     const gambitBody = document.getElementById('gambitTableBody');
-    gambitData.forEach((p,i) => {
+    gambitBody.innerHTML = gambitData.map((p,i) => {
       const tick = (val) => val ? '<span style="color:#A78BFA; font-size:1.2em;">✔</span>' : '<span style="color:#475569; font-size:1.2em;">✖</span>';
-      gambitBody.innerHTML += `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${tick(p.stage1)}</td><td>${tick(p.stage2)}</td><td>${tick(p.stage3)}</td></tr>`;
-    });
+      return `<tr><td>${toPersian(i+1)}</td><td>${flagHtml(p)}</td><td>${tick(p.stage1)}</td><td>${tick(p.stage2)}</td><td>${tick(p.stage3)}</td></tr>`;
+    }).join('');
 
     // سه نفر برتر
     const topLeadersGrid = document.getElementById('topLeadersGrid');
@@ -1724,9 +1882,9 @@
       { year:"۱۴۰۳-۱۴۰۴", classic:"امیررضا صالحی", hth:"نوید جهانی", draft:"رسول", cup:"علی نوری", world:"-", euro:"-" },
       { year:"۱۴۰۴-۱۴۰۵", classic:"-", hth:"-", draft:"-", cup:"-", world:"مهدی علی محمدی", euro:"-" }
     ];
-    seasons.forEach(s => {
-      historyBody.innerHTML += `<tr><td>${s.year}</td><td>${s.classic}</td><td>${s.hth}</td><td>${s.draft}</td><td>${s.cup}</td><td>${s.world}</td><td>${s.euro}</td></tr>`;
-    });
+    historyBody.innerHTML = seasons.map(s =>
+      `<tr><td>${s.year}</td><td>${s.classic}</td><td>${s.hth}</td><td>${s.draft}</td><td>${s.cup}</td><td>${s.world}</td><td>${s.euro}</td></tr>`
+    ).join('');
 
     // رکوردها
     const recordsBody = document.getElementById('recordsBody');
@@ -1742,21 +1900,9 @@
       { label:'سنگین ترین برد درفت', player:'امیرعلی علوی در مقابل رضا', value:'۵۹ اختلاف' },
       { label:'کمترین امتیاز درفت', player:'نوید جهانی', value:'۰' }
     ];
-    records.forEach(r => {
-      recordsBody.innerHTML += `<tr><td>${r.label}</td><td>${r.player}</td><td>${r.value}</td></tr>`;
-    });
-
-    // ناوبری
-    document.querySelectorAll('.nav-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const page = btn.getAttribute('data-page');
-        document.querySelectorAll('.page-section').forEach(p => p.style.display = 'none');
-        document.getElementById('page-' + page).style.display = 'block';
-        window.scrollTo({top:0, behavior:'smooth'});
-      });
-    });
+    recordsBody.innerHTML = records.map(r =>
+      `<tr><td>${r.label}</td><td>${r.player}</td><td>${r.value}</td></tr>`
+    ).join('');
   })();
 </script>
 
@@ -1764,7 +1910,7 @@
 (function(){
   'use strict';
 
-  // ===== WEEKLY data — updated to week 12 =====
+  // ===== نتایج هفتگی تا هفته ۱۴ =====
   const WEEKLY = [
     // هفته ۱
     { w:1, l:'draft',   p:'فاطمه محمدزاده',              g:1, s:0, b:0 },
@@ -1870,7 +2016,16 @@
     { w:13, l:'draft', p:'نوید جهانی', g:0, s:1, b:0 },
     { w:13, l:'draft', p:'سید امیررضا صالحی امیری', g:0, s:0, b:1 },
     { w:13, l:'draft', p:'هاتف کیابخت', g:0, s:0, b:1 },
-    { w:13, l:'', p:'نوید جهانی', g:1, s:0, b:0, chip:true }
+    { w:13, l:'', p:'نوید جهانی', g:1, s:0, b:0, chip:true },
+    // هفته ۱۴؛ انتقال نقره میان دو بازیکن جزو نتیجهٔ رقابتی لیگ‌ها نیست.
+    { w:14, l:'classic', p:'فاطمه محمدزاده', g:1, s:0, b:0 },
+    { w:14, l:'classic', p:'هاتف کیابخت', g:0, s:1, b:0 },
+    { w:14, l:'classic', p:'مازیار رضایی', g:0, s:0, b:1 },
+    { w:14, l:'draft', p:'سید امیررضا صالحی امیری', g:1, s:0, b:0 },
+    { w:14, l:'draft', p:'مازیار رضایی', g:0, s:1, b:0 },
+    { w:14, l:'draft', p:'محمدحسین اکبری', g:0, s:0, b:1 },
+    { w:14, l:'', p:'نوید جهانی', g:0, s:-1, b:0, chip:true },
+    { w:14, l:'', p:'مازیار رضایی', g:0, s:1, b:0, chip:true }
   ];
 
   const FLAGS = {
@@ -2266,10 +2421,10 @@
       '</svg>';
   }
 
-  function computeFormData() {
-    const weeks = ALL_WEEKS.slice(-5);
+  function computeFormData(endWeek = LAST_WEEK) {
+    const weeks = ALL_WEEKS.filter(w => w <= endWeek).slice(-5);
     if (!weeks.length) return [];
-    const weights = weeks.map(w => 0.7 ** (LAST_WEEK - w));
+    const weights = weeks.map(w => 0.7 ** (endWeek - w));
     const totalWeight = weights.reduce((a,b) => a+b, 0);
     const weighted = values => values.reduce((sum,v,i) => sum + v*weights[i], 0) / totalWeight;
     const sum = values => values.reduce((a,b) => a+b, 0);
@@ -2300,6 +2455,9 @@
       b.medalTotals[2] - a.medalTotals[2] || a.name.localeCompare(b.name,'fa'));
   }
 
+  const FORM_WEEKS = ALL_WEEKS.slice(-5);
+  const FORM_HISTORY = new Map(FORM_WEEKS.map(w => [w, computeFormData(w)]));
+
   function formClass(index, total) {
     const position = index / Math.max(1, total - 1);
     if (position < 0.34) return { cls: 'hot', color: '#4ADE80' };
@@ -2311,7 +2469,9 @@
   function renderFormChart() {
     const host = document.getElementById('formChart');
     if (!host) return;
-    const data = computeFormData();
+    const data = FORM_HISTORY.get(LAST_WEEK) || [];
+    const previousWeek = ALL_WEEKS[ALL_WEEKS.length - 2];
+    const previous = new Map((FORM_HISTORY.get(previousWeek) || []).map(d => [d.name, d.form]));
     if (!data.length) {
       host.innerHTML = '<div class="empty-state">داده‌ای برای محاسبه موجود نیست</div>';
       return;
@@ -2323,64 +2483,165 @@
       const trendCls = d.trend > 0.5 ? 'up' : (d.trend < -0.5 ? 'down' : 'flat');
       const trendText = {up:'▲ صعودی',down:'▼ نزولی',flat:'◆ تقریباً ثابت'}[trendCls];
       const barWidth = d.form * 10;
-      const id = 'form-player-' + i;
+      const oldScore = previous.get(d.name);
+      const delta = Number(d.form.toFixed(1)) - Number((oldScore ?? d.form).toFixed(1));
+      const changeText = delta === 0 ? 'بدون تغییر' : `${delta > 0 ? 'افزایش' : 'کاهش'} ${faDec(Math.abs(delta))}`;
+      const shift = oldScore == null ? '' : `<span class="form-shift ${delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat'}" aria-label="از ${faDec(oldScore)} در هفتهٔ ${fa(previousWeek)} به ${faDec(d.form)} در هفتهٔ ${fa(LAST_WEEK)}؛ ${changeText}"><small>هفتهٔ ${fa(previousWeek)} تا ${fa(LAST_WEEK)}</small><b dir="ltr">${faDec(oldScore)} → ${faDec(d.form)}</b><small class="shift-delta">${changeText}</small></span>`;
       const [g,s,b] = d.medalTotals;
       const recent = d.weeks.map((w,j) => `<tr><td>${fa(w)}</td><td>${fa(d.classic[j])}</td><td>${fa(d.draft[j])}</td><td>${fa(d.weekly[j])}</td><td>${fa(d.chips[j])}</td></tr>`).reverse().join('');
       const best = d.bestWeek ? `هفته ${fa(d.bestWeek)} با ${fa(d.peak)} امتیاز مدالی` : 'مدالی ثبت نشده';
-      const details = `<section class="form-player-details" id="${id}" hidden aria-label="جزئیات فرم ${d.name}">
+      const details = `<section class="form-player-details" aria-label="جزئیات فرم ${d.name}">
         <p>🥇 ${fa(g)} طلا · 🥈 ${fa(s)} نقره · 🥉 ${fa(b)} برنز رقابتی</p>
         <p>📅 ${fa(d.medalWeeks)} از ${fa(d.weeks.length)} هفته مدال‌دار · دنباله فعلی: ${fa(d.streak)} هفته</p>
         <p>⭐ بهترین عملکرد: ${best}</p>
-        <p>📐 سهم امتیاز مدالی: ${faDec(d.weightedPerf,2)} از ۸ · سهم تداوم: ${faDec(2*d.weightedCoverage,2)} از ۲</p>
         <p>📈 روند: ${trendText} (دو هفته آخر در مقایسه با هفته‌های قبلِ همین بازه)</p>
         <div class="table-wrap"><table class="medal-table" style="min-width:370px"><thead><tr><th>هفته</th><th>کلاسیک</th><th>درفت</th><th>رقابتی</th><th>چیپ (جدا)</th></tr></thead><tbody>${recent}</tbody></table></div>
       </section>`;
 
       html +=
-        '<div><div class="form-row ' + fc.cls + (i === 0 ? ' rank-1' : '') + '" style="animation-delay:' + (i * 45) + 'ms">' +
-          '<div class="form-rank">' + fa(i + 1) + '</div>' +
-          '<div class="form-main">' +
-            '<div class="form-top">' +
-              '<div class="form-name">' +
+        '<details><summary class="form-row ' + fc.cls + (i === 0 ? ' rank-1' : '') + '" style="animation-delay:' + (i * 45) + 'ms">' +
+          '<span class="form-rank">' + fa(i + 1) + '</span>' +
+          '<span class="form-main">' +
+            '<span class="form-top">' +
+              '<span class="form-name">' +
                 '<span>' + (FLAGS[d.name] || '🏳️') + '</span>' +
-                '<button type="button" class="form-player-toggle" aria-expanded="false" aria-controls="' + id + '">' + d.name + '</button>' +
+                '<span class="form-player-toggle">' + d.name + '</span>' +
                 '<span class="form-trend ' + trendCls + '">' + trendText + '</span>' +
-              '</div>' +
-              '<div class="form-right">' +
+              '</span>' +
+              '<span class="form-right">' +
                 sparkline(d.weekly, fc.color) +
-                '<span class="form-score">' + faDec(d.form) + '</span>' +
-              '</div>' +
-            '</div>' +
-            '<div class="form-track"><div class="form-fill" style="width:' + barWidth.toFixed(1) + '%"></div></div>' +
-          '</div>' +
-        '</div>' + details + '</div>';
+                (shift || '<span class="form-score">' + faDec(d.form) + '</span>') +
+              '</span>' +
+            '</span>' +
+            '<span class="form-track"><span class="form-fill" style="width:' + barWidth.toFixed(1) + '%"></span></span>' +
+          '</span>' +
+        '</summary>' + details + '</details>';
     });
     html += '</div>';
 
     host.innerHTML = html;
-    host.querySelectorAll('.form-player-toggle').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const panel = document.getElementById(btn.getAttribute('aria-controls'));
-        panel.hidden = !panel.hidden;
-        btn.setAttribute('aria-expanded', String(!panel.hidden));
-      });
-    });
   }
 
-  function initFormulaToggle() {
-    const btn = document.getElementById('formInfoBtn');
-    const box = document.getElementById('formFormula');
-    if (!btn || !box) return;
-    btn.addEventListener('click', function () {
-      const isHidden = box.style.display === 'none' || !box.style.display;
-      box.style.display = isHidden ? 'block' : 'none';
-      btn.classList.toggle('active', isHidden);
+  function renderFormEvolution(){
+    const get = id => document.getElementById(id);
+    const palette = ['#73e1fc','#ffd078','#f798cb','#93e8a9','#bdacff','#ff9785','#82acff','#d7ec81','#74dfce'];
+    const patterns = ['', '', '', '', '', '7 5', '9 4 2 4', '3 4', '12 5'];
+    const series = PLAYERS.map((name,i) => ({name, index:i, color:palette[i], dash:patterns[i],
+      values:FORM_WEEKS.map(w => FORM_HISTORY.get(w).find(d => d.name === name).form)}));
+    const active = new Set(series.map(s=>s.name));
+    const focus = get('evoFocus'), range = get('evoRange'), dots = get('evoPoints'), zoom = get('evoZoom');
+    let selectedWeek = LAST_WEEK;
+    const coloredName = s => `<span class="evo-dot" aria-hidden="true"></span>${s.name}`;
+    focus.innerHTML = '<option value="">انتخاب بازیکن</option>' + series.map(s=>`<option>${s.name}</option>`).join('');
+    get('evoLegend').innerHTML = series.map(s=>`<button type="button" class="evo-key" style="--series-color:${s.color}" data-index="${s.index}" aria-pressed="true">${coloredName(s)}</button>`).join('');
+    get('evoData').innerHTML = `<summary>جدول کامل اعداد پنج هفته</summary><div class="table-wrap"><table class="medal-table"><thead><tr><th scope="col">بازیکن</th>${FORM_WEEKS.map(w=>`<th scope="col">هفتهٔ ${fa(w)}</th>`).join('')}</tr></thead><tbody>${series.map(s=>`<tr><th scope="row">${s.name}</th>${s.values.map(v=>`<td>${faDec(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    function draw(){
+      const start = Math.max(0,FORM_WEEKS.length - Number(range.value || 5));
+      const weeks = FORM_WEEKS.slice(start);
+      if (!weeks.includes(selectedWeek)) selectedWeek = LAST_WEEK;
+      const selection = weeks.indexOf(selectedWeek);
+      const shown = series.filter(s => active.has(s.name));
+      get('evoWeekSpan').textContent = `${fa(weeks[0])} تا ${fa(weeks[weeks.length-1])}`;
+      get('evoLegend').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',String(active.has(series[Number(b.dataset.index)].name))));
+      const max = zoom.checked && shown.length ? Math.max(2,Math.ceil(Math.max(...shown.flatMap(s=>s.values.slice(start))) / 2) * 2) : 10;
+      const left = 62, right = 788, top = 25, base = 263;
+      const x = i => left + (right-left) * i / Math.max(1,weeks.length-1);
+      const y = v => base - (base-top) * v / max;
+      const grids = Array.from({length:max/2+1},(_,i)=>i*2).map(v=>`<line class="evo-grid" x1="${left}" x2="${right}" y1="${y(v)}" y2="${y(v)}"/><text class="evo-axis" x="${left-13}" y="${y(v)+5}" text-anchor="end">${fa(v)}</text>`).join('');
+      const labels = weeks.map((w,i)=>`<text class="evo-axis" x="${x(i)}" y="296" text-anchor="middle" direction="rtl">هفته ${fa(w)}</text>`).join('');
+      const paths = shown.map(s=>{
+        const values = s.values.slice(start);
+        const coords = values.map((v,i)=>`${x(i)},${y(v).toFixed(2)}`).join(' ');
+        const markers = dots.checked ? values.map((v,i)=>`<circle class="evo-marker" cx="${x(i)}" cy="${y(v)}" r="${i===selection?5:3.5}" fill="${s.color}" stroke="#10203c" stroke-width="1.4"><title>${s.name} · هفتهٔ ${fa(weeks[i])}: ${faDec(v)}</title></circle>`).join('') : '';
+        return `<polyline class="evo-line" fill="none" stroke="${s.color}" stroke-width="${shown.length===1?3.5:2.15}" stroke-linecap="round" stroke-linejoin="round" ${s.dash?`stroke-dasharray="${s.dash}"`:''} points="${coords}"/>${markers}`;
+      }).join('');
+      get('evoPlot').innerHTML = `<svg viewBox="0 0 850 318" role="img" aria-label="نمودار خطی شاخص آمادگی از هفتهٔ ${fa(weeks[0])} تا ${fa(weeks[weeks.length-1])}" direction="ltr">${grids}<line class="evo-line" x1="${x(selection)}" x2="${x(selection)}" y1="${top}" y2="${base}" stroke="#a9e6ff" stroke-opacity=".65" stroke-dasharray="4 5"/>${labels}${paths}${shown.length?'':'<text class="evo-axis" x="425" y="146" text-anchor="middle" direction="rtl">برای نمایش نمودار، یک بازیکن انتخاب کنید.</text>'}</svg>`;
+      get('evoWeekTabs').innerHTML = weeks.map(w=>`<button class="filter-btn" type="button" data-week="${w}" aria-pressed="${w===selectedWeek}">هفتهٔ ${fa(w)}</button>`).join('');
+      get('evoReadout').innerHTML = shown.length ? `<ul class="evo-week-values" aria-label="امتیازهای هفتهٔ ${fa(selectedWeek)}">${[...shown].sort((a,b)=>b.values[start+selection]-a.values[start+selection]).map(s=>`<li style="--series-color:${s.color}"><span>${coloredName(s)}</span><strong>${faDec(s.values[start+selection])}</strong></li>`).join('')}</ul>` : '';
+    }
+    function showOnly(names){ active.clear(); names.forEach(name => active.add(name)); draw(); }
+    get('evoLegend').addEventListener('click',e=>{
+      const button=e.target.closest('button[data-index]');
+      if (!button) return;
+      const name=series[Number(button.dataset.index)].name;
+      if (active.has(name)) active.delete(name); else active.add(name);
+      focus.value=''; draw();
     });
+    get('evoWeekTabs').addEventListener('click',e=>{
+      const button=e.target.closest('button[data-week]');
+      if (!button) return;
+      selectedWeek=Number(button.dataset.week); draw();
+      get('evoWeekTabs').querySelector(`[data-week="${selectedWeek}"]`).focus({preventScroll:true});
+    });
+    get('evoAll').addEventListener('click',()=>{focus.value='';showOnly(PLAYERS);});
+    get('evoTop').addEventListener('click',()=>{focus.value='';showOnly(FORM_HISTORY.get(LAST_WEEK).slice(0,3).map(d=>d.name));});
+    focus.addEventListener('change',()=>showOnly(focus.value?[focus.value]:PLAYERS));
+    [range,dots,zoom].forEach(control=>control.addEventListener('change',draw));
+    [get('evoSettings'),get('evoWeekTabs')].forEach(node=>node.hidden=false);
+    draw();
+  }
+
+  const LATEST_DUEL = { week:14, silver:true, a:'مازیار رضایی', b:'نوید جهانی', score:[2, 0], winner:'مازیار رضایی' };
+  const DUELS = [
+    LATEST_DUEL,
+    { week:12, silver:true, a:'سید امیررضا صالحی امیری', b:'محمدحسین اکبری', score:[1,1], winner:'سید امیررضا صالحی امیری', verdict:'🏆 برنده با تفاضل بهتر' },
+    { a:'حسین مرانی', b:'مازیار رضایی', score:[2,0], winner:'حسین مرانی' },
+    { a:'نوید جهانی', b:'مهدی علی محمدی', score:[1,1], winner:'نوید جهانی', verdict:'🍌 برندهٔ موز' },
+    { a:'حسین مرانی', b:'مازیار رضایی', score:[0,2], winner:'مازیار رضایی' }
+  ];
+  const RECENT_CHIPS = [
+    { week:LATEST_DUEL.week, icon:'🥈', name:'دوئل نقره‌ای', player:LATEST_DUEL.b, status:'burned' },
+    { week:13, icon:'🛟', name:'ناجی', player:'نوید جهانی', status:'success', detail:'یک مدال طلا' },
+    { week:13, icon:'🚀', name:'صعود', player:'مازیار رضایی', status:'burned', detail:'بدون مدال از چیپ صعود' },
+    { week:12, icon:'🛟', name:'ناجی', player:'محمدحسین اکبری', status:'success' },
+    { week:12, icon:'🥈', name:'دوئل نقره‌ای', player:'سید امیررضا صالحی امیری', status:'success' }
+  ];
+
+  function renderChipHighlights(){
+    const { winner, score } = LATEST_DUEL;
+    const statusLabels = { success:'✓ موفق', burned:'✕ سوخت' };
+    const duelSummary = `باخت <bdi dir="ltr">${fa(score[1])}–${fa(score[0])}</bdi> برابر ${winner}؛ یک نقره از دست رفت.`;
+    document.getElementById('recentChipGrid').innerHTML = RECENT_CHIPS.map((c, i) => `
+      <li class="chip-tile ${c.status}">
+        <div class="chip-tile-top"><span class="chip-emblem" aria-hidden="true">${c.icon}</span><span>هفته ${fa(c.week)}</span></div>
+        <strong class="chip-title">${c.name}</strong>
+        <span class="chip-player">${pName(c.player)}</span>
+        ${i < 3 ? `<span class="chip-detail">${i === 0 ? duelSummary : c.detail}</span>` : ''}
+        <span class="chip-status">${statusLabels[c.status]}</span>
+      </li>`).join('');
+    document.getElementById('duelContent').innerHTML = DUELS.map(d => `
+      <article class="duel-match${d.silver?' silver':''}">
+        <div class="duel-meta">${d.silver?'🥈 دوئل نقره‌ای':'⚔️ دوئل'}${d.week?' — هفتهٔ '+fa(d.week):''}</div>
+        <div class="duel-line"><span class="duel-player">${pName(d.a)}</span><bdi dir="ltr" class="duel-score">${d.score.map(fa).join('–')}</bdi><span class="duel-player">${pName(d.b)}</span></div>
+        <div class="duel-winner">${d.verdict || '🏆 برنده'}: ${d.winner}</div>
+      </article>`).join('');
+  }
+
+  function initNavigation(){
+    const links = [...document.querySelectorAll('.nav-pill')];
+    const sections = [...document.querySelectorAll('.page-section')];
+    function showPage(){
+      const hash = window.location.hash;
+      const target = links.some(link => link.hash === hash) ? hash : '#page-home';
+      sections.forEach(section => { section.hidden = '#' + section.id !== target; });
+      links.forEach(link => {
+        const active = link.hash === target;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+    }
+    window.addEventListener('hashchange', () => {
+      showPage();
+      window.scrollTo(0, 0);
+    });
+    showPage();
   }
 
   function initAll(){
     if (Number.isInteger(LAST_WEEK)) {
       document.getElementById('currentWeek').textContent = 'هفته ' + fa(LAST_WEEK);
+      document.getElementById('detailsWeek').textContent = 'فصل ۱۴۰۵-۱۴۰۶ — نگاهی به ' + fa(LAST_WEEK) + ' هفته گذشته';
       document.querySelectorAll('.hunger-num[data-target-week]').forEach(counter => {
         const remaining = Number(counter.dataset.targetWeek) - LAST_WEEK;
         counter.textContent = remaining < 0 ? 'برگزار شد' : remaining === 0 ? 'این هفته' : fa(remaining);
@@ -2393,12 +2654,15 @@
     buildCompareSelects();
     renderCompare();
     renderFormChart();
-    initFormulaToggle();
+    renderFormEvolution();
+    renderChipHighlights();
+    document.getElementById('compareControls').hidden = false;
+    initNavigation();
   }
 
-  document.addEventListener('DOMContentLoaded', initAll);
-  if (document.readyState !== 'loading') initAll();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll, { once:true });
+  else initAll();
 })();
 </script>
-</body>
-</html>
+
+</body></html>
