@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="نشان المپیک فانتزی شمال">
+<defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#132b26"/><stop offset="1" stop-color="#0c171d"/></linearGradient><linearGradient id="f" x2="0" y2="1"><stop stop-color="#e9ffc3"/><stop offset="1" stop-color="#5feb91"/></linearGradient></defs>
+<path fill="url(#g)" stroke="#82f6a3" stroke-width="3" d="M60 5 106 22v40c0 27-22 45-46 53C36 107 14 89 14 62V22Z"/><path fill="none" stroke="#355e50" stroke-width="1.5" d="M60 12 99 27v35c0 23-19 39-39 46-20-7-39-23-39-46V27Z"/>
+<path fill="#f5da80" d="m60 18 2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6L51 27l6.6-2.4Z"/>
+<path d="m26 63 18-22 8 9 8-12 11 15 7-12 16 22z" fill="#498465"/><circle cx="60" cy="66" r="23" fill="url(#f)" stroke="#122b23" stroke-width="2"/>
+<path fill="#15372b" d="m60 57 9 6-4 10H55l-4-10zM42 54l8-7 2 7-6 8-7 1zm36 0-8-7-2 7 6 8 7 1zM48 82l-6-8 7-2 6 7-1 9zm24 0 6-8-7-2-6 7 1 9z"/><path fill="none" stroke="#e5ffb5" stroke-linecap="round" stroke-width="2" d="M53 97h14"/>
+</svg>
