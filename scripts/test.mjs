@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {roster,podium,weekly,medalTables,form,points} from '../engine.mjs';
+import {validLeague} from '../source.mjs';
+const p=x=>podium(x.map(score=>({score}))).map(r=>r.medal);
+assert.deepEqual(p([5,5,4,3]),[0,0,1,null]);
+assert.deepEqual(p([5,5,5,4]),[0,0,0,null]);
+assert.deepEqual(p([5,4,3,3,3,2]),[0,1,2,2,2,null]);
+assert.deepEqual(p([5,4,4,3]),[0,1,1,null]);
+assert.equal(points([-1,0,1]),-3);
+const data=JSON.parse(await readFile(new URL('../data/results.json',import.meta.url))), ledger=JSON.parse(await readFile(new URL('../data/adjustments.json',import.meta.url)));
+for (const l of ['classic','draft'])assert(validLeague(data[l],l));
+for(let g=1;g<=15;g++)assert.deepEqual(weekly(data,g).complete,{classic:true,draft:true});
+const w=weekly(data,10),t=medalTables(data,ledger.entries);assert(w.hunger.length>0);
+for(const r of t.combined)for(let i=0;i<3;i++)assert.equal(r.combined[i],r.classic[i]+r.draft[i]+r.shared[i]);
+const missing=structuredClone(data);delete missing.classic.scores[roster[0].classic][10];assert.equal(weekly(missing,10).hunger.length,0);
+for(const r of form(data))assert(r.index>=0&&r.index<=100);
+console.log('OK: standings, podium ties, official snapshot coverage, Hunger Games, missing results, and form.');
