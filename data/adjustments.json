@@ -2,8 +2,10 @@
   "status": {
     "maziar": {"used":"AD","gambits":["unused","unused","unused"]}
   },
+  "mirrors": [
+    {"player":"navid","target":"hossein","gw":3,"note":"Ledger #19"}
+  ],
   "entries": [
-    {"player":"navid","gw":3,"league":"shared","delta":[2,0,0],"note":"Ledger #19"},
     {"player":"hossein","gw":3,"league":"shared","delta":[1,0,0],"note":"Ledger #20"},
     {"player":"maziar","gw":3,"league":"shared","delta":[-1,0,0],"note":"Ledger #21"},
     {"player":"amirreza","gw":null,"league":"shared","delta":[1,0,0],"note":"Ledger #11 · Gameweek not stated"},

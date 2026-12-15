@@ -22,22 +22,30 @@ export function podium(rows){ // Dense medal colors, but count people toward the
  });
 }
 export function rounds(src){return Array.from({length:Math.max(0,...leagues.map(l=>src[l]?.current??0))},(_,i)=>i+1);}
-export function weekly(src,g){
+export function weekly(src,g,ledger={}){
  const table=Object.fromEntries(leagues.map(l=>[l,podium(roster.map(p=>({p,score:score(src,l,p,g)})))]));
  const complete=Object.fromEntries(leagues.map(l=>[l,table[l].length===roster.length]));
  const finished=leagues.every(l=>src[l]?.events?.some(e=>e.id===g&&e.finished));
- const hunger=g in special&&leagues.every(l=>complete[l])?roster.filter(p=>leagues.every(l=>!table[l].some(r=>r.p===p&&r.medal!=null))):[];
- return {table,complete,finished,hunger};
+ const effective=Object.fromEntries(leagues.map(l=>{
+   const base=new Map(table[l].map(r=>[r.p.id,r.medal]));
+   const final=new Map(base);
+   if(complete[l])for(const m of ledger.mirrors??[])if(m.gw===g)final.set(m.player,base.get(m.target)??null);
+   return [l,final];
+ }));
+ const chipMedal=new Set((ledger.entries??[]).filter(a=>a.gw===g&&a.delta.some(n=>n>0)).map(a=>a.player));
+ const hunger=g in special&&leagues.every(l=>complete[l])?roster.filter(p=>!chipMedal.has(p.id)&&leagues.every(l=>effective[l].get(p.id)==null)):[];
+ return {table,complete,finished,effective,hunger};
 }
 const zero=()=>[0,0,0];const put=(a,b)=>a.forEach((_,i)=>{a[i]+=b[i]});
-export function medalTables(src,ledger,through=Infinity){
+export function medalTables(src,ledger={},through=Infinity){
+ if(Array.isArray(ledger))ledger={entries:ledger};
  const acc=Object.fromEntries(roster.map(p=>[p.id,{p,classic:zero(),draft:zero(),shared:zero()}]));
  for(const g of rounds(src).filter(g=>g<=through)){
-   const w=weekly(src,g);
-   for(const l of leagues) if(w.complete[l])for(const r of w.table[l]) if(r.medal!=null)acc[r.p.id][l][r.medal]++;
+   const w=weekly(src,g,ledger);
+   for(const l of leagues) if(w.complete[l])for(const [id,medal] of w.effective[l]) if(medal!=null)acc[id][l][medal]++;
    for(const p of w.hunger)acc[p.id].shared[special[g]]--;
  }
- for(const a of ledger)if(a.gw==null?through===Infinity:a.gw<=through)put(acc[a.player][a.league],a.delta);
+ for(const a of ledger.entries??[])if(a.gw==null?through===Infinity:a.gw<=through)put(acc[a.player][a.league],a.delta);
  for(const a of Object.values(acc))a.combined=a.classic.map((x,i)=>x+a.draft[i]+a.shared[i]);
  const cmp=(a,b,k)=>points(b[k])-points(a[k])||b[k][0]-a[k][0]||b[k][1]-a[k][1]||b[k][2]-a[k][2];
  return Object.fromEntries([...leagues,'combined'].map(k=>{let last,rank=0;return [k,Object.values(acc).sort((a,b)=>cmp(a,b,k)||a.p.name.localeCompare(b.p.name)).map((a,i)=>{if(!last||cmp(last,a,k))rank=i+1;last=a;return {...a,rank};})];}));
