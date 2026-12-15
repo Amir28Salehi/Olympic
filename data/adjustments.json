@@ -1,5 +1,7 @@
 {
-  "status": {},
+  "status": {
+    "maziar": {"used":"AD","gambits":["unused","unused","unused"]}
+  },
   "entries": [
     {"player":"navid","gw":3,"league":"shared","delta":[2,0,0],"note":"Ledger #19"},
     {"player":"hossein","gw":3,"league":"shared","delta":[1,0,0],"note":"Ledger #20"},
@@ -12,6 +14,8 @@
     {"player":"maziar","gw":null,"league":"shared","delta":[0,1,0],"note":"Ledger #49 · Gameweek not stated"},
     {"player":"amirali","gw":10,"league":"shared","delta":[1,0,0],"note":"Ledger #69"},
     {"player":"navid","gw":null,"league":"shared","delta":[0,-1,0],"note":"Gameweek not stated"},
-    {"player":"maziar","gw":null,"league":"shared","delta":[0,1,0],"note":"Gameweek not stated"}
+    {"player":"maziar","gw":null,"league":"shared","delta":[0,1,0],"note":"Gameweek not stated"},
+    {"player":"fatemeh","gw":15,"league":"shared","delta":[-1,0,0],"note":"دوئل طلا؛ واگذاری یک طلا به مازیار رضایی"},
+    {"player":"maziar","gw":15,"league":"shared","delta":[1,0,0],"note":"دوئل طلا؛ دریافت یک طلا از فاطمه محمدزاده"}
   ]
 }
