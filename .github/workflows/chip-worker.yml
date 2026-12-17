@@ -1,0 +1,32 @@
+name: Publish chip service
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'cloudflare/**'
+      - 'chip-service/rules.mjs'
+      - 'data/adjustments.json'
+      - 'engine.mjs'
+      - 'source.mjs'
+      - 'wrangler.toml'
+      - '.github/workflows/chip-worker.yml'
+permissions:
+  contents: read
+concurrency:
+  group: olympic-chip-worker
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Deploy Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx --yes wrangler@4 deploy
