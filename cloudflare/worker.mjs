@@ -26,12 +26,14 @@ const nextWeek=(events,min=1)=>events?.filter(r=>r.gw>=min&&r.time>Date.now()).s
 const actual=(events,g)=>events?.find(r=>r.gw===g)?.time;
 const toHex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 const keys=new Map();
+const pin=x=>typeof x==='string'&&/^[0-9]{4}$/.test(x);
+const codeOK=(x,admin)=>pin(x)||(typeof x==='string'&&(admin?/^[A-Z2-9]{32}$/:/^[A-Z2-9]{24}$/).test(x));
 function settings(env){
  const raw=env.CHIP_SECRETS;
  if(!raw)fail(503,'setup');
  if(!keys.has(raw)){
   let s;try{s=JSON.parse(raw);}catch{fail(503,'setup');}
-  if(!/^[a-f0-9]{64}$/.test(s.sign)||!/^[A-Z2-9]{32}$/.test(s.admin)||!participants.every(p=>/^[A-Z2-9]{24}$/.test(s.codes?.[p]))||new Set(Object.values(s.codes)).size!==participants.length)fail(503,'setup');
+  if(!/^[a-f0-9]{64}$/.test(s?.sign)||!codeOK(s?.admin,true)||!participants.every(p=>codeOK(s.codes?.[p],false))||new Set([...participants.map(p=>s.codes[p]),s.admin]).size!==participants.length+1)fail(503,'setup');
   s.key=crypto.subtle.importKey('raw',encoder.encode(s.sign),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);keys.clear();keys.set(raw,s);
  }
  return keys.get(raw);
@@ -61,11 +63,15 @@ function dbReady(db){
  ])).catch(e=>{setup.delete(db);throw e;}));
  return setup.get(db);
 }
-async function guard(db,req){
+async function guard(db,req,player,admin){
  const now=Date.now(), ip=req.headers.get('CF-Connecting-IP')??'unknown';
  const id=toHex(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(ip))));
- const out=await db.batch([db.prepare('DELETE FROM chip_login_limit WHERE until<=?').bind(now),db.prepare('INSERT INTO chip_login_limit VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET attempts=attempts+1 RETURNING attempts').bind(id,now+600e3)]);
- if(out[1].results[0].attempts>30)fail(429,'rate');
+ const key=`v2:account:${admin?'admin':player}`;
+ const bump=db.prepare('INSERT INTO chip_login_limit VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET attempts=CASE WHEN chip_login_limit.until<=? THEN 1 ELSE MIN(attempts+1,100) END,until=CASE WHEN chip_login_limit.until<=? THEN excluded.until ELSE chip_login_limit.until END RETURNING attempts');
+ const [,perIp]=await db.batch([db.prepare('DELETE FROM chip_login_limit WHERE until<=?').bind(now),bump.bind(`v2:ip:${id}`,now+600e3,now,now)]);
+ if(perIp.results[0].attempts>15)fail(429,'rate');
+ const [perAccount]=await db.batch([bump.bind(key,now+1800e3,now,now)]);
+ if(perAccount.results[0].attempts>5)fail(429,'rate');
 }
 const get=async db=>{const r=await db.prepare('SELECT version,payload FROM chip_state WHERE id=1').first();return {version:r.version,state:JSON.parse(r.payload)};};
 async function mutate(db,fn){
@@ -122,8 +128,8 @@ async function run(req,env){
  const s=settings(env),db=env.DB,min=Number(env.START_GW||16);await dbReady(db);
  if(method==='POST'&&path==='/login'){
   const b=await body(req),admin=b.admin===true;
-  if(!participants.includes(b.player)||typeof b.code!=='string'||b.code.length!==(admin?32:24)||(admin&&b.player!==ADMIN))fail(401,'auth');
-  await guard(db,req);
+  if(!participants.includes(b.player)||!codeOK(b.code,admin)||(admin&&b.player!==ADMIN))fail(401,'auth');
+  await guard(db,req,b.player,admin);
   if(!await same(b.code,admin?s.admin:s.codes[b.player]))fail(401,'auth');
   return {token:await issue(s,b.player,admin),player:b.player,admin};
  }
@@ -135,14 +141,14 @@ async function run(req,env){
   if(path==='/public'){
    const current=data?Math.max(...games.map(l=>data[l].current)):null;
    const rows=state.rows.filter(r=>r.status!=='cancelled');
-   const latest=current??rows.reduce((g,r)=>r.status==='settled'?Math.max(g,r.gw):g,0);
    return {next,deadline,current,ledger:book,checkedAt:data?Object.fromEntries(games.map(l=>[l,data[l].at])):null,
-    cards:rows.filter(r=>r.gw===next?.gw||r.gw===latest||r.status==='active').sort(byWeek).map(r=>sanitize(r,ctx))};
+    cards:rows.sort(byWeek).map(r=>sanitize(r,ctx))};
   }
   const target=actor.admin?(searchParams.get('player')||actor.id):actor.id;
   if(!participants.includes(target))fail(400,'input');
   const stat=book.status[target],rank=rankFor(state,data,next?.gw), mine=state.rows.filter(r=>r.player===target&&r.status==='active').sort(byWeek);
   return {player:target,admin:actor.admin,next,mine,stat,available:next?available(state,stat,rank,target,next.gw):[],
+   history:state.rows.filter(r=>r.player===target&&r.status==='settled').sort(byWeek).map(r=>sanitize(r,ctx)),
    managed:actor.admin?state.rows.filter(r=>r.player===target&&r.status!=='cancelled').sort(byWeek).map(r=>sanitize(r,ctx)):[]};
  }
  const b=await body(req),target=actor.admin?(b.player??actor.id):actor.id;

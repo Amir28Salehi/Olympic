@@ -20,11 +20,16 @@ export function evaluate(r,data){
  const {gw,player:id,type,selection,opponent,top}=r,w=weekly(data,gw);
  const base=is=>games.map(l=>w.effective[l].get(is)??null);
  const scores=is=>games.map(l=>score(data,l,player(is),gw));
+ const position=is=>games.map(l=>{
+   const rows=w.table[l], row=rows.find(r=>r.p.id===is);
+   return {rank:row?1+rows.filter(r=>r.score>row.score).length:null, medal:w.complete[l]?row?.medal??null:null, complete:w.complete[l]};
+ });
  const own=scores(id), [c,d]=base(id);
  const medals=[...base(id)], entries=[],mirrors=[];
  const le=(who,league,delta)=>entries.push({player:who,league,delta,gw,chip:type,note:`درخواست چیپ · ${type}`});
  const complete=games.every(l=>w.complete[l]);
- const result={ready:complete&&w.finished, own, medals:null, verdict:'waiting', entries,mirrors, carry:false};
+ const result={ready:complete&&w.finished, own, position:position(id), medals:null, verdict:'waiting', entries,mirrors, carry:false};
+ if(type==='M')result.target={scores:scores(selection),position:position(selection)};
  if(type==='D'||type==='X'){
    result.opp=scores(opponent);
    if([...own,...result.opp].every(Number.isFinite)){
@@ -35,12 +40,12 @@ export function evaluate(r,data){
      if(sign){const i=type==='D'?0:1;le(id,'shared',vec(i,sign));le(opponent,'shared',vec(i,-sign));}
    }
  } else if(type==='S'){
-   result.targets=top.map(p=>({player:p,scores:scores(p)}));
+   result.targets=top.map(p=>({player:p,scores:scores(p),position:position(p)}));
    result.beaten=result.targets.filter(({scores:s})=>s.some((n,i)=>Number.isFinite(n)&&Number.isFinite(own[i])&&own[i]>n)).map(x=>x.player);
    if(result.beaten.length){result.verdict='won';le(id,'shared',[1,0,0]);}else if(complete)result.verdict='lost';
- } else if(complete){
+ } else if((type==='A'&&w.complete[selection])||(type.startsWith('G')&&w.complete.draft)||(type==='M'&&games.some(l=>w.complete[l]))){
    if(type==='M'){
-     result.medals=base(selection); result.verdict='mirrored'; mirrors.push({player:id,target:selection,gw});
+     result.medals=games.map((l,i)=>w.complete[l]?base(selection)[i]:null); result.verdict='mirrored'; mirrors.push({player:id,target:selection,gw});
    } else if(type==='A'){
      const i=games.indexOf(selection),m=medals[i];
      if(m===0){result.carry=true;result.verdict='saved';result.medals=medals;}

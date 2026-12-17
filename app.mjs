@@ -2,8 +2,8 @@ import {config,roster,leagues,medalIcons,special,points,score,podium,rounds,week
 import {fetchLeague,validLeague,canReplace} from './source.mjs';
 import {champions,records} from './archive.mjs';
 import {names,countries,leaguesFA as lf,medals,clubs,players,teamNames,roles,historyNames,historyRecords} from './fa.mjs';
-import {predict,formHistory} from './models.mjs';
-import {setupChipService,bindChipForms,chipHome,chipRequestPage} from './chip-ui.mjs';
+import {predictAll,formHistory} from './models.mjs?v=final-1';
+import {setupChipService,bindChipForms,chipHome,chipRequestPage} from './chip-ui.mjs?v=final-1';
 const $=s=>document.querySelector(s), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(n,d=0)=>Number.isFinite(n)?n.toLocaleString('fa-IR',{maximumFractionDigits:d}):'—', signed=n=>n>0?`+${nf(n)}`:nf(n);
 const dt=x=>Number.isFinite(Date.parse(x))?new Date(x).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tehran'}):'—';
@@ -21,7 +21,7 @@ const med=i=>i==null?'—':`<span title="${medals[i]}" aria-label="${medals[i]}"
 const read=async path=>{const r=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(14_000)});if(!r.ok)throw Error('دریافت فایل ناموفق بود.');return r.json();};
 let src={},modes={},notices=null,ledger={entries:[],status:{}},ledgerIssue=false,networkError=false,relayIssue=false,busy=false,loaded=false,gwSelection=null,ca='amirreza',cb='amirali';
 let serverLedger=false;
-const predictions={};
+let predictions={};
 const gw=()=>Math.max(0,...rounds(src));
 const getRoute=()=>{const [r,id]=location.hash.slice(1).split('/');return {r:r==='team'||(r==='form'&&id)?r:Object.hasOwn(routes,r)?r:'home',p:roster.find(p=>p.id===id)};};
 const leagueTables=()=>medalTables(src,ledger);
@@ -46,7 +46,7 @@ function hunger(w,g,homeView=false){
 }
 function home(){
  const g=gw(),w=weekly(src,g,ledger),t=leagueTables();
- return `<section class="hero"><div><p class="eyebrow">فانتزی لیگ برتر انگلیس</p><h1>المپیک فانتزی <em>شمال</em></h1><p>دو لیگ، یک رقابت برای مدال.</p><div class="badges">${badge(g?`هفته ${nf(g)}`:'در انتظار نتایج','week-badge')}${g&&isLive(g)?liveMark():''}</div></div><img src="./logo.svg?v=draft-theme-1" alt="" width="170" height="170"></section>${chipHome(src)}<div class="split">${leagues.map(l=>podiumBox(l,w,g)).join('')}</div>${g in special?panel('هانگرگیم ویک',hunger(w,g,true)):''}${panel('صدر جدول مجموع',g?medalTable('combined',t.combined.filter(r=>r.rank<=3))+btn('medals','همه جدول‌ها'):empty('هنوز نتایجی بارگذاری نشده.'))}${panel('هفته بعد چه کسی مدال می‌گیرد؟',`<p>شانس مدال هر مربی را در دو لیگ ببین.</p>${btn('forecast','دیدن پیش‌بینی‌ها')}`)}`;
+ return `<section class="hero"><div><p class="eyebrow">فانتزی لیگ برتر انگلیس</p><h1>المپیک فانتزی <em>شمال</em></h1><p>دو لیگ، یک رقابت برای مدال.</p><div class="badges">${badge(g?`هفته ${nf(g)}`:'در انتظار نتایج','week-badge')}${g&&isLive(g)?liveMark():''}</div></div><img src="./logo.svg?v=draft-theme-1" alt="" width="170" height="170"></section>${chipHome(src)}<div class="split">${leagues.map(l=>podiumBox(l,w,g)).join('')}</div>${g in special?panel('هانگرگیم ویک',hunger(w,g,true)):''}${panel('صدر جدول مجموع',g?medalTable('combined',t.combined.filter(r=>r.rank<=3))+btn('medals','همه جدول‌ها'):empty('هنوز نتایجی بارگذاری نشده.'))}${forecastHome()}`;
 }
 function medalPage(){
  const t=leagueTables(),g=gw(),w=weekly(src,g);
@@ -68,7 +68,28 @@ function teams(){return heading('تیم‌ها','')+`<div class="team-grid">${ro
 
 function teamLabel(s,l,p){if(!s.name)return '';if(l==='draft'&&/(Norway|France|Virgin islands|Ivory coast|Syria|Sweden|Georgia|Curacao|Guatemala)/i.test(s.name))return countries[p.id];return teamNames[s.name]??digits(s.name);}
 function team(p){if(!p)return teams();return heading(`${p.flag} ${rawName(p)}`,`نمای تیم · ${countries[p.id]}`)+`<div class="controls chooser">${btn('teams','همه تیم‌ها')}${btn(`form/${p.id}`,'نمودار فرم فصل')}${btn('forecast','پیش‌بینی هفته بعد')}</div><div class="split">${leagues.map(l=>{const t=src[l]?.teams,s=t?.squads?.[p.id];if(!s)return panel(lf[l],empty('ترکیب رسمی قابل نمایش نیست.'));const rows=(arr)=>arr.map(a=>{const x=t.players[a.id]??{};return [`<b>${esc(players[x.name]??x.name??'—')}</b>${a.c?` ${badge('کاپیتان','gold')}`:a.v?` ${badge('نایب‌کاپیتان')}`:''}`,esc(roles[x.role]??'—'),esc(clubs[x.club]??x.club??'—')];});const pitches=roles.slice(1).map((role,i)=>{const a=s.picks.filter(x=>x.pos<=11&&t.players[x.id]?.role===i+1);return a.length?`<div class="pitch-row"><span class="sr">${role}</span>${a.map(x=>`<div class="shirt ${x.c?'captain':''}"><span aria-hidden="true">${x.c?'★':'●'}</span><b>${esc(players[t.players[x.id].name]??t.players[x.id].name)}</b></div>`).join('')}</div>`:'';}).join('');return panel(lf[l],`<div class="pitch" aria-hidden="true">${pitches}</div><h3>ترکیب اصلی</h3>${table(['بازیکن','پست','باشگاه'],rows(s.picks.filter(a=>a.pos<=11)),`ترکیب اصلی ${lf[l]}`)}<h3>نیمکت</h3>${table(['بازیکن','پست','باشگاه'],rows(s.picks.filter(a=>a.pos>11)),`نیمکت ${lf[l]}`)}`,`${esc(teamLabel(s,l,p))}${s.name?' · ':''}آخرین ترکیب عمومی، هفته ${nf(t.week)}${t.week<src[l].current?' · ترکیب جدید هنوز در دسترس نیست.':''}`);}).join('')}</div>`;}
-function forecast(){return heading('پیش‌بینی مدال','شانس طلا، نقره، برنز و کسب هر مدال در هفته بعد؛ جداگانه برای کلاسیک و درفت.')+leagues.map(l=>{const d=src[l],t=d?.teams;if(t?.deadline&&Date.now()>=Date.parse(t.deadline))return panel(lf[l],empty('مهلت هفته هدف گذشته؛ منتظر داده تازه می‌مانیم.'));if(predictions[l]?.data!==d)predictions[l]={data:d,rows:predict(d,l)};const r=predictions[l]?.rows;if(!r)return panel(lf[l],empty('برای برآورد، ترکیب رسمی هر ۹ تیم و برنامه هفته بعد لازم است.'));return panel(`${lf[l]} · هفته ${nf(t.next)}`,table(['مربی','امتیاز مورد انتظار','🥇 طلا','🥈 نقره','🥉 برنز','شانس مدال'],r.map(x=>[name(x.p),nf(x.score,1),...x.pct.map(n=>`${nf(n,1)}٪`),`<div class="chance"><b>${nf(x.any,1)}٪</b><meter min="0" max="100" value="${x.any}" aria-label="شانس کسب مدال"></meter></div>`]),`پیش‌بینی ${lf[l]}`),`بر پایه تیم‌های هفته ${nf(t.week)} · مهلت هفته بعد: ${dt(t.deadline)}`);}).join('')+panel('این درصدها چطور حساب می‌شوند؟','<p>برای هر لیگ ۵۰۰۰ سناریو اجرا می‌شود. مدل از آخرین تیم عمومی، احتمال بازی‌کردن بازیکن، فرم و میانگین امتیاز، برنامه مسابقه‌ها و در کلاسیک از امتیاز مورد انتظار رسمی بازیکن در صورت وجود استفاده می‌کند. کاپیتان، نایب و تعویض نیمکت به‌شکل تقریبی لحاظ می‌شوند و یک بازیکن مشترک در هر سناریو امتیاز یکسان دارد.</p><p class="sub">این درصدها تخمین مدل‌اند، نه احتمال قطعی یا کالیبره‌شده. نقل‌وانتقال و تغییر کاپیتانِ منتشرنشده، چیپ، جریمه و همبستگی بین بازیکنان مختلف لحاظ نمی‌شوند. با تساوی ممکن است تعداد مدال‌ها از سه بیشتر شود.</p>');}
+const forecastLeagues=[...leagues,'combined'];
+function forecastData(){
+ const active=Object.fromEntries(leagues.map(l=>[l,Date.parse(src[l]?.teams?.deadline)>Date.now()?src[l]:null]));
+ if(leagues.some(l=>predictions.sources?.[l]!==active[l]))predictions={sources:active,rows:predictAll(active)};
+ return predictions.rows??{};
+}
+const forecastWeek=l=>src[l==='combined'?'classic':l]?.teams?.next;
+const chance=x=>`<div class="chance"><b>${nf(x.any,1)}٪</b><meter min="0" max="100" value="${x.any}" aria-label="شانس کسب مدال"></meter></div>`;
+const combinedNote='«مجموع» بر پایه جمع امتیاز خام کلاسیک و درفت همان هفته است؛ در لیگ مدال رسمی جداگانه‌ای ندارد.';
+function forecastHome(){
+ const rows=forecastData();
+ return panel('سه تیم با بیشترین شانس مدال در هفته بعد',`<div class="forecast-top">${forecastLeagues.map(l=>{
+   const r=rows[l];return `<section><h3>${lf[l]}${r?` · هفته ${nf(forecastWeek(l))}`:''}</h3>${r?`<ol>${r.slice(0,3).map(x=>`<li><strong>${name(x.p)}</strong>${chance(x)}</li>`).join('')}</ol>`:empty('داده کافی برای پیش‌بینی هنوز در دسترس نیست.')}</section>`;
+ }).join('')}</div><p class="sub">تخمین مدل، نه نتیجه قطعی. ${combinedNote}</p>${btn('forecast','دیدن پیش‌بینی‌ها')}`);
+}
+function forecast(){
+ const rows=forecastData();
+ return heading('پیش‌بینی مدال','شانس طلا، نقره، برنز و کسب هر مدال در هفته بعد.')+forecastLeagues.map(l=>{
+   const r=rows[l];if(!r)return panel(lf[l],empty('ترکیب‌های رسمی و برنامه هفته آینده هنوز برای این پیش‌بینی کافی نیستند.'));
+   return panel(`${lf[l]} · هفته ${nf(forecastWeek(l))}`,table(['مربی','امتیاز مورد انتظار','🥇 طلا','🥈 نقره','🥉 برنز','شانس مدال'],r.map(x=>[name(x.p),nf(x.score,1),...x.pct.map(n=>`${nf(n,1)}٪`),chance(x)]),`پیش‌بینی ${lf[l]}`),l==='combined'?combinedNote:`بر پایه تیم‌های هفته ${nf(src[l].teams.week)} · مهلت: ${dt(src[l].teams.deadline)}`);
+ }).join('')+panel('این درصدها چطور حساب می‌شوند؟','<p>مدل ۵۰۰۰ سناریو با آخرین ترکیب عمومی، احتمال بازی، فرم و برنامه مسابقه‌ها اجرا می‌کند. کاپیتان، نایب و تعویض نیمکت به‌شکل تقریبی لحاظ می‌شوند.</p><p class="sub">درصدها تخمین مدل‌اند و کالیبره نشده‌اند. نقل‌وانتقال و تغییر کاپیتان منتشرنشده، چیپ و جریمه لحاظ نمی‌شوند. تساوی در مرز سکو ممکن است تعداد مدال‌گیرها را بیشتر کند.</p>');
+}
 const select=(key,selected)=>`<label class="control">مربی ${key==='ca'?'اول':'دوم'} <select id="${key}">${roster.map(p=>`<option value="${p.id}"${selected===p.id?' selected':''}>${rawName(p)}</option>`).join('')}</select></label>`;
 const sum=(a,b)=>a==null||b==null?null:a+b;
 function duelStat(label,vals,dec=0){

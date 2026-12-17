@@ -25,15 +25,35 @@ function totals(s,draw,l){
  const team=[...start,...best],captain=l==='classic'?(start.find(x=>x.c)??start.find(x=>x.v)):null;
  return team.reduce((a,x)=>a+draw[x.id],0)+(captain?draw[captain.id]:0);
 }
-export function predict(data,l,runs=5000){
+function prepare(data,l){
  const t=data?.teams;if(!t?.fixtureData||t.week!==data.current||t.next!==data.current+1||!Number.isFinite(Date.parse(t.deadline)))return null;
  const squads=roster.map(p=>{const s=t.squads[p.id]?.picks;return s?.length===15?s.map(x=>({...x,role:t.players[x.id]?.role})):null;});
  if(squads.some(s=>!s||s.some(x=>![1,2,3,4].includes(x.role)||!Array.isArray(t.players[x.id].fixtures))))return null;
- const models=Object.entries(t.players).map(([id,x])=>[id,base(x,l,t.next)]);
- const rng=random(t.next*313+(l==='classic'?87:441));const rows=roster.map(p=>({p,count:[0,0,0],total:0}));
- for(let n=0;n<runs;n++){
-  const draw={};for(const [id,m] of models){if(rng()>=m.prob)continue;const normal=Math.sqrt(-2*Math.log(rng()))*Math.cos(2*Math.PI*rng());draw[id]=Math.round(clamp(m.mean+m.sd*normal,-3,32));}
-  for(const r of podium(rows.map((r,i)=>({r,score:totals(squads[i],draw,l)})))){r.r.total+=r.score;if(r.medal!=null)r.r.count[r.medal]++;}
- }
- return rows.map(r=>({p:r.p,score:r.total/runs,pct:r.count.map(x=>100*x/runs),any:100*r.count.reduce((a,x)=>a+x,0)/runs})).sort((a,b)=>b.any-a.any||b.score-a.score);
+ const models=Object.entries(t.players).map(([id,x])=>[id,`${id}:${x.name}`,base(x,l,t.next)]);
+ return {gw:t.next,squads,models};
 }
+const rows=()=>roster.map(p=>({p,count:[0,0,0],total:0}));
+const add=(group,scores)=>{for(const r of podium(group.map((r,i)=>({r,score:scores[i]})))){r.r.total+=r.score;if(r.medal!=null)r.r.count[r.medal]++;}};
+const result=(group,runs)=>group.map(r=>({p:r.p,score:r.total/runs,pct:r.count.map(x=>100*x/runs),any:100*r.count.reduce((a,x)=>a+x,0)/runs})).sort((a,b)=>b.any-a.any||b.score-a.score);
+function sample(m,rng,shared){
+ const draw={};for(const [id,key,x] of m.models){
+   let pair=shared.get(key);
+   if(!pair){pair=[rng(),Math.sqrt(-2*Math.log(rng()))*Math.cos(2*Math.PI*rng())];shared.set(key,pair);}
+   if(pair[0]<x.prob)draw[id]=Math.round(clamp(x.mean+x.sd*pair[1],-3,32));
+ }
+ return m.squads.map(s=>totals(s,draw,m.league));
+}
+export function predictAll(src,runs=5000){
+ const models=['classic','draft'].flatMap(league=>{const m=prepare(src[league],league);return m?[{...m,league}]:[];});
+ if(!models.length)return {};
+ const combined=models.length===2&&models[0].gw===models[1].gw;
+ const groups=Object.fromEntries([...models.map(m=>m.league),...(combined?['combined']:[])].map(l=>[l,rows()]));
+ const rng=random(models[0].gw*313+87);
+ for(let n=0;n<runs;n++){
+   const shared=new Map(), draws=models.map(m=>sample(m,rng,shared));
+   models.forEach((m,i)=>add(groups[m.league],draws[i]));
+   if(combined)add(groups.combined,draws[0].map((x,i)=>x+draws[1][i]));
+ }
+ return Object.fromEntries(Object.entries(groups).map(([l,r])=>[l,result(r,runs)]));
+}
+export function predict(data,l,runs=5000){return predictAll({[l]:data},runs)[l]??null;}
