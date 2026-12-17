@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {roster} from '../engine.mjs';
+import {analyzeTeam} from '../team-analysis.mjs';
+import {makeTeams} from '../source.mjs';
+const data=JSON.parse(await readFile(new URL('../data/results.json',import.meta.url)));
+const now=Date.parse('2026-12-17T12:00:00Z');
+for(const l of ['classic','draft'])for(const p of roster){
+ const a=analyzeTeam(data[l],l,p.id,now);
+ assert.equal(a.xi.xi.length,11);assert.equal(a.bench.length,4);assert.equal(a.xi.xi.filter(x=>x.player.role===1).length,1);
+ assert.deepEqual(a.weeks,[16]);assert.equal(a.captains.length,l==='classic'?2:0);
+ assert(a.transfers.every(x=>x.out.player.role===x.incoming.player.role&&x.gain>0));
+}
+const draft=structuredClone(data.draft), t=draft.teams;
+assert.equal(analyzeTeam(draft,'draft','amirreza',now).transfers.length,0);
+t.pool=true;t.availableWeeks=[16,17,18,19];
+const target=Object.values(t.players).find(x=>x.role===3&&x.fixtures.length);
+const free={...target,name:'Fixture Test',form:24,ppg:24,minutes:1400,chance:100,status:'a',schedule:Object.fromEntries(t.availableWeeks.map(g=>[g,target.fixtures]))};
+t.players[9001]=free;
+const full=analyzeTeam(draft,'draft','amirreza',now);
+assert(full.transfers.some(x=>x.incoming.id===9001));assert.deepEqual(full.weeks,[16,17,18,19]);
+t.squads.mehdi.picks.find(x=>t.players[x.id].role===3).id=9001;
+assert(!analyzeTeam(draft,'draft','amirreza',now).transfers.some(x=>x.incoming.id===9001));
+assert.equal(analyzeTeam(draft,'draft','amirreza',Date.parse('2026-12-20')),null);
+const classic=structuredClone(data.classic);
+classic.teams.squads.amirreza.bank=0;
+for(const x of Object.values(classic.teams.players))x.price=50;
+classic.teams.players[9001]={...free,price:150};
+assert(!analyzeTeam(classic,'classic','amirreza',now).transfers.some(x=>x.incoming.id===9001));
+const future=[16,17,18,19].map(event=>({event,team_h:1,team_a:2,team_h_difficulty:2,team_a_difficulty:4}));
+const enriched=makeTeams('classic',{teams:[{id:1,name:'A'},{id:2,name:'B'}],events:[{id:16,is_next:true,deadline_time:'2026-12-19T11:00:00Z'}],elements:[{id:101,team:1,element_type:3,now_cost:81}]},[],{},future,15);
+assert.equal(enriched.pool,true);assert.equal(enriched.players[101].price,81);assert.equal(enriched.players[101].schedule[19][0].club,'B');assert.deepEqual(enriched.availableWeeks,[16,17,18,19]);
+console.log('OK: valid XI, captain rules, multi-week fixtures, owned Draft exclusion and Classic price ceiling');

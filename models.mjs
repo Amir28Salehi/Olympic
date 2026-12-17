@@ -29,7 +29,8 @@ function prepare(data,l){
  const t=data?.teams;if(!t?.fixtureData||t.week!==data.current||t.next!==data.current+1||!Number.isFinite(Date.parse(t.deadline)))return null;
  const squads=roster.map(p=>{const s=t.squads[p.id]?.picks;return s?.length===15?s.map(x=>({...x,role:t.players[x.id]?.role})):null;});
  if(squads.some(s=>!s||s.some(x=>![1,2,3,4].includes(x.role)||!Array.isArray(t.players[x.id].fixtures))))return null;
- const models=Object.entries(t.players).map(([id,x])=>[id,`${id}:${x.name}`,base(x,l,t.next)]);
+ const selected=new Set(squads.flatMap(s=>s.map(x=>String(x.id))));
+ const models=Object.entries(t.players).filter(([id])=>selected.has(id)).map(([id,x])=>[id,`${id}:${x.name}`,base(x,l,t.next)]);
  return {gw:t.next,squads,models};
 }
 const rows=()=>roster.map(p=>({p,count:[0,0,0],total:0}));

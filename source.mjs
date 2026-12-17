@@ -12,15 +12,25 @@ export function makeTeams(l,b,members,picks,fixtures,current){
  const classic=l==='classic',events=classic?b.events:b.events.data;
  const next=classic?events.find(e=>e.is_next):events.find(e=>e.id===current+1);
  const clubById=Object.fromEntries((b.teams??[]).map(t=>[t.id,t]));
- const games=Array.isArray(fixtures)?fixtures.filter(x=>x.event===next?.id):[];
+ const games=Array.isArray(fixtures)&&next?fixtures.filter(x=>x.event>=next.id&&x.event<next.id+4):[];
+ const availableWeeks=[...new Set(games.map(f=>f.event))].sort((a,b)=>a-b);
+ const byTeam={};
+ for(const f of games)for(const [id,op,diff,home] of [[f.team_h,f.team_a,f.team_h_difficulty,true],[f.team_a,f.team_h,f.team_a_difficulty,false]]){
+  const row={club:clubById[op]?.name??'',difficulty:finite(diff),home};((byTeam[id]??={})[f.event]??=[]).push(row);
+ }
  const squads={},players={};const index=new Map(b.elements.map(e=>[e.id,e]));
+ for(const x of b.elements){
+  if(![1,2,3,4].includes(x.element_type))continue;
+  const schedule=byTeam[x.team]??{};
+  players[x.id]={name:x.web_name,club:clubById[x.team]?.name??'',role:x.element_type,ep:finite(x.ep_next),form:finite(x.form),ppg:finite(x.points_per_game),minutes:finite(x.minutes),chance:finite(x.chance_of_playing_next_round),status:x.status,price:classic?finite(x.now_cost):null,fixtures:schedule[next?.id]??[],schedule};
+ }
  for(const p of roster){
   const raw=picks[p[l]], sel=raw?.picks;
   if(!Array.isArray(sel)||sel.length!==15||new Set(sel.map(x=>x.element)).size!==15||new Set(sel.map(x=>x.position)).size!==15||sel.some(x=>!index.has(x.element)||!Number.isInteger(x.position)||x.position<1||x.position>15))continue;
-  squads[p.id]={name:members.find(r=>+(classic?r.entry:r.entry_id)===p[l])?.entry_name??'',picks:sel.map(x=>({id:x.element,pos:x.position,c:x.is_captain===true,v:x.is_vice_captain===true})).sort((a,b)=>a.pos-b.pos)};
-  for(const {element:id} of sel){const x=index.get(id), club=clubById[x.team];players[id]={name:x.web_name,club:club?.name??'',role:x.element_type,ep:finite(x.ep_next),form:finite(x.form),ppg:finite(x.points_per_game),minutes:finite(x.minutes),chance:finite(x.chance_of_playing_next_round),status:x.status,fixtures:games.flatMap(f=>f.team_h===x.team?[{club:clubById[f.team_a]?.name??'',difficulty:f.team_h_difficulty,home:true}]:f.team_a===x.team?[{club:clubById[f.team_h]?.name??'',difficulty:f.team_a_difficulty,home:false}]:[])};}
+  const bank=classic&&raw.entry_history?.event===current?finite(raw.entry_history.bank):null;
+  squads[p.id]={name:members.find(r=>+(classic?r.entry:r.entry_id)===p[l])?.entry_name??'',bank,picks:sel.map(x=>({id:x.element,pos:x.position,c:x.is_captain===true,v:x.is_vice_captain===true})).sort((a,b)=>a.pos-b.pos)};
  }
- return {week:current,next:next?.id??null,deadline:next?.deadline_time??null,fixtureData:games.length>0,squads,players};
+ return {week:current,next:next?.id??null,deadline:next?.deadline_time??null,fixtureData:availableWeeks.includes(next?.id),availableWeeks,pool:true,squads,players};
 }
 export async function fetchLeague(l,relay=config.relay,{browser=false,previous=null}={}){
  const get=p=>api(l,p,relay,browser), classic=l==='classic';
@@ -51,7 +61,12 @@ export async function fetchLeague(l,relay=config.relay,{browser=false,previous=n
  const teams=makeTeams(l,b,members,picks,await fixtures,cur), prevTeams=previous?.teams;
  if(prevTeams?.week===cur){
   for(const [id,squad] of Object.entries(prevTeams.squads))if(!teams.squads[id]){teams.squads[id]=squad;for(const x of squad.picks)teams.players[x.id]??=prevTeams.players[x.id];}
-  if(!teams.fixtureData&&prevTeams.fixtureData&&teams.next===prevTeams.next){teams.fixtureData=true;for(const [id,x] of Object.entries(teams.players))x.fixtures=prevTeams.players[id]?.fixtures??[];if(Object.keys(teams.players).some(id=>!prevTeams.players[id]))teams.fixtureData=false;}
+  if(!teams.fixtureData&&prevTeams.fixtureData&&teams.next===prevTeams.next){
+   const planned=Object.fromEntries(Object.values(prevTeams.players).filter(x=>x.club&&x.schedule).map(x=>[x.club,x.schedule]));
+   teams.fixtureData=true;teams.availableWeeks=prevTeams.availableWeeks??[teams.next];
+   for(const [id,x] of Object.entries(teams.players)){x.schedule=prevTeams.players[id]?.schedule??planned[x.club]??{};x.fixtures=prevTeams.players[id]?.fixtures??x.schedule[teams.next]??[];}
+   if(!prevTeams.availableWeeks&&Object.values(teams.squads).some(s=>s.picks.some(p=>!prevTeams.players[p.id])))teams.fixtureData=false;
+  }
  }
  return {season:config.season,current:cur,at:new Date().toISOString(),scores,events:events.map(e=>({id:e.id,finished:e.finished===true&&(!classic||e.data_checked===true)})),teams:Object.keys(teams.squads).length?teams:prevTeams??teams};
 }
