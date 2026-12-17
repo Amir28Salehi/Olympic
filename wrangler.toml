@@ -1,0 +1,16 @@
+name = "olympic-chips"
+main = "cloudflare/worker.mjs"
+compatibility_date = "2026-12-17"
+workers_dev = true
+keep_vars = true
+
+[vars]
+START_GW = "16"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "olympic-chips-db"
+database_id = "37cb684b-7e07-4476-92fb-53627b2417ef"
+
+[triggers]
+crons = ["*/10 * * * *"]

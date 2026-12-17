@@ -3,13 +3,14 @@ import {fetchLeague,validLeague,canReplace} from './source.mjs';
 import {champions,records} from './archive.mjs';
 import {names,countries,leaguesFA as lf,medals,clubs,players,teamNames,roles,historyNames,historyRecords} from './fa.mjs';
 import {predict,formHistory} from './models.mjs';
+import {setupChipService,bindChipForms,chipHome,chipRequestPage} from './chip-ui.mjs';
 const $=s=>document.querySelector(s), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(n,d=0)=>Number.isFinite(n)?n.toLocaleString('fa-IR',{maximumFractionDigits:d}):'—', signed=n=>n>0?`+${nf(n)}`:nf(n);
 const dt=x=>Number.isFinite(Date.parse(x))?new Date(x).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tehran'}):'—';
 const digits=x=>String(x).replace(/[0-9]/g,n=>'۰۱۲۳۴۵۶۷۸۹'[n]);
 const name=p=>`<a class="person" href="#team/${p.id}" title="نمایش تیم ${names[p.id]}"><span aria-hidden="true">${p.flag}</span> ${names[p.id]}</a>`;
 const rawName=p=>names[p.id];
-const routes={home:['⌂','نمای کلی'],medals:['◈','جدول مدال‌ها'],weeks:['▦','نتایج هفته‌ها'],teams:['⚽','تیم‌ها'],forecast:['◉','پیش‌بینی مدال'],compare:['⇄','مقایسه'],form:['⌁','شاخص فرم'],records:['◆','رکوردهای فصل'],chips:['✧','چیپ‌ها و گمبیت‌ها'],history:['▤','تالار افتخار']};
+const routes={home:['⌂','نمای کلی'],medals:['◈','جدول مدال‌ها'],weeks:['▦','نتایج هفته‌ها'],teams:['⚽','تیم‌ها'],forecast:['◉','پیش‌بینی مدال'],compare:['⇄','مقایسه'],form:['⌁','شاخص فرم'],records:['◆','رکوردهای فصل'],chips:['✧','چیپ‌ها و گمبیت‌ها'],request:['✦','درخواست چیپ'],history:['▤','تالار افتخار']};
 const heading=(s,d)=>`<div class="heading"><p class="eyebrow">المپیک فانتزی شمال</p><h1>${s}</h1>${d?`<p>${d}</p>`:''}</div>`;
 const panel=(t,b,s='')=>`<section class="panel"><h2>${t}</h2>${s?`<p class="sub">${s}</p>`:''}${b}</section>`;
 const empty=s=>`<p class="empty">${s}</p>`;
@@ -19,6 +20,7 @@ const table=(h,rows,caption)=>`<div class="table" tabindex="0" role="region" ari
 const med=i=>i==null?'—':`<span title="${medals[i]}" aria-label="${medals[i]}">${medalIcons[i]}</span>`;
 const read=async path=>{const r=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(14_000)});if(!r.ok)throw Error('دریافت فایل ناموفق بود.');return r.json();};
 let src={},modes={},notices=null,ledger={entries:[],status:{}},ledgerIssue=false,networkError=false,relayIssue=false,busy=false,loaded=false,gwSelection=null,ca='amirreza',cb='amirali';
+let serverLedger=false;
 const predictions={};
 const gw=()=>Math.max(0,...rounds(src));
 const getRoute=()=>{const [r,id]=location.hash.slice(1).split('/');return {r:r==='team'||(r==='form'&&id)?r:Object.hasOwn(routes,r)?r:'home',p:roster.find(p=>p.id===id)};};
@@ -44,7 +46,7 @@ function hunger(w,g,homeView=false){
 }
 function home(){
  const g=gw(),w=weekly(src,g,ledger),t=leagueTables();
- return `<section class="hero"><div><p class="eyebrow">فانتزی لیگ برتر انگلیس</p><h1>المپیک فانتزی <em>شمال</em></h1><p>دو لیگ، یک رقابت برای مدال.</p><div class="badges">${badge(g?`هفته ${nf(g)}`:'در انتظار نتایج','week-badge')}${g&&isLive(g)?liveMark():''}</div></div><img src="./logo.svg?v=draft-theme-1" alt="" width="170" height="170"></section><div class="split">${leagues.map(l=>podiumBox(l,w,g)).join('')}</div>${g in special?panel('هانگرگیم ویک',hunger(w,g,true)):''}${panel('صدر جدول مجموع',g?medalTable('combined',t.combined.filter(r=>r.rank<=3))+btn('medals','همه جدول‌ها'):empty('هنوز نتایجی بارگذاری نشده.'))}${panel('هفته بعد چه کسی مدال می‌گیرد؟',`<p>شانس مدال هر مربی را در دو لیگ ببین.</p>${btn('forecast','دیدن پیش‌بینی‌ها')}`)}`;
+ return `<section class="hero"><div><p class="eyebrow">فانتزی لیگ برتر انگلیس</p><h1>المپیک فانتزی <em>شمال</em></h1><p>دو لیگ، یک رقابت برای مدال.</p><div class="badges">${badge(g?`هفته ${nf(g)}`:'در انتظار نتایج','week-badge')}${g&&isLive(g)?liveMark():''}</div></div><img src="./logo.svg?v=draft-theme-1" alt="" width="170" height="170"></section>${chipHome(src)}<div class="split">${leagues.map(l=>podiumBox(l,w,g)).join('')}</div>${g in special?panel('هانگرگیم ویک',hunger(w,g,true)):''}${panel('صدر جدول مجموع',g?medalTable('combined',t.combined.filter(r=>r.rank<=3))+btn('medals','همه جدول‌ها'):empty('هنوز نتایجی بارگذاری نشده.'))}${panel('هفته بعد چه کسی مدال می‌گیرد؟',`<p>شانس مدال هر مربی را در دو لیگ ببین.</p>${btn('forecast','دیدن پیش‌بینی‌ها')}`)}`;
 }
 function medalPage(){
  const t=leagueTables(),g=gw(),w=weekly(src,g);
@@ -123,7 +125,7 @@ function validate(x){if(!x||!Array.isArray(x.entries)||!x.status||typeof x.statu
 }
 function chips(){return heading('چیپ‌ها و گمبیت‌ها','')+panel('چیپ‌های ویژه',table(['مربی',...chipLabels],roster.map(p=>[name(p),...[...'AMDXS'].map(c=>(ledger.status[p.id]?.used??p.used).includes(c)?badge('استفاده شده','green'):'استفاده نشده')]),'وضعیت چیپ'))+panel('گمبیت‌های درفت',table(['مربی','مرحله اول','مرحله دوم','مرحله سوم'],roster.map(p=>{const s=ledger.status[p.id]?.gambits;return [name(p),...(s?s.map((x,i)=>x==='success'?'موفق':x==='failed'?'ناموفق':s.slice(0,i).includes('failed')?'بسته':s.slice(0,i).every(y=>y==='success')?'قابل استفاده':'قفل'):['ثبت نشده','ثبت نشده','ثبت نشده'])];}),'وضعیت گمبیت'));}
 function accept(l,d,mode){if(!validLeague(d,l)||!canReplace(d,src[l]))return false;if(src[l]&&Date.parse(src[l].at)===Date.parse(d.at)&&modes[l]===mode)return true;src[l]=d;modes[l]=mode;return true;}
-const renderers={home,medals:medalPage,weeks,teams,team,forecast,compare,form:formPage,records:recordPage,chips,history};
+const renderers={home,medals:medalPage,weeks,teams,team,forecast,compare,form:formPage,records:recordPage,chips,request:chipRequestPage,history};
 function sourceUI(){
  const checks=notices?.leagues;
  const issue=networkError||relayIssue||leagues.some(l=>['failed','kept'].includes(checks?.[l]?.state));
@@ -154,7 +156,7 @@ async function refresh(first=false){
    }
    if(status.status==='fulfilled'&&status.value?.leagues)notices=status.value;
    if(first){
-     try{if(adj.status!=='fulfilled')throw adj.reason;ledger=validate(adj.value);ledgerIssue=false;}catch{ledgerIssue=true;}
+     try{if(!serverLedger){if(adj.status!=='fulfilled')throw adj.reason;ledger=validate(adj.value);ledgerIssue=false;}}catch{ledgerIssue=true;}
      loaded=true;
    }
    if(config.relay){
@@ -165,10 +167,15 @@ async function refresh(first=false){
        if(r.status==='fulfilled'&&accept(l,r.value,'relay'))changed||=prior!==src[l];else relayIssue=true;
      }
    }
-   if(first||changed||wasLive!==liveState())rerender();else sourceUI();
+   if(getRoute().r!=='request'||first) {if(first||changed||wasLive!==liveState())rerender();else sourceUI();}else sourceUI();
  }finally{busy=false;b.disabled=false;b.textContent='↻ به‌روزرسانی';}
 }
 
 $('#view').addEventListener('change',e=>{if(e.target.id==='gw')gwSelection=+e.target.value;else if(e.target.id==='ca')ca=e.target.value;else if(e.target.id==='cb')cb=e.target.value;else return;const id=e.target.id;render();document.getElementById(id)?.focus({preventScroll:true});});
 const closeNav=()=>{$('#nav-toggle').setAttribute('aria-expanded','false');$('#nav').classList.remove('open');};$('#nav-toggle').addEventListener('click',()=>{const open=$('#nav').classList.toggle('open');$('#nav-toggle').setAttribute('aria-expanded',String(open));});$('#refresh').addEventListener('click',()=>refresh(!loaded));window.addEventListener('hashchange',()=>{if(location.hash==='#main')return;closeNav();render();window.scrollTo(0,0);$('#main').focus({preventScroll:true});});
+bindChipForms();
+setupChipService((next,form)=>{
+ if(next){try{ledger=validate(next);serverLedger=true;ledgerIssue=false;}catch{ledgerIssue=true;}}
+ if(form||getRoute().r!=='request')rerender();
+});
 refresh(true);setInterval(()=>{if(!document.hidden)refresh(!loaded);},config.refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(!loaded);});
