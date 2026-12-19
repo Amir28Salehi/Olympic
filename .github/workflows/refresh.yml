@@ -43,8 +43,10 @@ jobs:
           key: olympic-feed-2026-${{ github.run_id }}
       - name: Stage static site
         run: |
-          mkdir -p _site/data _site/assets
+          mkdir -p _site/data _site/assets _site/chip-service
           cp index.html style.css logo.svg *.mjs _site/
+          cp chip-service/rules.mjs _site/chip-service/
+          node --input-type=module -e "await import('./_site/chip-ui.mjs')"
           cp data/*.json _site/data/
           cp assets/* _site/assets/
       - uses: actions/upload-pages-artifact@v3
