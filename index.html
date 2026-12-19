@@ -10,5 +10,12 @@
 <div class="body"><header class="topbar"><div id="sources" aria-live="polite">در حال بارگذاری نتایج…</div><button id="refresh" type="button">↻ به‌روزرسانی</button></header>
 <main id="main" tabindex="-1"><div id="view"><p>در حال بارگذاری داشبورد…</p></div><noscript>برای نمایش داشبورد، جاوااسکریپت مرورگر را فعال کنید.</noscript></main>
 </div></div>
-<script type="module" src="./app.mjs?v=weekly-live-2"></script>
+<script type="module">
+  import('./app.mjs?v=weekly-live-3').catch(error=>{
+    console.error('Olympic dashboard failed to start',error);
+    document.getElementById('sources').textContent='داشبورد بارگذاری نشد';
+    document.getElementById('view').innerHTML='<p role="alert">بارگذاری داشبورد ناموفق بود. <button type="button" id="retry-dashboard">تلاش دوباره</button></p>';
+    document.getElementById('retry-dashboard').addEventListener('click',()=>location.reload());
+  });
+</script>
 </body></html>

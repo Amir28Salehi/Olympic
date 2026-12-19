@@ -3,6 +3,7 @@ import {picksPath} from '../source.mjs';
 import {scoreLiveTeam} from './live-score.mjs';
 const hosts={classic:'fantasy.premierleague.com',draft:'draft.premierleague.com'};
 const path='/live';
+const draftSnapshotURL='https://amir28salehi.github.io/Olympic/data/results.json';
 const diagnostic=(stage,code)=>({stage,code});
 const fail=(stage,code)=>({state:'unavailable',diagnostic:diagnostic(stage,code)});
 const reason=e=>e?.liveCode??'unexpected';
@@ -22,8 +23,8 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
  const key=(part)=>new Request(`${origin}${path}/_cache/v1/${part}`);
  const cacheGet=async k=>{try{return await (await cache?.match(key(k)))?.json();}catch{return undefined;}};
  const cachePut=async(k,data,ttl)=>{try{await cache?.put(key(k),Response.json(data,{headers:{'Cache-Control':`public, max-age=${ttl}`}}));}catch{/* Do not fail live scoring for a cache error. */}};
- const api=async(l,p)=>{
-  const base=`https://${hosts[l]}`, signal=AbortSignal.timeout(4800);
+ const api=async(l,p,timeout=4800)=>{
+  const base=`https://${hosts[l]}`, signal=AbortSignal.timeout(timeout);
   let url=new URL(`/api/${p}`,base);
   for(let hop=0;;hop++){
    let res;
@@ -58,15 +59,37 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
   const names=Object.fromEntries(b.teams.map(t=>[t.id,t.name]));
   return {g,players:Object.fromEntries(b.elements.map(p=>[p.id,{name:p.web_name,role:p.element_type,clubId:p.team,club:names[p.team]}]))};
  });
+ let draftSnapshot;
+ const savedDraft=g=>draftSnapshot??=memo(`draft-snapshot/${g}`,90,async()=>{
+  try{
+   const res=await fetcher(draftSnapshotURL,{redirect:'error',signal:AbortSignal.timeout(3500),headers:{Accept:'application/json'}});
+   if(!res.ok)return null;
+   const {draft:d}=await res.json();
+   if(d?.season!==config.season||d.current!==g||d.teams?.week!==g)return null;
+   return Object.fromEntries(roster.flatMap(p=>{
+    const picks=d.teams.squads?.[p.id]?.picks;
+    if(!Array.isArray(picks)||picks.length!==15||picks.some(x=>!Number.isSafeInteger(x?.id)||!Number.isSafeInteger(x?.pos)))return [];
+    return [[p.id,{picks:picks.map(x=>({element:x.id,position:x.pos}))}]];
+   }));
+  }catch{return null;}
+ });
  const capture=async(l)=>{
   const stop=Date.now()+10_500;
   const retryable=e=>/^(timeout|fetch_failed|dns_error|connection_error|http_429|http_5\d\d)$/.test(reason(e));
   const getPicks=async(p,g)=>{
    const url=picksPath(l,p[l],g);
-   try{return await api(l,url);}catch(e){
-    if(!retryable(e)||Date.now()+5_000>stop)throw e;
+   const timeout=l==='draft'?2400:4800;
+   const load=async()=>{
+    const r=await api(l,url,timeout);
+    if(r?.picks?.length!==15||(l==='classic'&&r.entry_history?.event!==g))throw fault('picks_not_ready');
+    return r;
+   };
+   try{return {raw:await load()};}catch(e){
+    const saved=l==='draft'?(await savedDraft(g))?.[p.id]:null;
+    if(saved)return {raw:saved,snapshot:true};
+    if(!retryable(e)||Date.now()+timeout+175>stop)throw e;
     await new Promise(resolve=>setTimeout(resolve,175));
-    return api(l,url);
+    return {raw:await load()};
    }
   };
   let stage='week';
@@ -81,22 +104,23 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
    if(!Array.isArray(fixtures)||!fixtures.length||fixtures.some(f=>f.event!==g))return fail(stage,'invalid_shape');
    if(!fixtures.some(f=>f.started===true)&&!Object.values(live.elements).some(x=>x?.stats?.minutes>0))return {state:'waiting',week:g,diagnostic:diagnostic(stage,'not_started')};
    stage='team_picks';
-   const teams={},issues={};
+   const teams={},issues={};let snapshotTeams=0;
    for(let i=0;i<roster.length;i+=2)await Promise.all(roster.slice(i,i+2).map(async p=>{
     try{
-     const raw=await memo(`picks/${l}/${g}/${p[l]}`,150,async()=>{
-      const r=await getPicks(p,g);return r?.picks?.length===15&&(!classic||r.entry_history?.event===g)?r:null;
-     });
-     if(!raw)throw fault('picks_not_ready');
-     const value=scoreLiveTeam(l,raw,players,live,fixtures,g);
+     const {raw,snapshot}=await memo(`team-picks/${l}/${g}/${p[l]}`,150,()=>getPicks(p,g));
+     const liveValue=scoreLiveTeam(l,raw,players,live,fixtures,g);
+     const fromSnapshot=snapshot||!liveValue&&l==='draft';
+     const backup=fromSnapshot&&!liveValue?(await savedDraft(g))?.[p.id]:null;
+     const value=liveValue??(backup&&scoreLiveTeam(l,backup,players,live,fixtures,g));
      if(!value)throw fault('score_input_invalid');
+     if(fromSnapshot)snapshotTeams++;
      teams[p.id]=value;
     }catch(e){const code=reason(e);issues[code]=(issues[code]??0)+1;}
    }));
-   return Object.keys(teams).length?{state:'live',week:g,at:new Date(now()).toISOString(),teams,...(Object.keys(issues).length?{diagnostic:{stage,issues}}:{})}:{state:'unavailable',week:g,diagnostic:{stage,issues}};
+   return Object.keys(teams).length?{state:'live',week:g,at:new Date(now()).toISOString(),teams,...(snapshotTeams?{snapshotTeams}:{}),...(Object.keys(issues).length?{diagnostic:{stage,issues}}:{})}:{state:'unavailable',week:g,diagnostic:{stage,issues}};
   }catch(e){return fail(stage,reason(e));}
  };
- return await memo('weekly-live-v2',50,async()=>{
+ return await memo('weekly-live-v3',50,async()=>{
   const results=await Promise.all(leagues.map(capture));
   return {season:config.season,leagues:Object.fromEntries(leagues.map((l,i)=>[l,results[i]]))};
  });

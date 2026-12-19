@@ -61,6 +61,29 @@ const recovered=await check(url=>{
 assert.equal(attempted.size,roster.length);
 assert.equal(Object.keys(recovered.leagues.draft.teams).length,roster.length);
 assert.equal(recovered.leagues.draft.diagnostic,undefined);
+const missing=new Set(roster.slice(4).map(p=>p.draft));
+const officialDraft={season:config.season,current:g,teams:{week:g,squads:Object.fromEntries(roster.map(p=>[p.id,{picks:picks.map(x=>({id:x.element,pos:x.position}))}]))}};
+let snapshotRequests=0;
+const withSnapshot=async(url,week)=>{
+ const u=new URL(url);
+ if(u.hostname==='amir28salehi.github.io'){
+  assert.equal(u.pathname,'/Olympic/data/results.json');snapshotRequests++;
+  return Response.json({draft:{...officialDraft,teams:{...officialDraft.teams,week}}});
+ }
+ if(u.hostname==='draft.premierleague.com'&&missing.has(Number(u.pathname.match(/^\/api\/entry\/(\d+)\//)?.[1])))throw Error('fetch failed');
+ return fetcher(url);
+};
+const saved=await check(url=>withSnapshot(url,g));
+assert.equal(snapshotRequests,1);
+assert.equal(saved.leagues.draft.snapshotTeams,5);
+assert.equal(saved.leagues.draft.diagnostic,undefined);
+assert.equal(Object.keys(saved.leagues.draft.teams).length,roster.length);
+assert.equal(saved.leagues.draft.teams[roster[4].id].score,scoreLiveTeam('draft',{picks},players,draft,[fixture],g).score);
+assert.equal(saved.leagues.classic.snapshotTeams,undefined);
+const stale=await check(url=>withSnapshot(url,g-1));
+assert.equal(snapshotRequests,2);
+assert.equal(Object.keys(stale.leagues.draft.teams).length,4);
+assert.equal(stale.leagues.draft.diagnostic.issues.fetch_failed,5);
 const ids=roster.map(p=>p.id);
 const snapshot=liveSnapshot(d.leagues,g);
 const duel=evaluate({gw:g,player:ids[0],type:'D',opponent:ids[1]},snapshot);
