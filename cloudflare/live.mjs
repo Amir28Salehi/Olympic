@@ -7,17 +7,41 @@ const diagnostic=(stage,code)=>({stage,code});
 const fail=(stage,code)=>({state:'unavailable',diagnostic:diagnostic(stage,code)});
 const reason=e=>e?.liveCode??'unexpected';
 const fault=liveCode=>Object.assign(new Error(liveCode),{liveCode});
-export async function getLive(req,{cache=globalThis.caches?.default,fetcher=fetch,now=()=>Date.now()}={}){
+const redirects=new Set([301,302,303,307,308]);
+const failureCode=e=>{
+ if(['AbortError','TimeoutError'].includes(e?.name))return 'timeout';
+ const m=String(e?.message??'');
+ if(/illegal invocation|incompatible receiver/i.test(m))return 'runtime_invocation';
+ if(/dns|resolve host|getaddrinfo/i.test(m))return 'dns_error';
+ if(/certificate|\btls\b|\bssl\b/i.test(m))return 'tls_error';
+ if(/network connection lost|connection reset|connection refused/i.test(m))return 'connection_error';
+ return 'fetch_failed';
+};
+export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...args)=>globalThis.fetch(...args),now=()=>Date.now()}={}){
  const origin=new URL(req.url).origin;
  const key=(part)=>new Request(`${origin}${path}/_cache/v1/${part}`);
  const cacheGet=async k=>{try{return await (await cache?.match(key(k)))?.json();}catch{return undefined;}};
  const cachePut=async(k,data,ttl)=>{try{await cache?.put(key(k),Response.json(data,{headers:{'Cache-Control':`public, max-age=${ttl}`}}));}catch{/* Do not fail live scoring for a cache error. */}};
  const api=async(l,p)=>{
-  let res;
-  try{res=await fetcher(`https://${hosts[l]}/api/${p}`,{redirect:'error',signal:AbortSignal.timeout(4800),headers:{Accept:'application/json'}});}
-  catch(e){throw fault(['AbortError','TimeoutError'].includes(e?.name)?'timeout':'fetch_failed');}
-  if(!res.ok)throw fault(`http_${res.status}`);
-  try{return await res.json();}catch{throw fault('invalid_json');}
+  const base=`https://${hosts[l]}`, signal=AbortSignal.timeout(4800);
+  let url=new URL(`/api/${p}`,base);
+  for(let hop=0;;hop++){
+   let res;
+   try{res=await fetcher(url.href,{redirect:'manual',signal,headers:{Accept:'application/json'}});}
+   catch(e){throw fault(failureCode(e));}
+   if(redirects.has(res.status)){
+    if(hop>=2)throw fault('redirect_limit');
+    const location=res.headers.get('Location');
+    if(!location)throw fault('redirect_missing_location');
+    let target;
+    try{target=new URL(location,url);}catch{throw fault('redirect_invalid_location');}
+    if(target.origin!==base||target.username||target.password||!target.pathname.startsWith('/api/'))throw fault('redirect_outside_fpl_api');
+    try{await res.body?.cancel();}catch{/* No redirect body is needed. */}
+    url=target;continue;
+   }
+   if(!res.ok)throw fault(`http_${res.status}`);
+   try{return await res.json();}catch(e){if(signal.aborted)throw fault('timeout');throw fault('invalid_json');}
+  }
  };
  const memo=async(k,ttl,load)=>{
   const saved=await cacheGet(k);
@@ -62,7 +86,7 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=fetc
    return Object.keys(teams).length?{state:'live',week:g,at:new Date(now()).toISOString(),teams,...(Object.keys(issues).length?{diagnostic:{stage,issues}}:{})}:{state:'unavailable',week:g,diagnostic:{stage,issues}};
   }catch(e){return fail(stage,reason(e));}
  };
- return await memo('diagnostic-response',50,async()=>{
+ return await memo('connection-response',50,async()=>{
   const results=await Promise.all(leagues.map(capture));
   return {season:config.season,leagues:Object.fromEntries(leagues.map((l,i)=>[l,results[i]]))};
  });
