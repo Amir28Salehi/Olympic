@@ -69,12 +69,27 @@ function positions(id,scores,pos){
  const p=pos?.[i];return `<li>${leaguesFA[l]}: ${n(scores[i])} امتیاز${p?.rank?` · رتبه ${n(p.rank)}${p.complete?'':' (داده ناقص)'}`:''}${p?.complete?` · ${p.medal==null?'بدون مدال':medal(p.medal)}`:''}</li>`;
  }).join('')}<li>مجموع: ${n(sum(scores))}</li></ul></div>`;
 }
+function mirrorCard(c){
+ const r=c.outcome;
+ return `<dl class="chip-mirror-lines"><div><dt>زننده چیپ:</dt><dd>${html(name(c.player))}</dd></div><div><dt>کپی نتایج از:</dt><dd>${html(name(c.selection))}</dd></div>${langs.map((l,i)=>{
+  const score=r?.target?.scores?.[i],pos=r?.target?.position?.[i],award=r?.medals?.[i];
+  const performance=Number.isFinite(score)?`<span>${n(score)} امتیاز</span>${pos?.complete?`${pos.rank!=null?`<span>رتبه ${n(pos.rank)}</span>`:''}<span>${award==null?'بدون مدال':`${medal(award)} ${['طلا','نقره','برنز'][award]}`}</span>`:'<span>در انتظار رتبه و مدال</span>'}`:'<span>در انتظار امتیاز</span>';
+  return `<div class="chip-mirror-league"><dt>عملکرد ${c.status==='settled'?'نهایی':'تا این لحظه'} در ${leaguesFA[l]}:</dt><dd>${performance}</dd></div>`;
+ }).join('')}</dl>`;
+}
+function saviorCard(c){
+ const r=c.outcome;
+ const rivals=c.top?.length?c.top.map(id=>({player:id,scores:r?.targets?.find(t=>t.player===id)?.scores})):r?.targets??[];
+ const ownCells=langs.map((_,i)=>{
+  const score=r?.own?.[i], wins=rivals.filter(t=>Number.isFinite(score)&&Number.isFinite(t.scores?.[i])&&score>t.scores[i]);
+  const why=html(wins.map(t=>name(t.player)).join('، '));
+  return `<td>${wins.length?`<span class="chip-savior-win" title="بالاتر از ${why}">${n(score)}<span class="sr">، بالاتر از ${why}</span></span>`:n(score)}</td>`;
+ }).join('');
+ const state=r?.verdict==='won'?`${c.status==='settled'?'موفق':'فعلاً موفق'} · ${n(1)} 🥇`:r?.verdict==='lost'?`${c.status==='settled'?'ناموفق':'فعلاً ناموفق'} · بدون مدال`:'در انتظار نتیجه';
+ return `<table class="chip-savior-scores" aria-label="مقایسه امتیازهای چیپ ناجی"><thead><tr><th scope="col">مربی</th>${langs.map(l=>`<th scope="col">${leaguesFA[l]}</th>`).join('')}</tr></thead><tbody><tr class="chip-savior-owner"><th scope="row">${html(name(c.player))}<small>زننده چیپ</small></th>${ownCells}</tr>${rivals.map(t=>`<tr><th scope="row">${html(name(t.player))}</th>${langs.map((_,i)=>`<td>${n(t.scores?.[i])}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="chip-savior-status"><b>${state}</b>${r?.verdict==='won'?'<small>امتیاز دایره‌دار از دست‌کم یکی از رقبا در همان لیگ بالاتر است.</small>':''}</p>`;
+}
 function compact(c){
- const r=c.outcome,person=html(name(c.player));
- const mirror=c.type==='M';
- const result=mirror?langs.map((l,i)=>`<span>${leaguesFA[l]}: <b>${!r?.target?.position?.[i]?.complete?'در انتظار':r.medals?.[i]==null?'بدون مدال':medal(r.medals[i])}</b></span>`).join(''):
-  `<span><b>${r?.verdict==='won'?'۱ 🥇':r?.verdict==='lost'?'بدون مدال':'در انتظار امتیاز'}</b>${r?.beaten?.length?` · بالاتر از ${r.beaten.map(id=>html(name(id))).join('، ')}`:''}</span>`;
- return `<article class="chip-event chip-event-compact" data-chip-type="${c.type}"><div class="chip-event-top"><b>${labels[c.type]}</b><small>${liveTime(c)}</small></div><p class="chip-compact-name"><strong>${person}</strong>${mirror?` · روی ${html(name(c.selection))}`:''}</p><div class="chip-compact-result">${result}</div></article>`;
+ return `<article class="chip-event chip-event-compact" data-chip-type="${c.type}"><div class="chip-event-top"><b>${labels[c.type]}</b><small>${liveTime(c)}</small></div>${c.type==='M'?mirrorCard(c):saviorCard(c)}</article>`;
 }
 function other(c){
  if(c.type==='M'||c.type==='S')return compact(c);
