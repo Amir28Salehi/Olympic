@@ -1,0 +1,49 @@
+// Provisional FPL points. This module is never used by chip settlement.
+const mins=[0,1,3,2,1], maxs=[0,1,5,5,3];
+const roleCounts=rows=>rows.reduce((a,x)=>(a[x.role]++,a),[0,0,0,0,0]);
+const shapeOK=rows=>roleCounts(rows).slice(1).every((n,i)=>n>=mins[i+1]&&n<=maxs[i+1]);
+export function scoreLiveTeam(mode,raw,players,live,fixtures,g){
+ const classic=mode==='classic', stats=live?.elements;
+ const byId=Array.isArray(stats)?Object.fromEntries(stats.map(x=>[x.id,x.stats])):stats;
+ if(!byId||!Array.isArray(fixtures)||!fixtures.length||!Array.isArray(raw?.picks)||raw.picks.length!==15)return null;
+ const hit=classic?raw.entry_history?.event_transfers_cost:0;
+ if(!Number.isSafeInteger(hit)||hit<0||(classic&&raw.entry_history?.event!==g))return null;
+ const rows=[];
+ for(const p of raw.picks){
+  const info=players[p.element], st=classic?byId[p.element]:byId[p.element]?.stats;
+  if(!info||!Number.isInteger(info.role)||info.role<1||info.role>4||!Number.isSafeInteger(st?.total_points)||!Number.isSafeInteger(st?.minutes)||!Number.isInteger(p.position)||p.position<1||p.position>15)return null;
+  const matches=fixtures.filter(f=>f.team_h===info.clubId||f.team_a===info.clubId);
+  rows.push({id:p.element,pos:p.position,role:info.role,name:info.name,club:info.club,points:st.total_points,minutes:st.minutes,absent:st.minutes===0&&!(st.yellow_cards>0||st.red_cards>0)&&matches.every(f=>f.finished===true||f.finished_provisional===true),c:classic&&p.is_captain===true,v:classic&&p.is_vice_captain===true});
+ }
+ if(new Set(rows.map(r=>r.id)).size!==15||new Set(rows.map(r=>r.pos)).size!==15)return null;
+ const official=classic?raw.automatic_subs:raw.subs;
+ for(const a of official??[]){
+  if(a.event!==g)continue;
+  const incoming=rows.find(r=>r.id===a.element_in),outgoing=rows.find(r=>r.id===a.element_out);
+  if(incoming?.pos>11&&outgoing?.pos<=11)[incoming.pos,outgoing.pos]=[outgoing.pos,incoming.pos];
+ }
+ rows.sort((a,b)=>a.pos-b.pos);
+ const xi=rows.slice(0,11), bench=rows.slice(11);
+ if(!shapeOK(xi))return null;
+ const boost=classic&&raw.active_chip==='bboost';
+ const canIn=r=>!r.absent;
+ // Choose the highest-priority legal bench combination. Different outgoing players
+ // can allow different later bench slots even if the first replacement is the same.
+ function subs(i,current){
+  if(i===bench.length)return {lineup:current,priority:0};
+  const r=bench[i];let best=subs(i+1,current);
+  if(canIn(r))for(let j=0;j<current.length;j++){
+   const out=current[j];
+   if(!out.absent||(out.role===1)!==(r.role===1))continue;
+   const changed=current.slice();changed[j]=r;
+   if(!shapeOK(changed))continue;
+   const next=subs(i+1,changed), priority=next.priority+(1<<(bench.length-i-1));
+   if(priority>best.priority)best={lineup:next.lineup,priority};
+  }
+  return best;
+ }
+ const selected=boost?rows:subs(0,xi).lineup, cap=rows.find(x=>x.c), vice=rows.find(x=>x.v);
+ const captain=cap?.absent?(selected.includes(vice)?vice:null):cap;
+ const lineup=rows.map(r=>({id:r.id,pos:r.pos,role:r.role,name:r.name,club:r.club,points:r.points,minutes:r.minutes,c:r.c,v:r.v,multiplier:selected.includes(r)?(r===captain?(raw.active_chip==='3xc'?3:2):1):0}));
+ return {score:lineup.reduce((sum,r)=>sum+r.points*r.multiplier,0)-hit,hit,lineup};
+}

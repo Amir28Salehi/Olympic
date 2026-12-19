@@ -1,5 +1,6 @@
 import {config,roster,weekly} from '../engine.mjs';
 import {validLeague} from '../source.mjs';
+import {getLive} from './live.mjs';
 import {types,participants,games,standings,eligible,evaluate} from '../chip-service/rules.mjs';
 import base from '../data/adjustments.json' with {type:'json'};
 
@@ -190,5 +191,9 @@ export default {async scheduled(controller,env){
  const json=(v,status=200)=>Response.json(v,{status,headers});
  if(origin&&origin!==ORIGIN)return json({error:'origin'},403);
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
+ if(new URL(req.url).pathname==='/live'){
+  if(req.method!=='GET')return json({error:'method'},405);
+  try{return json(await getLive(req));}catch{return json({error:'live_unavailable'},503);}
+ }
  try{return json(await run(req,env));}catch(e){if(!e.status)console.error('Chip API error:',e.message);return json({error:e.code&&e.status?e.code:'server'},e.status??500);}
 }};
