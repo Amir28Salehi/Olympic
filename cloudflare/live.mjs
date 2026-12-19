@@ -1,9 +1,9 @@
 import {config,leagues,roster} from '../engine.mjs';
-import {picksPath} from '../source.mjs';
+import {picksPath,playerPhotoCode} from '../source.mjs';
 import {scoreLiveTeam} from './live-score.mjs';
 const hosts={classic:'fantasy.premierleague.com',draft:'draft.premierleague.com'};
 const path='/live';
-const draftSnapshotURL='https://amir28salehi.github.io/Olympic/data/results.json';
+const snapshotURL='https://amir28salehi.github.io/Olympic/data/results.json';
 const diagnostic=(stage,code)=>({stage,code});
 const fail=(stage,code)=>({state:'unavailable',diagnostic:diagnostic(stage,code)});
 const reason=e=>e?.liveCode??'unexpected';
@@ -57,22 +57,32 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
   if(Date.parse(events[0]?.deadline_time)!==Date.parse(config.season))throw fault('season_mismatch');
   if(!Number.isInteger(g)||g<1||g>38||!(Date.parse(events.find(e=>e.id===g)?.deadline_time)<=now()))return null;
   const names=Object.fromEntries(b.teams.map(t=>[t.id,t.name]));
-  return {g,players:Object.fromEntries(b.elements.map(p=>[p.id,{name:p.web_name,role:p.element_type,clubId:p.team,club:names[p.team]}]))};
+  return {g,players:Object.fromEntries(b.elements.map(p=>[p.id,{name:p.web_name,photo:playerPhotoCode(p),role:p.element_type,clubId:p.team,club:names[p.team]}]))};
  });
- let draftSnapshot;
- const savedDraft=g=>draftSnapshot??=memo(`draft-snapshot/${g}`,90,async()=>{
-  try{
-   const res=await fetcher(draftSnapshotURL,{redirect:'error',signal:AbortSignal.timeout(3500),headers:{Accept:'application/json'}});
-   if(!res.ok)return null;
-   const {draft:d}=await res.json();
-   if(d?.season!==config.season||d.current!==g||d.teams?.week!==g)return null;
-   return Object.fromEntries(roster.flatMap(p=>{
-    const picks=d.teams.squads?.[p.id]?.picks;
-    if(!Array.isArray(picks)||picks.length!==15||picks.some(x=>!Number.isSafeInteger(x?.id)||!Number.isSafeInteger(x?.pos)))return [];
-    return [[p.id,{picks:picks.map(x=>({element:x.id,position:x.pos}))}]];
-   }));
-  }catch{return null;}
- });
+ let snapshot;
+ const savedPicks=async(l,g,id)=>{
+  const ds=await (snapshot??=memo('picks-snapshot-v2',90,async()=>{
+   try{
+    const res=await fetcher(snapshotURL,{redirect:'error',signal:AbortSignal.timeout(3500),headers:{Accept:'application/json'}});
+    if(!res.ok)return null;
+    const data=await res.json();
+    return Object.fromEntries(leagues.flatMap(k=>{
+     const d=data[k],week=d?.current;
+     if(d?.season!==config.season||!Number.isInteger(week)||d?.teams?.week!==week)return [];
+     return [[k,{week,squads:Object.fromEntries(roster.flatMap(p=>{
+      const s=d.teams.squads?.[p.id], picks=s?.picks;
+      if(!Array.isArray(picks)||picks.length!==15||picks.some(x=>!Number.isSafeInteger(x?.id)||!Number.isSafeInteger(x?.pos)))return [];
+      const m=s.liveClassic,extra=k==='classic'?{
+       entry_history:{event:week,event_transfers_cost:m?.hit},active_chip:m?.chip,automatic_subs:m?.subs
+      }:{};
+      if(k==='classic'&&(!Number.isSafeInteger(m?.hit)||m.hit<0||![null,'wildcard','freehit','bboost','3xc'].includes(m.chip)||!Array.isArray(m.subs)))return [];
+      return [[p.id,{...extra,picks:picks.map(x=>({element:x.id,position:x.pos,is_captain:x.c===true,is_vice_captain:x.v===true}))}]];
+     }))}]];
+    }));
+   }catch{return null;}
+  }));
+  return ds?.[l]?.week===g?ds[l].squads[id]:null;
+ };
  const capture=async(l)=>{
   const stop=Date.now()+10_500;
   const retryable=e=>/^(timeout|fetch_failed|dns_error|connection_error|http_429|http_5\d\d)$/.test(reason(e));
@@ -85,7 +95,7 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
     return r;
    };
    try{return {raw:await load()};}catch(e){
-    const saved=l==='draft'?(await savedDraft(g))?.[p.id]:null;
+    const saved=await savedPicks(l,g,p.id);
     if(saved)return {raw:saved,snapshot:true};
     if(!retryable(e)||Date.now()+timeout+175>stop)throw e;
     await new Promise(resolve=>setTimeout(resolve,175));
@@ -109,8 +119,8 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
     try{
      const {raw,snapshot}=await memo(`team-picks/${l}/${g}/${p[l]}`,150,()=>getPicks(p,g));
      const liveValue=scoreLiveTeam(l,raw,players,live,fixtures,g);
-     const fromSnapshot=snapshot||!liveValue&&l==='draft';
-     const backup=fromSnapshot&&!liveValue?(await savedDraft(g))?.[p.id]:null;
+     const fromSnapshot=snapshot||!liveValue;
+     const backup=!liveValue&&!snapshot?await savedPicks(l,g,p.id):null;
      const value=liveValue??(backup&&scoreLiveTeam(l,backup,players,live,fixtures,g));
      if(!value)throw fault('score_input_invalid');
      if(fromSnapshot)snapshotTeams++;
@@ -120,7 +130,7 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
    return Object.keys(teams).length?{state:'live',week:g,at:new Date(now()).toISOString(),teams,...(snapshotTeams?{snapshotTeams}:{}),...(Object.keys(issues).length?{diagnostic:{stage,issues}}:{})}:{state:'unavailable',week:g,diagnostic:{stage,issues}};
   }catch(e){return fail(stage,reason(e));}
  };
- return await memo('weekly-live-v3',50,async()=>{
+ return await memo('weekly-live-v4',50,async()=>{
   const results=await Promise.all(leagues.map(capture));
   return {season:config.season,leagues:Object.fromEntries(leagues.map((l,i)=>[l,results[i]]))};
  });

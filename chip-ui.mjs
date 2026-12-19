@@ -3,6 +3,7 @@ import {names,leaguesFA} from './fa.mjs';
 import {CHIP_API} from './chip-config.mjs';
 import {evaluate} from './chip-service/rules.mjs';
 import {liveSnapshot} from './live-insights.mjs?v=live-2';
+import {liveBadge} from './live-client.mjs?v=pitch-1';
 const labels={D:'دوئل طلا',X:'دوئل نقره',S:'ناجی',M:'میرر',A:'ارتقا',G1:'گمبیت مرحله اول',G2:'گمبیت مرحله دوم',G3:'گمبیت مرحله سوم'};
 const summary={won:'موفق',lost:'ناموفق',draw:'مساوی؛ بدون انتقال',saved:'طلا کسب شد؛ چیپ برای هفته‌های بعد می‌ماند',mirrored:'مدال‌های پایه کپی شدند',waiting:'در انتظار امتیاز'};
 const errors={auth:'کد ورود معتبر نیست یا نشست تمام شده است.',closed:'مهلت ثبت یا لغو این هفته تمام شده است.',active:'برای این هفته یک چیپ فعال داری.',locked:'این درخواست قابل لغو نیست.',ineligible:'این چیپ برای تو قابل استفاده نیست.',rank:'رتبه‌بندی شروع هفته هنوز در دسترس نیست.',provider:'دریافت ددلاین رسمی یا نتایج ممکن نشد. تغییری ثبت نشد.',pending:'ابتدا باید تکلیف چیپ ارتقای هفته قبل مشخص شود.',rate:'تعداد تلاش‌های ورود بیش از حد است. حداکثر تا ۳۰ دقیقه صبر کن و بعد دوباره امتحان کن.',input:'انتخاب‌ها را بررسی کن.'};
@@ -56,10 +57,11 @@ export function chipRequestPage(){
 }
 const marks=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)?a>b?'chip-score-win':a<b?'chip-score-loss':'':'';
 const sum=x=>x?.length===2&&x.every(Number.isFinite)?x[0]+x[1]:null;
+const liveTime=c=>c.status==='settled'?'نهایی':c.live?liveBadge():'آخرین داده منتشرشده';
 function duel(c){
  const r=c.outcome, left=r?.own??[], right=r?.opp??[];
  const label=r?.verdict&&r.verdict!=='waiting'?(r.verdict==='draw'?'مساوی · بدون انتقال':`برنده${c.status==='settled'?'':' فعلی'}: ${name(r.verdict==='won'?c.player:c.opponent)}`):'در انتظار شروع یا دریافت امتیاز';
- return `<article class="chip-event chip-duel-event"><div class="chip-event-top"><b>${c.type==='D'?'🥇':'🥈'} ${labels[c.type]}</b><small>هفته ${n(c.gw)} · ${c.status==='settled'?'نهایی':c.live?'زنده · موقت':'آخرین داده منتشرشده'}</small></div><div class="chip-versus"><strong>${name(c.player)}</strong><span>در برابر</span><strong>${name(c.opponent)}</strong></div>${[...langs,'combined'].map((k,i)=>{const a=i===2?sum(left):left[i],b=i===2?sum(right):right[i];return `<div class="chip-score"><strong class="${marks(a,b)}">${n(a)}</strong><span>${leaguesFA[k]}</span><strong class="${marks(b,a)}">${n(b)}</strong></div>`;}).join('')}<p class="chip-verdict">${label}</p></article>`;
+ return `<article class="chip-event chip-duel-event"><div class="chip-event-top"><b>${c.type==='D'?'🥇':'🥈'} ${labels[c.type]}</b><small>هفته ${n(c.gw)} · ${liveTime(c)}</small></div><div class="chip-versus"><strong>${name(c.player)}</strong><span>در برابر</span><strong>${name(c.opponent)}</strong></div>${[...langs,'combined'].map((k,i)=>{const a=i===2?sum(left):left[i],b=i===2?sum(right):right[i];return `<div class="chip-score"><strong class="${marks(a,b)}">${n(a)}</strong><span>${leaguesFA[k]}</span><strong class="${marks(b,a)}">${n(b)}</strong></div>`;}).join('')}<p class="chip-verdict">${label}</p></article>`;
 }
 function positions(id,scores,pos){
  if(!scores?.some(Number.isFinite))return '';
@@ -67,12 +69,20 @@ function positions(id,scores,pos){
  const p=pos?.[i];return `<li>${leaguesFA[l]}: ${n(scores[i])} امتیاز${p?.rank?` · رتبه ${n(p.rank)}${p.complete?'':' (داده ناقص)'}`:''}${p?.complete?` · ${p.medal==null?'بدون مدال':medal(p.medal)}`:''}</li>`;
  }).join('')}<li>مجموع: ${n(sum(scores))}</li></ul></div>`;
 }
+function compact(c){
+ const r=c.outcome,person=html(name(c.player));
+ const mirror=c.type==='M';
+ const result=mirror?langs.map((l,i)=>`<span>${leaguesFA[l]}: <b>${!r?.target?.position?.[i]?.complete?'در انتظار':r.medals?.[i]==null?'بدون مدال':medal(r.medals[i])}</b></span>`).join(''):
+  `<span><b>${r?.verdict==='won'?'۱ 🥇':r?.verdict==='lost'?'بدون مدال':'در انتظار امتیاز'}</b>${r?.beaten?.length?` · بالاتر از ${r.beaten.map(id=>html(name(id))).join('، ')}`:''}</span>`;
+ return `<article class="chip-event chip-event-compact" data-chip-type="${c.type}"><div class="chip-event-top"><b>${labels[c.type]}</b><small>${liveTime(c)}</small></div><p class="chip-compact-name"><strong>${person}</strong>${mirror?` · روی ${html(name(c.selection))}`:''}</p><div class="chip-compact-result">${result}</div></article>`;
+}
 function other(c){
+ if(c.type==='M'||c.type==='S')return compact(c);
  const r=c.outcome, verdict=(r&&summary[r.verdict])??'ثبت شده';
  const league=langs.indexOf(c.selection);
- const detail=c.type==='M'?`میرر روی ${name(c.selection)}${r?.medals?` · مدال کپی‌شده: ${langs.map((l,i)=>`${leaguesFA[l]} ${r.target?.position?.[i]?.complete&&r.medals[i]==null?'بدون مدال':medal(r.medals[i])}`).join(' · ')}`:''}`:c.type==='A'?`لیگ انتخابی: ${leaguesFA[c.selection]}${r?.position?.[league]?.complete?` · مدال پس از ارتقا: ${r?.medals?.[league]==null?'بدون مدال':medal(r.medals[league])}`:''}`:c.type==='S'?`رقبا: ${c.top.map(name).join('، ')}${r?.beaten?.length?` · بالاتر از ${r.beaten.map(name).join('، ')} در حداقل یک لیگ`:''}`:'لیگ درفت';
+ const detail=c.type==='A'?`لیگ انتخابی: ${leaguesFA[c.selection]}${r?.position?.[league]?.complete?` · مدال پس از ارتقا: ${r?.medals?.[league]==null?'بدون مدال':medal(r.medals[league])}`:''}`:'لیگ درفت';
  const delta=r?.entries?.filter(x=>x.player===c.player).flatMap(e=>e.delta.map((d,i)=>d?`${d>0?'+':'−'}${n(Math.abs(d))} ${medal(i)}`:'').filter(Boolean)).join(' · ');
- return `<article class="chip-event"><div class="chip-event-top"><b>${labels[c.type]}</b><small>هفته ${n(c.gw)} · ${c.status==='settled'?'نهایی':c.live?'زنده · موقت':'موقت'}</small></div><h3>${name(c.player)}</h3><p>${detail}</p>${positions(c.player,r?.own,r?.position)}${r?.target?positions(c.selection,r.target.scores,r.target.position):''}${(r?.targets??[]).map(t=>positions(t.player,t.scores,t.position)).join('')}<p class="chip-verdict">${verdict}${delta?` · <bdi>${delta}</bdi>`:''}</p></article>`;
+ return `<article class="chip-event"><div class="chip-event-top"><b>${labels[c.type]}</b><small>هفته ${n(c.gw)} · ${liveTime(c)}</small></div><h3>${name(c.player)}</h3><p>${detail}</p>${positions(c.player,r?.own,r?.position)}<p class="chip-verdict">${verdict}${delta?` · <bdi>${delta}</bdi>`:''}</p></article>`;
 }
 function deadlineOf(src){
  if(pub?.deadline?.time>Date.now()&&Date.now()-lastPublic<95_000)return pub.deadline;

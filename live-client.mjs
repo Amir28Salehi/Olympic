@@ -10,6 +10,16 @@ export function liveLeague(feed,official,league,now=Date.now()){
  }).map(p=>[p.id,data.teams[p.id]]));
  return Object.keys(teams).length?{...data,teams}:null;
 }
+export const liveBadge=()=>'<span class="badge provisional"><span class="live-dot" aria-hidden="true"></span>زنده · موقت</span>';
+// Don't replace a fresh, complete view with an incomplete response for the same week.
+export function retainCompleteLive(previous,incoming,official,now=Date.now()){
+ const selected=Object.fromEntries(leagues.map(l=>{
+  const old=liveLeague(previous,official[l],l,now),next=liveLeague(incoming,official[l],l,now);
+  const newer=incoming?.leagues?.[l]?.week>old?.week;
+  return [l,old&&Object.keys(old.teams).length===roster.length&&!newer&&(!next||(next.week===old.week&&Object.keys(next.teams).length<roster.length))?old:incoming?.leagues?.[l]];
+ }));
+ return leagues.some(l=>selected[l])?{season:config.season,leagues:selected}:null;
+}
 export async function readLive(base,fetcher=fetch){
  try{
   const r=await fetcher(`${base}/live`,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(17_000)});

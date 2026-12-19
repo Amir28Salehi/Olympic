@@ -15,7 +15,7 @@ export function scoreLiveTeam(mode,raw,players,live,fixtures,g){
   const matches=fixtures.filter(f=>f.team_h===info.clubId||f.team_a===info.clubId);
   const open=matches.filter(f=>!f.finished&&!f.finished_provisional);
   const remaining=open.reduce((n,f)=>n+(f.started ? .4 : 1),0);
-  rows.push({id:p.element,pos:p.position,role:info.role,name:info.name,club:info.club,points:st.total_points,minutes:st.minutes,remaining,absent:st.minutes===0&&!(st.yellow_cards>0||st.red_cards>0)&&!open.length,c:classic&&p.is_captain===true,v:classic&&p.is_vice_captain===true});
+  rows.push({id:p.element,pos:p.position,role:info.role,name:info.name,club:info.club,photo:info.photo??null,points:st.total_points,minutes:st.minutes,remaining,absent:st.minutes===0&&!(st.yellow_cards>0||st.red_cards>0)&&!open.length,c:classic&&p.is_captain===true,v:classic&&p.is_vice_captain===true});
  }
  if(new Set(rows.map(r=>r.id)).size!==15||new Set(rows.map(r=>r.pos)).size!==15)return null;
  const official=classic?raw.automatic_subs:raw.subs;
@@ -46,6 +46,6 @@ export function scoreLiveTeam(mode,raw,players,live,fixtures,g){
  }
  const selected=boost?rows:subs(0,xi).lineup, cap=rows.find(x=>x.c), vice=rows.find(x=>x.v);
  const captain=cap?.absent?(selected.includes(vice)?vice:null):cap;
- const lineup=rows.map(r=>({id:r.id,pos:r.pos,role:r.role,name:r.name,club:r.club,points:r.points,minutes:r.minutes,remaining:r.remaining,c:r.c,v:r.v,multiplier:selected.includes(r)?(r===captain?(raw.active_chip==='3xc'?3:2):1):0}));
+ const lineup=rows.map(r=>({id:r.id,pos:r.pos,role:r.role,name:r.name,club:r.club,photo:r.photo,points:r.points,minutes:r.minutes,remaining:r.remaining,c:r.c,v:r.v,multiplier:selected.includes(r)?(r===captain?(raw.active_chip==='3xc'?3:2):1):0}));
  return {score:lineup.reduce((sum,r)=>sum+r.points*r.multiplier,0)-hit,hit,lineup};
 }

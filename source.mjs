@@ -8,6 +8,10 @@ export async function api(l,path,relay='',browser=false){
  try{return await json(url);}catch(error){if(relay)return json(relay.replace('{url}',encodeURIComponent(url)));if(error.message.startsWith('HTTP 4')&&!error.message.startsWith('HTTP 429'))throw error;await new Promise(r=>setTimeout(r,900));return json(url);}
 }
 export const picksPath=(l,id,g)=>`entry/${id}/event/${g}${l==='classic'?'/picks/':''}`;
+export function playerPhotoCode(x){
+ const code=String(x.code??''), match=String(x.photo??'').match(/^(\d{1,9})\.png$/i);
+ return /^\d{1,9}$/.test(code)?code:match?.[1]??null;
+}
 export function makeTeams(l,b,members,picks,fixtures,current){
  const classic=l==='classic',events=classic?b.events:b.events.data;
  const next=classic?events.find(e=>e.is_next):events.find(e=>e.id===current+1);
@@ -22,13 +26,15 @@ export function makeTeams(l,b,members,picks,fixtures,current){
  for(const x of b.elements){
   if(![1,2,3,4].includes(x.element_type))continue;
   const schedule=byTeam[x.team]??{};
-  players[x.id]={name:x.web_name,club:clubById[x.team]?.name??'',role:x.element_type,ep:finite(x.ep_next),form:finite(x.form),ppg:finite(x.points_per_game),minutes:finite(x.minutes),chance:finite(x.chance_of_playing_next_round),status:x.status,price:classic?finite(x.now_cost):null,fixtures:schedule[next?.id]??[],schedule};
+  players[x.id]={name:x.web_name,club:clubById[x.team]?.name??'',role:x.element_type,photo:playerPhotoCode(x),ep:finite(x.ep_next),form:finite(x.form),ppg:finite(x.points_per_game),minutes:finite(x.minutes),chance:finite(x.chance_of_playing_next_round),status:x.status,price:classic?finite(x.now_cost):null,fixtures:schedule[next?.id]??[],schedule};
  }
  for(const p of roster){
   const raw=picks[p[l]], sel=raw?.picks;
   if(!Array.isArray(sel)||sel.length!==15||new Set(sel.map(x=>x.element)).size!==15||new Set(sel.map(x=>x.position)).size!==15||sel.some(x=>!index.has(x.element)||!Number.isInteger(x.position)||x.position<1||x.position>15))continue;
   const bank=classic&&raw.entry_history?.event===current?finite(raw.entry_history.bank):null;
   squads[p.id]={name:members.find(r=>+(classic?r.entry:r.entry_id)===p[l])?.entry_name??'',bank,picks:sel.map(x=>({id:x.element,pos:x.position,c:x.is_captain===true,v:x.is_vice_captain===true})).sort((a,b)=>a.pos-b.pos)};
+  const hit=raw.entry_history?.event_transfers_cost;
+  if(classic&&raw.entry_history?.event===current&&Number.isSafeInteger(hit)&&hit>=0&&Object.hasOwn(raw,'active_chip'))squads[p.id].liveClassic={hit,chip:raw.active_chip??null,subs:raw.automatic_subs??[]};
  }
  return {week:current,next:next?.id??null,deadline:next?.deadline_time??null,fixtureData:availableWeeks.includes(next?.id),availableWeeks,pool:true,squads,players};
 }
