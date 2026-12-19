@@ -12,7 +12,7 @@ export function liveLeague(feed,official,league,now=Date.now()){
 }
 export async function readLive(base,fetcher=fetch){
  try{
-  const r=await fetcher(`${base}/live`,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12_000)});
+  const r=await fetcher(`${base}/live`,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(17_000)});
   if(!r.ok)return null;
   const data=await r.json();return data?.season===config.season&&data.leagues?data:null;
  }catch{return null;}

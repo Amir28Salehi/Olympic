@@ -59,6 +59,16 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
   return {g,players:Object.fromEntries(b.elements.map(p=>[p.id,{name:p.web_name,role:p.element_type,clubId:p.team,club:names[p.team]}]))};
  });
  const capture=async(l)=>{
+  const stop=Date.now()+10_500;
+  const retryable=e=>/^(timeout|fetch_failed|dns_error|connection_error|http_429|http_5\d\d)$/.test(reason(e));
+  const getPicks=async(p,g)=>{
+   const url=picksPath(l,p[l],g);
+   try{return await api(l,url);}catch(e){
+    if(!retryable(e)||Date.now()+5_000>stop)throw e;
+    await new Promise(resolve=>setTimeout(resolve,175));
+    return api(l,url);
+   }
+  };
   let stage='week';
   try{
    const b=await boot(l);if(!b)return {state:'waiting',diagnostic:diagnostic(stage,'no_active_week')};
@@ -75,7 +85,7 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
    for(let i=0;i<roster.length;i+=2)await Promise.all(roster.slice(i,i+2).map(async p=>{
     try{
      const raw=await memo(`picks/${l}/${g}/${p[l]}`,150,async()=>{
-      const r=await api(l,picksPath(l,p[l],g));return r?.picks?.length===15&&(!classic||r.entry_history?.event===g)?r:null;
+      const r=await getPicks(p,g);return r?.picks?.length===15&&(!classic||r.entry_history?.event===g)?r:null;
      });
      if(!raw)throw fault('picks_not_ready');
      const value=scoreLiveTeam(l,raw,players,live,fixtures,g);
@@ -86,7 +96,7 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
    return Object.keys(teams).length?{state:'live',week:g,at:new Date(now()).toISOString(),teams,...(Object.keys(issues).length?{diagnostic:{stage,issues}}:{})}:{state:'unavailable',week:g,diagnostic:{stage,issues}};
   }catch(e){return fail(stage,reason(e));}
  };
- return await memo('connection-response',50,async()=>{
+ return await memo('weekly-live-v2',50,async()=>{
   const results=await Promise.all(leagues.map(capture));
   return {season:config.season,leagues:Object.fromEntries(leagues.map((l,i)=>[l,results[i]]))};
  });

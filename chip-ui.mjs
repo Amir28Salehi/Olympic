@@ -1,6 +1,8 @@
 import {roster,medalIcons} from './engine.mjs';
 import {names,leaguesFA} from './fa.mjs';
 import {CHIP_API} from './chip-config.mjs';
+import {evaluate} from './chip-service/rules.mjs';
+import {liveSnapshot} from './live-insights.mjs?v=live-2';
 const labels={D:'دوئل طلا',X:'دوئل نقره',S:'ناجی',M:'میرر',A:'ارتقا',G1:'گمبیت مرحله اول',G2:'گمبیت مرحله دوم',G3:'گمبیت مرحله سوم'};
 const summary={won:'موفق',lost:'ناموفق',draw:'مساوی؛ بدون انتقال',saved:'طلا کسب شد؛ چیپ برای هفته‌های بعد می‌ماند',mirrored:'مدال‌های پایه کپی شدند',waiting:'در انتظار امتیاز'};
 const errors={auth:'کد ورود معتبر نیست یا نشست تمام شده است.',closed:'مهلت ثبت یا لغو این هفته تمام شده است.',active:'برای این هفته یک چیپ فعال داری.',locked:'این درخواست قابل لغو نیست.',ineligible:'این چیپ برای تو قابل استفاده نیست.',rank:'رتبه‌بندی شروع هفته هنوز در دسترس نیست.',provider:'دریافت ددلاین رسمی یا نتایج ممکن نشد. تغییری ثبت نشد.',pending:'ابتدا باید تکلیف چیپ ارتقای هفته قبل مشخص شود.',rate:'تعداد تلاش‌های ورود بیش از حد است. حداکثر تا ۳۰ دقیقه صبر کن و بعد دوباره امتحان کن.',input:'انتخاب‌ها را بررسی کن.'};
@@ -50,14 +52,14 @@ export function chipRequestPage(){
  const form=!open?'':active&&!admin?`${activeLine}${duelTypes.includes(active.type)?'<p class="chip-status">دوئل قطعی است و بازیکن نمی‌تواند آن را لغو کند.</p>':`<form id="chip-cancel" data-chip-ends="${info.time}">${formButton('لغو درخواست')}</form>`}`:`${activeLine}${editor}<p class="sub">در هر هفته یک چیپ فعال مجاز است.</p>`;
  const control=admin?`<div class="chip-admin"><label>مدیریت درخواست‌های <select id="chip-player" ${disabled()}>${opts(roster.map(p=>p.id),target,name)}</select></label><p class="sub">می‌توانی برای هر مربی ثبت یا جایگزین کنی، یا در شرایط خاص حتی دوئل را لغو کنی. لغو نتیجه نهایی، اثر آن را هم از جدول برمی‌دارد.</p></div>`:'';
  const history=admin&&me?.managed?.length?`<div class="chip-admin-list">${me.managed.map(r=>`<div><span>هفته ${n(r.gw)} · ${activeText(r)}${r.status==='settled'?' · نهایی':''}</span><button type="button" class="mini" data-admin-cancel="${r.gw}" ${disabled()}>لغو مدیریتی</button></div>`).join('')}</div>`:'';
- return intro+panel(admin?'مدیریت چیپ‌ها':`مربی: ${html(name(player))}`,`${control}<p>${status}</p>${note}${form}${history}${!admin&&past.length?`<p class="sub">در انتظار نتیجه: ${past.map(r=>`${labels[r.type]} هفته ${n(r.gw)}`).join('، ')}</p>`:''}${!admin&&me?.history?.length?`<details><summary>تاریخچهٔ چیپ‌های نهایی‌شده (${n(me.history.length)})</summary>${grid(me.history)}</details>`:''}<div class="chip-actions"><button type="button" class="mini" id="chip-update" ${disabled()}>به‌روزرسانی وضعیت</button><button type="button" class="mini" id="chip-logout" ${disabled()}>خروج</button></div>`);
+ return intro+panel(admin?'مدیریت چیپ‌ها':`مربی: ${html(name(player))}`,`${control}<p>${status}</p>${note}${form}${history}${!admin&&past.length?`<p class="sub">در انتظار نتیجه: ${past.map(r=>`${labels[r.type]} هفته ${n(r.gw)}`).join('، ')}</p>`:''}${!admin&&me?.history?.length?`<details><summary>تاریخچه چیپ‌های نهایی‌شده (${n(me.history.length)})</summary>${grid(me.history)}</details>`:''}<div class="chip-actions"><button type="button" class="mini" id="chip-update" ${disabled()}>به‌روزرسانی وضعیت</button><button type="button" class="mini" id="chip-logout" ${disabled()}>خروج</button></div>`);
 }
 const marks=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)?a>b?'chip-score-win':a<b?'chip-score-loss':'':'';
 const sum=x=>x?.length===2&&x.every(Number.isFinite)?x[0]+x[1]:null;
 function duel(c){
  const r=c.outcome, left=r?.own??[], right=r?.opp??[];
  const label=r?.verdict&&r.verdict!=='waiting'?(r.verdict==='draw'?'مساوی · بدون انتقال':`برنده${c.status==='settled'?'':' فعلی'}: ${name(r.verdict==='won'?c.player:c.opponent)}`):'در انتظار شروع یا دریافت امتیاز';
- return `<article class="chip-event chip-duel-event"><div class="chip-event-top"><b>${c.type==='D'?'🥇':'🥈'} ${labels[c.type]}</b><small>هفته ${n(c.gw)} · ${c.status==='settled'?'نهایی':'آخرین داده منتشرشده'}</small></div><div class="chip-versus"><strong>${name(c.player)}</strong><span>در برابر</span><strong>${name(c.opponent)}</strong></div>${[...langs,'combined'].map((k,i)=>{const a=i===2?sum(left):left[i],b=i===2?sum(right):right[i];return `<div class="chip-score"><strong class="${marks(a,b)}">${n(a)}</strong><span>${leaguesFA[k]}</span><strong class="${marks(b,a)}">${n(b)}</strong></div>`;}).join('')}<p class="chip-verdict">${label}</p></article>`;
+ return `<article class="chip-event chip-duel-event"><div class="chip-event-top"><b>${c.type==='D'?'🥇':'🥈'} ${labels[c.type]}</b><small>هفته ${n(c.gw)} · ${c.status==='settled'?'نهایی':c.live?'زنده · موقت':'آخرین داده منتشرشده'}</small></div><div class="chip-versus"><strong>${name(c.player)}</strong><span>در برابر</span><strong>${name(c.opponent)}</strong></div>${[...langs,'combined'].map((k,i)=>{const a=i===2?sum(left):left[i],b=i===2?sum(right):right[i];return `<div class="chip-score"><strong class="${marks(a,b)}">${n(a)}</strong><span>${leaguesFA[k]}</span><strong class="${marks(b,a)}">${n(b)}</strong></div>`;}).join('')}<p class="chip-verdict">${label}</p></article>`;
 }
 function positions(id,scores,pos){
  if(!scores?.some(Number.isFinite))return '';
@@ -70,7 +72,7 @@ function other(c){
  const league=langs.indexOf(c.selection);
  const detail=c.type==='M'?`میرر روی ${name(c.selection)}${r?.medals?` · مدال کپی‌شده: ${langs.map((l,i)=>`${leaguesFA[l]} ${r.target?.position?.[i]?.complete&&r.medals[i]==null?'بدون مدال':medal(r.medals[i])}`).join(' · ')}`:''}`:c.type==='A'?`لیگ انتخابی: ${leaguesFA[c.selection]}${r?.position?.[league]?.complete?` · مدال پس از ارتقا: ${r?.medals?.[league]==null?'بدون مدال':medal(r.medals[league])}`:''}`:c.type==='S'?`رقبا: ${c.top.map(name).join('، ')}${r?.beaten?.length?` · بالاتر از ${r.beaten.map(name).join('، ')} در حداقل یک لیگ`:''}`:'لیگ درفت';
  const delta=r?.entries?.filter(x=>x.player===c.player).flatMap(e=>e.delta.map((d,i)=>d?`${d>0?'+':'−'}${n(Math.abs(d))} ${medal(i)}`:'').filter(Boolean)).join(' · ');
- return `<article class="chip-event"><div class="chip-event-top"><b>${labels[c.type]}</b><small>هفته ${n(c.gw)} · ${c.status==='settled'?'نهایی':'موقت'}</small></div><h3>${name(c.player)}</h3><p>${detail}</p>${positions(c.player,r?.own,r?.position)}${r?.target?positions(c.selection,r.target.scores,r.target.position):''}${(r?.targets??[]).map(t=>positions(t.player,t.scores,t.position)).join('')}<p class="chip-verdict">${verdict}${delta?` · <bdi>${delta}</bdi>`:''}</p></article>`;
+ return `<article class="chip-event"><div class="chip-event-top"><b>${labels[c.type]}</b><small>هفته ${n(c.gw)} · ${c.status==='settled'?'نهایی':c.live?'زنده · موقت':'موقت'}</small></div><h3>${name(c.player)}</h3><p>${detail}</p>${positions(c.player,r?.own,r?.position)}${r?.target?positions(c.selection,r.target.scores,r.target.position):''}${(r?.targets??[]).map(t=>positions(t.player,t.scores,t.position)).join('')}<p class="chip-verdict">${verdict}${delta?` · <bdi>${delta}</bdi>`:''}</p></article>`;
 }
 function deadlineOf(src){
  if(pub?.deadline?.time>Date.now()&&Date.now()-lastPublic<95_000)return pub.deadline;
@@ -82,13 +84,25 @@ function paintClock(){
  document.querySelectorAll('[data-chip-ends]').forEach(f=>{if(+f.dataset.chipEnds<=Date.now())f.querySelectorAll('button,input,select').forEach(e=>e.disabled=true);});
 }
 const grid=cards=>`<div class="chip-event-grid">${cards.map(c=>c.opponent?duel(c):other(c)).join('')}</div>`;
+const inProgress=c=>!(c.gw===pub?.next?.gw&&pub?.next?.time>Date.now()&&c.status==='active')&&(c.status==='active'||c.gw===pub?.current);
+export function chipLiveCards(active,week=null,{home=false}={}){
+ const cards=(pub?.cards??[]).filter(c=>inProgress(c)&&(week==null||c.gw===week));
+ if(!cards.length)return '';
+ const shown=cards.map(c=>{
+  if(c.status!=='active')return c;
+  const data=liveSnapshot(active,c.gw);
+  return Object.keys(data).length?{...c,outcome:evaluate(c,data),live:true}:c;
+ });
+ if(!home&&!shown.some(c=>c.live))return '';
+ return panel('رقابت‌های در جریان و نتایج چیپ‌ها',`${shown.some(c=>c.live)?'<p class="sub">پیش‌نمایش با امتیاز زنده؛ مدال‌ها تا نتیجه رسمی جابه‌جا نمی‌شوند.</p>':''}${grid(shown)}`);
+}
 export function chipHome(src){
  if(!CHIP_API)return '';
  const d=deadlineOf(src),g=pub?.next?.time>Date.now()?pub.next.gw:d?.gw,cards=pub?.cards??[];
  const future=cards.filter(c=>c.gw===g&&c.status==='active'), current=cards.filter(c=>!future.includes(c)&&(c.status==='active'||c.gw===pub?.current)), history=cards.filter(c=>c.status==='settled'&&!current.includes(c));
  const timer=`<section class="chip-countdown"><div><p class="eyebrow">ددلاین رسمی فانتزی${d?` · هفته ${n(d.gw)}`:''}</p><h2>تا ددلاین هفته</h2><p>${d?`${time(d.time)} به وقت ایران`:'زمان ددلاین بعدی هنوز در دسترس نیست.'}</p></div>${d?`<div class="chip-clock" id="chip-clock" data-deadline="${d.time}" dir="ltr" aria-label="زمان مانده تا ددلاین">${clockHTML(d.time-Date.now())}</div>`:''}</section>`;
- const note=!pub?(disconnected?'سامانه ثبت هنوز در دسترس نیست.':'در حال دریافت چیپ‌ها…'):disconnected?'آخرین وضعیت دریافت‌شده نمایش داده می‌شود.':!pub.checkedAt?'امتیازهای تازه در دسترس نیست.':'آخرین دادهٔ رسمی منتشرشده نمایش داده می‌شود؛ ممکن است با بازی اختلاف زمانی داشته باشد.';
- return timer+panel(`چیپ‌های فعال ${g?`هفته ${n(g)}`:'هفته جدید'}`,`<div class="chip-section-head"><p class="sub">${note}</p><a class="button" href="#request">درخواست چیپ</a></div>${future.length?grid(future):pub&&!disconnected?'<p>هنوز چیپی برای هفته جدید فعال نشده است.</p>':''}`)+(current.length?panel('رقابت‌های در جریان و نتایج چیپ‌ها',`${pub?.checkedAt?`<p class="sub">زمان داده: کلاسیک ${time(pub.checkedAt.classic)} · درفت ${time(pub.checkedAt.draft)}</p>`:''}${grid(current)}`):'')+(history.length?panel('آرشیو نتایج چیپ‌ها',`<details><summary>نمایش ${n(history.length)} نتیجهٔ نهایی از هفته‌های قبل</summary>${grid(history)}</details>`):'');
+ const note=!pub?(disconnected?'سامانه ثبت هنوز در دسترس نیست.':'در حال دریافت چیپ‌ها…'):disconnected?'آخرین وضعیت دریافت‌شده نمایش داده می‌شود.':!pub.checkedAt?'امتیازهای تازه در دسترس نیست.':'آخرین داده رسمی منتشرشده نمایش داده می‌شود؛ ممکن است با بازی اختلاف زمانی داشته باشد.';
+ return timer+panel(`چیپ‌های فعال ${g?`هفته ${n(g)}`:'هفته جدید'}`,`<div class="chip-section-head"><p class="sub">${note}</p><a class="button" href="#request">درخواست چیپ</a></div>${future.length?grid(future):pub&&!disconnected?'<p>هنوز چیپی برای هفته جدید فعال نشده است.</p>':''}`)+(current.length?`<div data-chip-live>${chipLiveCards({},null,{home:true})}</div>`:'')+(history.length?panel('آرشیو نتایج چیپ‌ها',`<details><summary>نمایش ${n(history.length)} نتیجه نهایی از هفته‌های قبل</summary>${grid(history)}</details>`):'');
 }
 function draw(){onChange(null,true);}
 async function apply(action){

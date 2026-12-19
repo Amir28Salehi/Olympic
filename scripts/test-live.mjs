@@ -3,6 +3,8 @@ import {config,roster} from '../engine.mjs';
 import {scoreLiveTeam} from '../cloudflare/live-score.mjs';
 import {getLive} from '../cloudflare/live.mjs';
 import {liveLeague,readLive} from '../live-client.mjs';
+import {liveSnapshot,medalOutlook} from '../live-insights.mjs';
+import {evaluate} from '../chip-service/rules.mjs';
 import worker from '../cloudflare/worker.mjs';
 const g=16, now=Date.parse('2026-12-19T16:00:00Z');
 const roles=[1,2,2,2,3,3,3,3,4,4,4,1,4,2,3];
@@ -43,8 +45,51 @@ const req=new Request('https://test.example/live');
 const get=(ms=0)=>getLive(req,{cache,fetcher,now:()=>now+ms});
 const d=await get();assert.equal(Object.keys(d.leagues.draft.teams).length,roster.length);assert.equal(d.leagues.classic.week,g);
 const firstCalls=calls;assert.deepEqual(await get(40_000),d);assert.equal(calls,firstCalls);
-missDraft=true;const fallback=await get(54_000);assert.equal(fallback.leagues.draft.state,'unavailable');assert.equal(fallback.leagues.classic.state,'live');
-assert.equal(calls-firstCalls,3); // Only two live requests and classic fixtures, no repeated bootstrap or picks.
+const check=fetcher=>getLive(req,{cache:null,fetcher,now:()=>now});
+const redirect=location=>new Response(null,{status:302,headers:{Location:location}});
+const moved=await check((url,opts)=>{
+ assert.equal(opts.redirect,'manual');
+ return url.includes('bootstrap-static')&&!url.includes('?')?redirect('?v=1'):fetcher(url);
+});
+assert.equal(moved.leagues.classic.state,'live');
+assert.equal(Object.keys(moved.leagues.draft.teams).length,roster.length);
+const attempted=new Set();
+const recovered=await check(url=>{
+ if(url.includes('draft.premierleague.com/api/entry/')&&!attempted.has(url)){attempted.add(url);throw new Error('Network connection lost.');}
+ return fetcher(url);
+});
+assert.equal(attempted.size,roster.length);
+assert.equal(Object.keys(recovered.leagues.draft.teams).length,roster.length);
+assert.equal(recovered.leagues.draft.diagnostic,undefined);
+const ids=roster.map(p=>p.id);
+const snapshot=liveSnapshot(d.leagues,g);
+const duel=evaluate({gw:g,player:ids[0],type:'D',opponent:ids[1]},snapshot);
+assert.equal(duel.verdict,'draw');assert.equal(duel.ready,false);
+assert.equal(evaluate({gw:g,player:ids[0],type:'D',opponent:ids[1]},liveSnapshot({classic:d.leagues.classic},g)).verdict,'waiting');
+assert.deepEqual(liveSnapshot(d.leagues,g+1),{});
+const outlook=medalOutlook(d.leagues.draft,null,80);
+assert.equal(outlook.length,roster.length);assert.deepEqual(outlook,medalOutlook(d.leagues.draft,null,80));
+assert.ok(outlook.every(x=>x.any>=0&&x.any<=100));
+assert.equal(medalOutlook({...d.leagues.draft,teams:{[ids[0]]:d.leagues.draft.teams[ids[0]]}},null),null);
+assert.ok(team.lineup.every(x=>x.remaining===0));
+let redirectsSeen=0;
+const blocked=await check(()=>{redirectsSeen++;return redirect('https://elsewhere.example/api/bootstrap-static/');});
+assert.deepEqual(blocked.leagues.draft.diagnostic,{stage:'week',code:'redirect_outside_fpl_api'});
+assert.equal(redirectsSeen,2); // One official request per league; neither external target was contacted.
+const looping=await check(()=>redirect('/api/bootstrap-static/'));
+assert.equal(looping.leagues.draft.diagnostic.code,'redirect_limit');
+const network=await check(()=>{throw new Error('Network connection lost.');});
+assert.equal(network.leagues.draft.diagnostic.code,'connection_error');
+const timed=await check(()=>{throw new DOMException('Timed out','TimeoutError');});
+assert.equal(timed.leagues.draft.diagnostic.code,'timeout');
+const ff=globalThis.fetch;
+try{
+ globalThis.fetch=function(...args){assert.equal(this,globalThis);return fetcher(...args);};
+ assert.equal((await getLive(req,{cache:null,now:()=>now})).leagues.draft.state,'live');
+}finally{globalThis.fetch=ff;}
+const callsBeforeFallback=calls;
+missDraft=true;const fallback=await get(54_000);assert.equal(fallback.leagues.draft.state,'unavailable');assert.deepEqual(fallback.leagues.draft.diagnostic,{stage:'player_points',code:'http_503'});assert.equal(fallback.leagues.classic.state,'live');
+assert.equal(calls-callsBeforeFallback,3); // Only two live requests and classic fixtures, no repeated bootstrap or picks.
 assert.ok(liveLeague(d,{current:g-1},'draft',now));assert.equal(liveLeague(d,{current:g,events:[{id:g,finished:true}]},'draft',now),null);
 assert.equal(liveLeague(d,{current:g+1},'draft',now),null);assert.equal(liveLeague(d,{},'draft',now+200_000),null);
 assert.equal(liveLeague(fallback,{},'draft',now),null);
