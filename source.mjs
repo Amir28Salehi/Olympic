@@ -26,7 +26,7 @@ export function makeTeams(l,b,members,picks,fixtures,current){
  for(const x of b.elements){
   if(![1,2,3,4].includes(x.element_type))continue;
   const schedule=byTeam[x.team]??{};
-  players[x.id]={name:x.web_name,club:clubById[x.team]?.name??'',role:x.element_type,photo:playerPhotoCode(x),ep:finite(x.ep_next),form:finite(x.form),ppg:finite(x.points_per_game),minutes:finite(x.minutes),chance:finite(x.chance_of_playing_next_round),status:x.status,price:classic?finite(x.now_cost):null,fixtures:schedule[next?.id]??[],schedule};
+  players[x.id]={name:x.web_name,club:clubById[x.team]?.name??'',role:x.element_type,photo:playerPhotoCode(x),ep:finite(x.ep_next),form:finite(x.form),ppg:finite(x.points_per_game),minutes:finite(x.minutes),chance:finite(x.chance_of_playing_next_round),status:x.status,seasonPoints:finite(x.total_points),goals:finite(x.goals_scored),assists:finite(x.assists),cleanSheets:finite(x.clean_sheets),ownership:classic?finite(x.selected_by_percent):null,price:classic?finite(x.now_cost):null,fixtures:schedule[next?.id]??[],schedule};
  }
  for(const p of roster){
   const raw=picks[p[l]], sel=raw?.picks;
@@ -46,10 +46,12 @@ export async function fetchLeague(l,relay=config.relay,{browser=false,previous=n
  if(!Array.isArray(events)||Date.parse(events[0]?.deadline_time)!==Date.parse(config.season)||+s.league?.id!==config[l]||!Number.isInteger(cur)||cur<0||cur>38)throw Error('Unexpected league or season');
  const members=classic?s.standings?.results:s.league_entries;
  if(!Array.isArray(members)||members.length!==roster.length||s.standings?.has_next||roster.some(p=>!members.some(r=>+(classic?r.entry:r.entry_id)===p[l])))throw Error('Roster has changed; update the entry mapping.');
- const scores={}, picks={};
+ const scores={}, picks={},transfers={};
+ const playerScores=!browser&&cur?get(classic?`event/${cur}/live/`:`event/${cur}/live`).catch(()=>null):Promise.resolve(null);
  const fixtures=cur<38?api('classic','fixtures/',relay,browser).catch(()=>null):Promise.resolve(null);
  for(let i=0;i<roster.length;i+=3)await Promise.all(roster.slice(i,i+3).map(async p=>{
-  const [h,raw]=await Promise.all([get(`entry/${p[l]}/history${classic?'/':''}`).catch(()=>null),cur?get(picksPath(l,p[l],cur)).catch(()=>null):null]);
+  const [h,raw,moves]=await Promise.all([get(`entry/${p[l]}/history${classic?'/':''}`).catch(()=>null),cur?get(picksPath(l,p[l],cur)).catch(()=>null):null,classic&&cur&&!browser?get(`entry/${p[l]}/transfers/`).catch(()=>null):null]);
+  if(Array.isArray(moves))transfers[p.id]=moves.filter(x=>x.event===cur&&Number.isInteger(x.element_in)&&Number.isInteger(x.element_out)).map(x=>({in:x.element_in,out:x.element_out}));
   const rows=classic?h?.current:h?.history;
   const prior=previous?.scores?.[p[l]];
   if(!Array.isArray(rows)&&!prior)throw Error(`History unavailable for ${p[l]}`);
@@ -65,6 +67,11 @@ export async function fetchLeague(l,relay=config.relay,{browser=false,previous=n
   if(cur&&!classic){const now=s.standings?.find(r=>r.league_entry===member.id)?.event_total;if(Number.isFinite(now)&&(recent||raw))scores[p[l]][cur]=now;}
  }));
  const teams=makeTeams(l,b,members,picks,await fixtures,cur), prevTeams=previous?.teams;
+ const rawStats=(await playerScores)?.elements;
+ const stats=Array.isArray(rawStats)?Object.fromEntries(rawStats.map(x=>[x.id,x])):rawStats;
+ const before=prevTeams?.week===cur?prevTeams.weekFacts:null;
+ const playerPoints=Object.fromEntries(Object.entries(stats??{}).flatMap(([id,x])=>Number.isFinite(x?.stats?.total_points)?[[id,{points:x.stats.total_points,minutes:x.stats.minutes}]]:[]));
+ if(Object.keys(playerPoints).length||Object.keys(transfers).length||before)teams.weekFacts={points:{...before?.points,...playerPoints},transfers:{...before?.transfers,...transfers}};
  if(prevTeams?.week===cur){
   for(const [id,squad] of Object.entries(prevTeams.squads))if(!teams.squads[id]){teams.squads[id]=squad;for(const x of squad.picks)teams.players[x.id]??=prevTeams.players[x.id];}
   if(!teams.fixtureData&&prevTeams.fixtureData&&teams.next===prevTeams.next){
@@ -74,7 +81,7 @@ export async function fetchLeague(l,relay=config.relay,{browser=false,previous=n
    if(!prevTeams.availableWeeks&&Object.values(teams.squads).some(s=>s.picks.some(p=>!prevTeams.players[p.id])))teams.fixtureData=false;
   }
  }
- return {season:config.season,current:cur,at:new Date().toISOString(),scores,events:events.map(e=>({id:e.id,finished:e.finished===true&&(!classic||e.data_checked===true)})),teams:Object.keys(teams.squads).length?teams:prevTeams??teams};
+ return {season:config.season,current:cur,at:new Date().toISOString(),scores,events:events.map(e=>({id:e.id,deadline:e.deadline_time??null,finished:e.finished===true&&(!classic||e.data_checked===true)})),teams:Object.keys(teams.squads).length?teams:prevTeams??teams};
 }
 export function validLeague(data,l){return !!data&&data.season===config.season&&Number.isInteger(data.current)&&data.current>=0&&data.current<=38&&Number.isFinite(Date.parse(data.at))&&Array.isArray(data.events)&&roster.every(p=>data.scores?.[p[l]]&&typeof data.scores[p[l]]==='object');}
 export function canReplace(newer,older){return !older||(newer.current>=older.current&&Date.parse(newer.at)>=Date.parse(older.at)&&Object.entries(older.scores??{}).every(([id,weeks])=>Object.keys(weeks).every(g=>Number.isFinite(newer.scores[id]?.[g])))&&((newer.teams?.week??0)>(older.teams?.week??0)||Object.keys(older.teams?.squads??{}).every(id=>newer.teams?.squads?.[id])));}

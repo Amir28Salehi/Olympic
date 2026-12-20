@@ -7,19 +7,23 @@ import {champions,records} from './archive.mjs';
 import {names,countries,leaguesFA as lf,medals,clubs,players,teamNames,roles,historyNames,historyRecords} from './fa.mjs';
 import {predictAll,formHistory} from './models.mjs?v=analysis-1';
 import {analyzeTeam} from './team-analysis.mjs?v=analysis-1';
-import {setupChipService,bindChipForms,chipHome,chipRequestPage,chipLiveCards} from './chip-ui.mjs?v=mirror-savior-1';
+import {setupChipService,bindChipForms,chipHome,chipRequestPage,chipLiveCards,settledChipCards,chipCardGrid} from './chip-ui.mjs?v=clubhouse-1';
+import {chipGuide,chipLink,chipRules} from './chip-guide.mjs';
+import {factsFor} from './week-facts.mjs';
+import {evaluate} from './chip-service/rules.mjs';
+import {isEN,tr,translateDOM,language,switchLanguage} from './locale.mjs';
 const $=s=>document.querySelector(s), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nf=(n,d=0)=>Number.isFinite(n)?n.toLocaleString('fa-IR',{maximumFractionDigits:d}):'—', signed=n=>n>0?`+${nf(n)}`:nf(n);
-const dt=x=>Number.isFinite(Date.parse(x))?new Date(x).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tehran'}):'—';
+const nf=(n,d=0)=>Number.isFinite(n)?n.toLocaleString(language(),{maximumFractionDigits:d}):'—', signed=n=>n>0?`+${nf(n)}`:nf(n);
+const dt=x=>Number.isFinite(Date.parse(x))?new Date(x).toLocaleString(language(),{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tehran'}):'—';
 const digits=x=>String(x).replace(/[0-9]/g,n=>'۰۱۲۳۴۵۶۷۸۹'[n]);
-const name=p=>`<a class="person" href="#team/${p.id}" title="نمایش تیم ${names[p.id]}"><span aria-hidden="true">${p.flag}</span> ${names[p.id]}</a>`;
-const rawName=p=>names[p.id];
+const name=p=>`<a class="person" href="#team/${p.id}" title="نمایش تیم ${names[p.id]}"><span aria-hidden="true">${p.flag}</span> ${esc(rawName(p))}</a>`;
+const rawName=p=>isEN()?p.name:names[p.id];
 const routes={home:['⌂','نمای کلی'],medals:['◈','جدول مدال‌ها'],weeks:['▦','نتایج هفته‌ها'],teams:['⚽','تیم‌ها و آنالیز'],forecast:['◉','پیش‌بینی مدال'],compare:['⇄','مقایسه'],form:['⌁','شاخص فرم'],records:['◆','رکوردهای فصل'],chips:['✧','چیپ‌ها و گمبیت‌ها'],request:['✦','درخواست چیپ'],history:['▤','تالار افتخار']};
 const heading=(s,d)=>`<div class="heading"><p class="eyebrow">المپیک فانتزی شمال</p><h1>${s}</h1>${d?`<p>${d}</p>`:''}</div>`;
 const panel=(t,b,s='')=>`<section class="panel"><h2>${t}</h2>${s?`<p class="sub">${s}</p>`:''}${b}</section>`;
 const empty=s=>`<p class="empty">${s}</p>`;
 const badge=(s,c='')=>`<span class="badge ${c}">${s}</span>`;
-const btn=(to,s)=>`<a class="button" href="#${to}">${s} ←</a>`;
+const btn=(to,s)=>`<a class="button" href="#${to}">${s} ${isEN()?'→':'←'}</a>`;
 const table=(h,rows,caption)=>`<div class="table" tabindex="0" role="region" aria-label="${caption}"><table><thead><tr>${h.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const med=i=>i==null?'—':`<span title="${medals[i]}" aria-label="${medals[i]}">${medalIcons[i]}</span>`;
 const read=async path=>{const r=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(14_000)});if(!r.ok)throw Error('دریافت فایل ناموفق بود.');return r.json();};
@@ -29,7 +33,7 @@ let predictions={};
 let liveFeed=null,liveBusy=false,liveChecked=false;
 const liveMarkup=new WeakMap();
 const gw=()=>Math.max(0,...rounds(src));
-const getRoute=()=>{const [r,id]=location.hash.slice(1).split('/');return {r:r==='team'||(r==='form'&&id)?r:Object.hasOwn(routes,r)?r:'home',p:roster.find(p=>p.id===id)};};
+const getRoute=()=>{const [r,id]=location.hash.slice(1).split('/');return {r:r==='team'||(r==='form'&&id)?r:Object.hasOwn(routes,r)?r:'home',id,p:roster.find(p=>p.id===id)};};
 const leagueTables=()=>medalTables(src,ledger);
 const isLive=(g,l=undefined)=>(l?[l]:leagues).some(k=>{
  const d=src[k],check=notices?.leagues?.[k];
@@ -56,14 +60,16 @@ function livePanel(l,d){
  return panel(`${label} ${provisional()}`,table(['مربی','امتیاز زنده'],rows.slice(0,3).map(x=>[name(x.p),`<strong>${nf(x.score)}</strong>`]),label)+btn('weeks','همه امتیازها'),desc);
 }
 const liveRegion=mode=>`<div data-live-region="${mode}"></div>`;
-function updateRegion(box,html){if(box&&liveMarkup.get(box)!==html){box.innerHTML=html;liveMarkup.set(box,html);}}
+function updateRegion(box,html){if(box&&liveMarkup.get(box)!==html){box.innerHTML=html;translateDOM(box);liveMarkup.set(box,html);}}
 function paintLive(){
  const box=$('[data-live-region]');if(!box)return;
- const mode=box.dataset.liveRegion,{p}=getRoute();
+ const mode=box.dataset.liveRegion,{p,id}=getRoute();
  const data=Object.fromEntries(leagues.map(l=>[l,liveLeague(liveFeed,src[l],l)]));
  if(mode==='team'){updateRegion(box,`<div class="split">${leagues.map(l=>teamLineup(l,p,data[l])).join('')}</div>`);return;}
  if(mode==='weeks'){paintWeeks(box,data);return;}
  if(mode==='chips'){updateRegion(box,chipLiveCards(data));return;}
+ if(mode==='forecast'){updateRegion(box,currentMedalOutlook(data,true));return;}
+ if(mode==='home')updateRegion($('[data-week-facts]'),weekFacts(data));
  const active=leagues.some(l=>data[l]);
  const failed=liveChecked&&(!liveFeed||leagues.some(l=>liveFeed.leagues?.[l]?.state==='unavailable'));
  const status=failed?`<p class="sub">${active?'داده زنده یکی از لیگ‌ها در دسترس نیست؛ برای آن لیگ آخرین نتایج رسمی نمایش داده می‌شود.':'داده زنده در دسترس نیست؛ آخرین نتایج رسمی نمایش داده می‌شود.'}</p>`:'';
@@ -82,7 +88,7 @@ function hunger(w,g,homeView=false){
 }
 function home(){
  const g=gw(),w=weekly(src,g,ledger),t=leagueTables();
- return `<section class="hero"><div><p class="eyebrow">فانتزی لیگ برتر انگلیس</p><h1>المپیک فانتزی <em>شمال</em></h1><p>دو لیگ، یک رقابت برای مدال.</p><div class="badges">${badge(g?`آخرین هفته رسمی ${nf(g)}`:'در انتظار نتایج','week-badge')}${g&&isLive(g)?liveMark():''}</div></div><img src="./logo.svg?v=draft-theme-1" alt="" width="170" height="170"></section>${chipHome(src)}${liveRegion('home')}${g in special?panel('هانگرگیم ویک',hunger(w,g,true)):''}${panel('صدر جدول مجموع',g?medalTable('combined',t.combined.filter(r=>r.rank<=3))+btn('medals','همه جدول‌ها'):empty('هنوز نتایجی بارگذاری نشده.'))}${forecastHome()}`;
+ return `<section class="hero"><div><p class="eyebrow">فانتزی لیگ برتر انگلیس</p><h1>المپیک فانتزی <em>شمال</em></h1><p>دو لیگ، یک رقابت برای مدال.</p><div class="badges">${badge(g?`آخرین هفته رسمی ${nf(g)}`:'در انتظار نتایج','week-badge')}${g&&isLive(g)?liveMark():''}</div></div><img src="./logo.svg?v=draft-theme-1" alt="" width="170" height="170"></section>${chipHome(src)}${liveRegion('home')}${g in special?panel('هانگرگیم ویک',hunger(w,g,true)):''}${panel('جدول کامل مجموع',g?medalTable('combined',t.combined)+btn('medals','همه جدول‌ها'):empty('هنوز نتایجی بارگذاری نشده.'))}<div data-week-facts></div>${forecastHome()}`;
 }
 function medalPage(){
  const t=leagueTables(),g=gw(),w=weekly(src,g);
@@ -91,9 +97,9 @@ function medalPage(){
 function weeklyChips(g,w){
  const entries=ledger.entries.filter(a=>a.gw===g),mirrors=(ledger.mirrors??[]).filter(a=>a.gw===g);
  if(!entries.length&&!mirrors.length)return empty('برای این هفته نتیجه چیپی ثبت نشده.');
- const mirrorRows=mirrors.map(m=>`<li><span>${name(roster.find(p=>p.id===m.player))} <small>· میرر روی ${name(roster.find(p=>p.id===m.target))}</small></span><strong>${leagues.map(l=>`${lf[l]}: ${w.complete[l]?med(w.effective[l].get(m.player)):'در انتظار نتایج'}`).join(' · ')}</strong></li>`).join('');
+ const mirrorRows=mirrors.map(m=>`<li><span>${name(roster.find(p=>p.id===m.player))} <small>· ${chipLink('M')} روی ${name(roster.find(p=>p.id===m.target))}</small></span><strong>${leagues.map(l=>`${lf[l]}: ${w.complete[l]?med(w.effective[l].get(m.player)):'در انتظار نتایج'}`).join(' · ')}</strong></li>`).join('');
  const chipResult=delta=>delta.map((n,i)=>n?`<bdi>${signed(n)}</bdi> ${medals[i]}`:'').filter(Boolean).join('، ')||'بدون تغییر مدال';
- return `<ul class="chip-week">${mirrorRows}${entries.map(a=>`<li><span>${name(roster.find(p=>p.id===a.player))}${typeof a.chip==='string'&&a.chip.trim()?` <small>· ${esc(a.chip.trim())}</small>`:''}</span><strong>${chipResult(a.delta)}</strong></li>`).join('')}</ul>`;
+ return `<ul class="chip-week">${mirrorRows}${entries.map(a=>`<li><span>${name(roster.find(p=>p.id===a.player))}${typeof a.chip==='string'&&a.chip.trim()?` <small>· ${chipLink(a.chip,esc(chipRules[a.chip]?.[1]??a.chip.trim()))}</small>`:''}</span><strong>${chipResult(a.delta)}</strong></li>`).join('')}</ul>`;
 }
 function paintWeeks(box,data){
  const all=[...new Set([...rounds(src),...leagues.map(l=>data[l]?.week).filter(Boolean),...(gwSelection?[gwSelection]:[])])].sort((a,b)=>b-a);
@@ -117,65 +123,91 @@ function paintWeeks(box,data){
 function weeks(){return heading('نتایج هفته‌ها','')+'<div data-week-picker></div>'+liveRegion('weeks');}
 function teams(){return heading('تیم‌ها و آنالیز','مربی را انتخاب کن تا ترکیب رسمی، پیشنهاد تعویض و ترکیب هفته بعد را در کلاسیک و درفت ببینی.')+`<div class="team-grid">${roster.map(p=>`<a class="team-card" href="#team/${p.id}"><span>${p.flag}</span><strong>${rawName(p)}</strong><small>${countries[p.id]} ←</small></a>`).join('')}</div>`;}
 
-function teamLabel(s,l,p){if(!s.name)return '';if(l==='draft'&&/(Norway|France|Virgin islands|Ivory coast|Syria|Sweden|Georgia|Curacao|Guatemala)/i.test(s.name))return countries[p.id];return teamNames[s.name]??digits(s.name);}
+function teamLabel(s,l,p){if(!s.name)return '';if(l==='draft'&&/(Norway|France|Virgin islands|Ivory coast|Syria|Sweden|Georgia|Curacao|Guatemala)/i.test(s.name))return countries[p.id];return (isEN()?s.name:teamNames[s.name])??digits(s.name);}
 function playerPortrait(code){
  const image=/^\d{1,9}$/.test(code??'')?`<img src="https://resources.premierleague.com/premierleague/photos/players/110x140/p${code}.png" width="55" height="70" alt="" loading="lazy" decoding="async" data-player-photo>`:'';
  return `<span class="portrait" aria-hidden="true"><span class="portrait-placeholder">⚽</span>${image}</span>`;
+}
+const playerButton=(l,id,label,css='')=>`<button type="button" class="player-link ${css}" data-profile="${l}/${Number(id)}">${label}</button>`;
+function playerProfile(l,id){
+ const d=liveLeague(liveFeed,src[l],l),t=src[l]?.teams;
+ const live=Object.values(d?.teams??{}).flatMap(x=>x.lineup).find(x=>x.id===id);
+ const snapshots=d?.week>t?.week?null:t?.weekFacts?.points?.[id];
+ const x=t?.players?.[id]??live;if(!x)return;
+ const values=[['امتیاز هفته',live?.points??snapshots?.points],['دقایق هفته',live?.minutes??snapshots?.minutes],['امتیاز فصل',x.seasonPoints],['میانگین امتیاز',x.ppg],['فرم',x.form],['دقایق فصل',x.minutes],['گل',x.goals],['پاس گل',x.assists],['کلین‌شیت',x.cleanSheets],['درصد مالکیت',x.ownership,'%'],['قیمت',x.price==null?null:x.price/10,' £m'],['شانس بازی هفته بعد',x.chance,'%']].filter(([,y])=>Number.isFinite(y));
+ const dialog=$('#player-profile');
+ dialog.innerHTML=`<div class="profile-head">${playerPortrait(x.photo)}<div><p class="eyebrow">پروفایل بازیکن</p><h2 id="profile-title">${esc((!isEN()&&players[x.name])||x.name)}</h2><p>${esc((!isEN()&&clubs[x.club])||x.club||'—')} · ${roles[x.role]??'—'} · ${lf[l]}</p></div><form method="dialog"><button class="mini" aria-label="بستن">✕</button></form></div><dl class="profile-stats">${values.map(([label,val,unit])=>`<div><dt>${label}</dt><dd><bdi>${nf(val,1)}${unit??''}</bdi></dd></div>`).join('')}</dl>${!values.length?empty('آمار این بازیکن هنوز در دسترس نیست.'):''}${live?`<p class="sub">هفته ${nf(d.week)} · ${provisional()}</p>`:''}`;
+ translateDOM(dialog);if(!dialog.open)dialog.showModal();
+}
+function weekFacts(data){
+ const week=Math.max(gw(),...leagues.map(l=>data[l]?.week??0));
+ const topics={incoming:['📥','بهترین ترنسفر ورودی'],outgoing:['📤','بدترین فروش (بیشترین امتیاز از دست‌رفته)'],captain:['⭐','بهترین کاپیتان'],lowCaptain:['🪫','کم‌امتیازترین کاپیتان'],top:['👑','دارندگان پُرامتیازترین بازیکن'],bench:['🪑','بیشترین امتیاز روی نیمکت']};
+ const html=leagues.map(l=>{
+  const f=factsFor(src[l],data[l]);if(f.week!==week)return '';
+  const rows=Object.entries(f.cards).filter(([k,a])=>a.length&&(k==='outgoing'||k==='incoming'?f.transfersComplete:f.complete));
+  if(!rows.length)return panel(lf[l],empty('هنوز داده کافی برای فکت‌های این لیگ در دسترس نیست.'));
+  return `<section class="facts-league"><h3>${lf[l]} ${f.live?provisional():''}</h3><div class="fact-grid">${rows.map(([k,a])=>{
+   const grouped=Map.groupBy(a,x=>x.id);
+   return `<article class="fact-tile"><h4>${topics[k][0]} ${k==='top'&&!f.maxGlobal?'بیشترین امتیاز بین ترکیب‌ها':topics[k][1]}</h4>${[...grouped.values()].map(group=>{const [{x,id,points}]=group;return `<div class="fact-row">${playerPortrait(x.photo)}<div>${playerButton(l,id,esc((!isEN()&&players[x.name])||x.name))}<small>${[...new Set(group.map(a=>a.manager))].map(id=>{const p=roster.find(x=>x.id===id);return p?name(p):'';}).join(' · ')}</small></div><strong class="fact-points"><bdi>${nf(points)}</bdi><small>امتیاز</small></strong></div>`;}).join('')}</article>`;
+  }).join('')}</div>${l==='classic'&&!f.transfersComplete?'<p class="sub">فکت‌های ترنسفر پس از دریافت داده هر ۹ مربی نمایش داده می‌شوند.</p>':''}</section>`;
+ }).join('');
+ return panel(`فکت‌های هفته${week?` ${nf(week)}`:''}`,html||empty('هنوز داده‌ای برای فکت‌های هفته نداریم.'),'امتیاز کاپیتان‌ها بدون ضریب است. در «بدترین فروش»، بازیکن خروجی بیشترین امتیاز خام را گرفته است.');
 }
 function teamLineup(l,p,d){
  const t=src[l]?.teams,s=t?.squads?.[p.id],live=d?.teams[p.id];
  if(!live&&!s)return panel(lf[l],empty('ترکیب رسمی قابل نمایش نیست.'));
  const lineup=live?.lineup??s.picks.map(x=>({...t.players[x.id],...x}));
- const label=x=>esc(players[x.name]??x.name??'—');
- const row=(xs,bench=false)=>xs.length?`<div class="pitch-row${bench?' pitch-bench':''}">${xs.map(x=>`<div class="shirt ${x.c?'captain':''}">${playerPortrait(x.photo??t?.players?.[x.id]?.photo)}${x.c||x.v?`<span class="pitch-armband" title="${x.c?'کاپیتان':'نایب‌کاپیتان'}">${x.c?'★':'☆'}</span>`:''}<b>${label(x)}</b>${live?`<small class="pitch-points" title="امتیاز بازیکن${x.multiplier>1?` با ضریب ${nf(x.multiplier)}`:''}${x.multiplier===0?'؛ فعلاً در جمع تیم نیست':''}">${nf(x.points*(x.multiplier||1))}${x.multiplier===0?'*':''}</small>`:''}</div>`).join('')}</div>`:'';
+ const label=x=>esc((!isEN()&&players[x.name])||x.name||'—');
+ const row=(xs,bench=false)=>xs.length?`<div class="pitch-row${bench?' pitch-bench':''}">${xs.map(x=>`<div class="shirt ${x.c?'captain':''}">${playerPortrait(x.photo??t?.players?.[x.id]?.photo)}${x.c||x.v?`<span class="pitch-armband" title="${x.c?'کاپیتان':'نایب‌کاپیتان'}">${x.c?'★':'☆'}</span>`:''}${playerButton(l,x.id,label(x),'pitch-player')}${live?`<small class="pitch-points" title="امتیاز بازیکن${x.multiplier>1?` با ضریب ${nf(x.multiplier)}`:''}${x.multiplier===0?'؛ فعلاً در جمع تیم نیست':''}">${nf(x.points*(x.multiplier||1))}${x.multiplier===0?'*':''}</small>`:''}</div>`).join('')}</div>`:'';
  const bench=lineup.filter(x=>x.pos>11);
  const field=roles.slice(1).map((_,i)=>row(lineup.filter(x=>x.pos<=11&&x.role===i+1))).join('');
- const rows=(arr)=>arr.map(x=>[`<b>${label(x)}</b>${x.c?` ${badge('کاپیتان','gold')}`:x.v?` ${badge('نایب‌کاپیتان')}`:''}`,esc(roles[x.role]??'—'),esc(clubs[x.club]??x.club??'—')]);
+ const rows=(arr)=>arr.map(x=>[`${playerButton(l,x.id,label(x))}${x.c?` ${badge('کاپیتان','gold')}`:x.v?` ${badge('نایب‌کاپیتان')}`:''}`,esc(roles[x.role]??'—'),esc((!isEN()&&clubs[x.club])||x.club||'—')]);
  const official=!live?`<h3>ترکیب اصلی</h3>${table(['بازیکن','پست','باشگاه'],rows(lineup.filter(x=>x.pos<=11)),`ترکیب اصلی ${lf[l]}`)}<h3>نیمکت</h3>${row(bench,true)}${table(['بازیکن','پست','باشگاه'],rows(bench),`نیمکت ${lf[l]}`)}`:'';
  return panel(`${lf[l]}${live?` · هفته ${nf(d.week)} ${provisional()}`:''}`,`${live?`<p><strong>${nf(live.score)} امتیاز زنده</strong>${live.hit?` · پس از کسر ${nf(live.hit)} امتیاز ترنسفر`:''}</p>`:''}<div class="pitch" role="group" aria-label="ترکیب اصلی ${lf[l]}">${field}</div>${live?`<h3>نیمکت</h3>${row(bench,true)}<p class="sub">* فعلاً در جمع تیم نیست. امتیاز کاپیتان با ضریب نمایش داده می‌شود.</p>`:official}`,!live?`${esc(teamLabel(s,l,p))}${s.name?' · ':''}آخرین ترکیب عمومی، هفته ${nf(t.week)}${t.week<src[l].current?' · ترکیب جدید هنوز در دسترس نیست.':''}`:'');
 }
 function team(p){if(!p)return teams();return heading(`${p.flag} ${rawName(p)}`,`نمای تیم · ${countries[p.id]}`)+`<div class="controls chooser">${btn('teams','همه تیم‌ها')}${btn(`form/${p.id}`,'نمودار فرم فصل')}${btn('forecast','پیش‌بینی هفته بعد')}</div>`+liveRegion('team');}
-const adviceName=x=>esc(players[x.player.name]??x.player.name);
-const adviceClub=x=>esc(clubs[x.player.club]??x.player.club);
-function advicePlayer(x,label,kind='',points=''){
- return `<div class="advice-player">${playerPortrait(x.player.photo)}<span class="advice-tag ${kind}">${label}</span><b>${adviceName(x)}</b><small>${adviceClub(x)}</small>${points?`<small class="advice-points">${points}</small>`:''}</div>`;
+const adviceName=x=>esc((!isEN()&&players[x.player.name])||x.player.name);
+const adviceClub=x=>esc((!isEN()&&clubs[x.player.club])||x.player.club);
+function advicePlayer(l,x,label,kind='',points=''){
+ return `<div class="advice-player">${playerPortrait(x.player.photo)}<span class="advice-tag ${kind}">${label}</span>${playerButton(l,x.id,adviceName(x))}<small>${adviceClub(x)}</small>${points?`<small class="advice-points">${points}</small>`:''}</div>`;
 }
-function adviceLineup(a){
+function adviceLineup(a,l){
  const shape=a.xi.shape.map(x=>nf(x)).join('–');
- const row=(xs,bench=false)=>`<div class="pitch-row${bench?' pitch-bench':''}">${xs.map((x,i)=>`<div class="shirt">${playerPortrait(x.player.photo)}<b>${bench?`${nf(i+1)}. `:''}${adviceName(x)}</b><small class="pitch-points" aria-label="${nf(x.now,1)} امتیاز تخمینی">${nf(x.now,1)}</small></div>`).join('')}</div>`;
+ const row=(xs,bench=false)=>`<div class="pitch-row${bench?' pitch-bench':''}">${xs.map((x,i)=>`<div class="shirt">${playerPortrait(x.player.photo)}${playerButton(l,x.id,`${bench?`${nf(i+1)}. `:''}${adviceName(x)}`,'pitch-player')}<small class="pitch-points" aria-label="${nf(x.now,1)} امتیاز تخمینی">${nf(x.now,1)}</small></div>`).join('')}</div>`;
  return `<details class="advice-lineup"><summary>⚽ ترکیب و نیمکت پیشنهادی <bdi>${shape}</bdi></summary><div class="pitch" role="group" aria-label="ترکیب پیشنهادی">${roles.slice(1).map((_,i)=>row(a.xi.xi.filter(x=>x.player.role===i+1))).join('')}</div><h4>ترتیب نیمکت</h4>${row(a.bench,true)}<p class="sub">اعداد کنار بازیکنان، امتیاز تخمینی هفته آینده‌اند.</p></details>`;
 }
 function fixtureLabel(x,g,next){
  const f=x.player.schedule?.[g]??(g===next?x.player.fixtures??[]:[]);
- return f.length?f.map(a=>`${esc(clubs[a.club]??a.club)} (${a.home?'خانه':'خارج'}${Number.isFinite(a.difficulty)?`، سختی ${nf(a.difficulty)} از ۵`:''})`).join(' + '):'بدون بازی ثبت‌شده';
+ return f.length?f.map(a=>`${esc((!isEN()&&clubs[a.club])||a.club)} (${a.home?'خانه':'خارج'}${Number.isFinite(a.difficulty)?`، سختی ${nf(a.difficulty)} از ۵`:''})`).join(' + '):'بدون بازی ثبت‌شده';
 }
 function teamAdvice(p,l){
  const d=src[l],a=analyzeTeam(d,l,p.id),classic=l==='classic';
  if(!a)return panel(`آنالیز ${lf[l]}`,empty('برای پیشنهاد قابل اتکا، ترکیب عمومی و برنامه هفته آینده لازم است. اگر مهلت گذشته باشد، آنالیز بعد از انتشار داده هفته جدید برمی‌گردد.'));
  const notes=classic?`${Number.isFinite(a.bank)?`موجودی ثبت‌شده: ${nf(a.bank/10,1)} میلیون. `:''}اختلاف قیمت، بر اساس قیمت بازار است؛ قیمت فروش واقعی، تعداد ترنسفر رایگان و جریمه را در FPL بررسی کن.${a.pool?'':' فهرست ورودی فعلاً محدود به بازیکنان حاضر در ترکیب‌های منتشرشده است.'}`:'نامزدها در ترکیب منتشرشده هیچ تیم لیگ دیده نشده‌اند؛ آزادبودن قطعی و اولویت ویور را در Draft بررسی کن.';
- const captains=classic?`<h3>کاپیتان و نایب</h3>${a.captains.length?`<div class="advice-captains">${a.captains.map((x,i)=>advicePlayer(x,i?'☆ نایب‌کاپیتان':'★ کاپیتان','lead',`${nf(x.now,1)} امتیاز تخمینی`)).join('')}</div>`:empty('کاپیتان مطمئنی از ترکیب فعلی پیدا نشد.')}`:'';
+ const captains=classic?`<h3>کاپیتان و نایب</h3>${a.captains.length?`<div class="advice-captains">${a.captains.map((x,i)=>advicePlayer(l,x,i?'☆ نایب‌کاپیتان':'★ کاپیتان','lead',`${nf(x.now,1)} امتیاز تخمینی`)).join('')}</div>`:empty('کاپیتان مطمئنی از ترکیب فعلی پیدا نشد.')}`:'';
  const moves=a.transfers.length?`<ol class="analysis-moves">${a.transfers.map(({out,incoming,cost,gain})=>{
   const delta=`+${nf(gain,1)}`, price=classic&&cost!==null?`${cost>0?'+':''}${nf(cost/10,1)}`:null;
-  return `<li class="advice-move"><div class="advice-swap">${advicePlayer(out,'↗ خروج','out')}<span class="advice-arrow" aria-hidden="true">←</span>${advicePlayer(incoming,'↙ ورود','in')}</div><div class="advice-metrics"><span><span aria-hidden="true">📈 </span><bdi>${delta}</bdi> امتیاز تخمینی</span>${price===null?'':`<span><span aria-hidden="true">💰 </span><bdi>${price}</bdi> میلیون</span>`}</div><details class="advice-explanation"><summary>چرا این پیشنهاد؟</summary><p>این تعویض هم‌پست (${esc(roles[incoming.player.role])}) در افق بررسی، میانگین وزنی امتیاز ترکیب اصلی را حدود <bdi>${delta}</bdi> امتیاز بهتر می‌کند.${price===null?'':` اختلاف قیمت بازار دو بازیکن <bdi>${price}</bdi> میلیون است.`}</p><ul>${a.weeks.map(g=>`<li>هفته ${nf(g)}: ${fixtureLabel(incoming,g,a.next)}</li>`).join('')}</ul></details></li>`;
+  return `<li class="advice-move"><div class="advice-swap">${advicePlayer(l,out,'↗ خروج','out')}<span class="advice-arrow" aria-hidden="true">←</span>${advicePlayer(l,incoming,'↙ ورود','in')}</div><div class="advice-metrics"><span><span aria-hidden="true">📈 </span><bdi>${delta}</bdi> امتیاز تخمینی</span>${price===null?'':`<span><span aria-hidden="true">💰 </span><bdi>${price}</bdi> میلیون</span>`}</div><details class="advice-explanation"><summary>چرا این پیشنهاد؟</summary><p>این تعویض هم‌پست (${esc(roles[incoming.player.role])}) در افق بررسی، میانگین وزنی امتیاز ترکیب اصلی را حدود <bdi>${delta}</bdi> امتیاز بهتر می‌کند.${price===null?'':` اختلاف قیمت بازار دو بازیکن <bdi>${price}</bdi> میلیون است.`}</p><ul>${a.weeks.map(g=>`<li>هفته ${nf(g)}: ${fixtureLabel(incoming,g,a.next)}</li>`).join('')}</ul></details></li>`;
  }).join('')}</ol>`:empty(!classic&&!a.fullDraft?'برای پیشنهاد ویور، فهرست کامل بازیکنان و ترکیب هر ۹ تیم باید به‌روز شود.':'در داده‌های فعلی، تعویض هم‌پست با بهبود کافی پیدا نشد.');
  const captainReasons=classic&&a.captains.length?`<p>کاپیتان و نایب از ترکیب پیشنهادی، به‌ترتیب امتیاز تخمینی هفته بعد انتخاب شده‌اند:</p><ul>${a.captains.map(x=>`<li>${adviceName(x)}: ${fixtureLabel(x,a.next,a.next)}</li>`).join('')}</ul>`:'';
- return panel(`آنالیز ${lf[l]} · هفته ${nf(a.next)}`,`<div class="analysis-team">${captains}${adviceLineup(a)}<h3>${classic?'پیشنهاد ترنسفر':'پیشنهاد ویور یا بازیکن آزاد'}</h3>${moves}<details class="advice-explanation advice-method"><summary>روش محاسبه و نکات مهم</summary>${captainReasons}<p>مدل از فرم، میانگین امتیاز، دقایق بازی، وضعیت حضور، سختی و میزبانی بازی‌ها و امتیاز مورد انتظار رسمی (در صورت وجود) استفاده می‌کند و به هفته‌های نزدیک‌تر وزن بیشتری می‌دهد.</p><p>${notes} پیشنهادها مستقل‌اند، نه یک بسته چندتعویضی.</p><p>مبنای ترکیب: هفته ${nf(a.week)} · هفته‌های بررسی: ${a.weeks.map(x=>nf(x)).join('، ')}</p></details></div>`);
+ return panel(`آنالیز ${lf[l]} · هفته ${nf(a.next)}`,`<div class="analysis-team">${captains}${adviceLineup(a,l)}<h3>${classic?'پیشنهاد ترنسفر':'پیشنهاد ویور یا بازیکن آزاد'}</h3>${moves}<details class="advice-explanation advice-method"><summary>روش محاسبه و نکات مهم</summary>${captainReasons}<p>مدل از فرم، میانگین امتیاز، دقایق بازی، وضعیت حضور، سختی و میزبانی بازی‌ها و امتیاز مورد انتظار رسمی (در صورت وجود) استفاده می‌کند و به هفته‌های نزدیک‌تر وزن بیشتری می‌دهد.</p><p>${notes} پیشنهادها مستقل‌اند، نه یک بسته چندتعویضی.</p><p>مبنای ترکیب: هفته ${nf(a.week)} · هفته‌های بررسی: ${a.weeks.map(x=>nf(x)).join('، ')}</p></details></div>`);
 }
 function teamPage(p){return p?team(p)+`<section aria-label="آنالیز فانتزی"><h2>آنالیز و پیشنهادهای تیم</h2><div class="split">${leagues.map(l=>teamAdvice(p,l)).join('')}</div></section>`:teams();}
-const forecastLeagues=[...leagues,'combined'];
+const forecastLeagues=leagues;
 function forecastData(){
  const active=Object.fromEntries(leagues.map(l=>[l,Date.parse(src[l]?.teams?.deadline)>Date.now()?src[l]:null]));
  if(leagues.some(l=>predictions.sources?.[l]!==active[l]))predictions={sources:active,rows:predictAll(active)};
  return predictions.rows??{};
 }
-const forecastWeek=l=>src[l==='combined'?'classic':l]?.teams?.next;
+const forecastWeek=l=>src[l]?.teams?.next;
 const chance=x=>`<div class="chance"><b>${nf(x.any,1)}٪</b><meter min="0" max="100" value="${x.any}" aria-label="شانس کسب مدال"></meter></div>`;
-const combinedNote='«مجموع» بر پایه جمع امتیاز خام کلاسیک و درفت همان هفته است؛ در لیگ مدال رسمی جداگانه‌ای ندارد.';
-function currentMedalOutlook(data){
+function currentMedalOutlook(data,full=false){
+ const columns=['مربی','🥇 طلا','🥈 نقره','🥉 برنز','شانس مدال'];
+ if(full)return `<section class="panel" id="forecast-current" tabindex="-1"><h2>شانس مدال هفته جاری · همه مربیان</h2><p class="sub">تخمین زنده است و در مدال رسمی اثر ندارد.</p><div class="split">${leagues.map(l=>{const d=data[l],r=medalOutlook(d,src[l]);return panel(`${lf[l]}${d?` · هفته ${nf(d.week)}`:''}`,r?table(columns,r.map(x=>[name(x.p),...x.pct.map(y=>`${nf(y,1)}٪`),chance(x)]),lf[l]):empty('برای تخمین شانس، داده زنده کامل هر ۹ تیم لازم است.'));}).join('')}</div></section>`;
  return panel('بیشترین شانس مدال در هفته جاری',`<div class="forecast-top">${leagues.map(l=>{
   const d=data[l], rows=medalOutlook(d,src[l]);
   return `<section><h3>${lf[l]}${d?` · هفته ${nf(d.week)}`:''}</h3>${rows?`<ol>${rows.slice(0,3).map(x=>`<li><div><strong>${name(x.p)}</strong><small class="outlook-colors">${x.pct.map((n,i)=>`<span aria-label="${medals[i]}: ${nf(n,1)} درصد">${medalIcons[i]} ${nf(n,1)}٪</span>`).join('')}</small></div>${chance(x)}</li>`).join('')}</ol>`:empty(d?'برای تخمین شانس، داده زنده کامل هر ۹ تیم لازم است.':'وقتی امتیازهای زنده هفته برسند، تخمین نمایش داده می‌شود.')}</section>`;
- }).join('')}</div>`,'تخمین موقت بر اساس امتیاز فعلی، فرم بازیکنان و بازی‌های باقی‌مانده یا در جریان. ترکیب موثر فعلی مبناست؛ تعویض احتمالی و اثر چیپ‌ها در این درصدها نیست.');
+ }).join('')}</div>${btn('forecast/current','شانس مدال همه مربیان')}`,'تخمین موقت بر اساس امتیاز فعلی، فرم بازیکنان و بازی‌های باقی‌مانده یا در جریان. ترکیب موثر فعلی مبناست؛ تعویض احتمالی و اثر چیپ‌ها در این درصدها نیست.');
 }
 function forecastHome(){
  const rows=forecastData();
@@ -185,9 +217,9 @@ function forecastHome(){
 }
 function forecast(){
  const rows=forecastData();
- return heading('پیش‌بینی مدال','شانس طلا، نقره، برنز و کسب هر مدال در هفته بعد.')+forecastLeagues.map(l=>{
+ return heading('پیش‌بینی مدال','شانس طلا، نقره، برنز و کسب هر مدال در هفته بعد.')+liveRegion('forecast')+forecastLeagues.map(l=>{
    const r=rows[l];if(!r)return panel(lf[l],empty('ترکیب‌های رسمی و برنامه هفته آینده هنوز برای این پیش‌بینی کافی نیستند.'));
-   return panel(`${lf[l]} · هفته ${nf(forecastWeek(l))}`,table(['مربی','امتیاز مورد انتظار','🥇 طلا','🥈 نقره','🥉 برنز','شانس مدال'],r.map(x=>[name(x.p),nf(x.score,1),...x.pct.map(n=>`${nf(n,1)}٪`),chance(x)]),`پیش‌بینی ${lf[l]}`),l==='combined'?combinedNote:`بر پایه تیم‌های هفته ${nf(src[l].teams.week)} · مهلت: ${dt(src[l].teams.deadline)}`);
+   return panel(`${lf[l]} · هفته ${nf(forecastWeek(l))}`,table(['مربی','امتیاز مورد انتظار','🥇 طلا','🥈 نقره','🥉 برنز','شانس مدال'],r.map(x=>[name(x.p),nf(x.score,1),...x.pct.map(n=>`${nf(n,1)}٪`),chance(x)]),`پیش‌بینی ${lf[l]}`),`بر پایه تیم‌های هفته ${nf(src[l].teams.week)} · مهلت: ${dt(src[l].teams.deadline)}`);
  }).join('')+panel('این درصدها چطور حساب می‌شوند؟','<p>مدل ۵۰۰۰ سناریو با آخرین ترکیب عمومی، احتمال بازی، فرم و برنامه مسابقه‌ها اجرا می‌کند. کاپیتان، نایب و تعویض نیمکت به‌شکل تقریبی لحاظ می‌شوند.</p><p class="sub">درصدها تخمین مدل‌اند و کالیبره نشده‌اند. نقل‌وانتقال و تغییر کاپیتان منتشرنشده، چیپ و جریمه لحاظ نمی‌شوند. تساوی در مرز سکو ممکن است تعداد مدال‌گیرها را بیشتر کند.</p>');
 }
 const select=(key,selected)=>`<label class="control">مربی ${key==='ca'?'اول':'دوم'} <select id="${key}">${roster.map(p=>`<option value="${p.id}"${selected===p.id?' selected':''}>${rawName(p)}</option>`).join('')}</select></label>`;
@@ -232,7 +264,7 @@ function recordPage(){
  return heading('رکوردهای فصل','رکوردهای امتیاز و مدال‌گیری')+`<div class="record-grid">${cards.join('')}</div><p class="record-caption">رکوردهای هفته‌ای که هنوز نهایی نشده ممکن است تغییر کنند.</p>`+panel('روند مدال‌گیری',complete.length?`<details><summary>نمایش آمار همه مربیان</summary>${table(['مربی','رکورد مدال پیاپی','مدال در هر دو لیگ','هفته بدون مدال'],streaks.sort((a,b)=>b.max-a.max||b.both-a.both).map(r=>[name(r.p),nf(r.max),nf(r.both),nf(r.none)]),'روند مدال‌گیری')}</details>`:empty('هنوز داده کافی نیست.'));
 }
 
-function history(){const hist=x=>x.split(' vs ').map(y=>historyNames[y]??y).join(' مقابل ');return heading('تالار افتخار','قهرمانان دوره‌های قبل و رکوردهای تاریخی ثبت‌شده لیگ.')+panel('قهرمانان دوره‌ها',table(['فصل (شمسی)','کلاسیک','رودررو','درفت','جام حذفی','جام جهانی','یورو'],champions.map(r=>[digits(r[0]),...r.slice(1).map(x=>esc(x?hist(x):'—'))]),'قهرمانان دوره‌ها'))+panel('رکوردهای تاریخی',table(['رکورد','مربی','امتیاز یا تعداد'],records.map((r,i)=>[historyRecords[i],esc(hist(r[1])),digits(r[2].replace('-point margin',' امتیاز اختلاف'))]),'رکوردهای تاریخی'));}
+function history(){const hist=x=>isEN()?x:x.split(' vs ').map(y=>historyNames[y]??y).join(' مقابل ');return heading('تالار افتخار','قهرمانان دوره‌های قبل و رکوردهای تاریخی ثبت‌شده لیگ.')+panel('قهرمانان دوره‌ها',table(['فصل (شمسی)','کلاسیک','رودررو','درفت','جام حذفی','جام جهانی','یورو'],champions.map(r=>[digits(r[0]),...r.slice(1).map(x=>esc(x?hist(x):'—'))]),'قهرمانان دوره‌ها'))+panel('رکوردهای تاریخی',table(['رکورد','مربی','امتیاز یا تعداد'],records.map((r,i)=>[isEN()?r[0]:historyRecords[i],esc(hist(r[1])),isEN()?esc(r[2]):digits(r[2].replace('-point margin',' امتیاز اختلاف'))]),'رکوردهای تاریخی'));}
 const chipLabels=['ارتقا','آینه','دوئل طلا','دوئل نقره','نجات‌بخش'];
 function validate(x){if(!x||!Array.isArray(x.entries)||!x.status||typeof x.status!=='object'||Array.isArray(x.status))throw Error('ساختار دفتر ثبت معتبر نیست.');for(const a of x.entries)if(!a||!roster.some(p=>p.id===a.player)||!(a.gw===null||(Number.isInteger(a.gw)&&a.gw>=1&&a.gw<=38))||!['classic','draft','shared'].includes(a.league)||!Array.isArray(a.delta)||a.delta.length!==3||!a.delta.every(n=>Number.isSafeInteger(n)&&Math.abs(n)<=99)||typeof a.note!=='string')throw Error('یکی از ردیف‌های تغییر مدال معتبر نیست.');for(const [id,s] of Object.entries(x.status))if(!roster.some(p=>p.id===id)||!s||typeof s.used!=='string'||!/^[AMDXS]*$/.test(s.used)||!Array.isArray(s.gambits)||s.gambits.length!==3||!s.gambits.every(v=>['unused','success','failed'].includes(v)))throw Error('وضعیت چیپ یا گمبیت معتبر نیست.');   const idSet=new Set(roster.map(p=>p.id)),seen=new Set();
    if(Object.hasOwn(x,'mirrors')){
@@ -244,7 +276,20 @@ function validate(x){if(!x||!Array.isArray(x.entries)||!x.status||typeof x.statu
    }
    return x;
 }
-function chips(){return heading('چیپ‌ها و گمبیت‌ها','')+liveRegion('chips')+panel('چیپ‌های ویژه',table(['مربی',...chipLabels],roster.map(p=>[name(p),...[...'AMDXS'].map(c=>(ledger.status[p.id]?.used??p.used).includes(c)?badge('استفاده شده','green'):'استفاده نشده')]),'وضعیت چیپ'))+panel('گمبیت‌های درفت',table(['مربی','مرحله اول','مرحله دوم','مرحله سوم'],roster.map(p=>{const s=ledger.status[p.id]?.gambits??['unused','unused','unused'];return [name(p),...s.map((x,i)=>x==='success'?'موفق':x==='failed'?'ناموفق':s.slice(0,i).includes('failed')?'بسته':s.slice(0,i).every(y=>y==='success')?'استفاده نشده · قابل استفاده':'قفل تا موفقیت مرحله قبل')];}),'وضعیت گمبیت'));}
+function chipArchive(){
+ const cards=settledChipCards(), legacy=[];
+ const append=c=>{if(!cards.some(a=>a.player===c.player&&a.gw===c.gw&&a.type===c.type))legacy.push({...c,status:'settled',outcome:weekly(src,c.gw).finished?evaluate(c,src):null});};
+ for(const m of originalLedger.mirrors??[])append({type:'M',player:m.player,selection:m.target,gw:m.gw});
+ const duel=originalLedger.entries.filter(x=>x.gw===15&&x.delta[0]!==0&&x.note.includes('دوئل طلا'));
+ const documentedDuel=duel.some(x=>x.player==='fatemeh'&&x.delta[0]===-1)&&duel.some(x=>x.player==='maziar'&&x.delta[0]===1);
+ const liveDuelRecorded=cards.some(c=>c.type==='D'&&c.gw===15&&[c.player,c.opponent].includes('maziar')&&[c.player,c.opponent].includes('fatemeh'));
+ const groups=[...new Set([...cards,...legacy].map(c=>c.gw).concat(documentedDuel&&!liveDuelRecorded?[15]:[]))].sort((a,b)=>b-a);
+ const notes=originalLedger.entries.filter(x=>!documentedDuel||!duel.includes(x));
+ const oldDuel=`<article class="chip-event"><h3>${chipLink('D')}</h3><p>برنده: ${name(roster.find(p=>p.id==='maziar'))}</p><p>انتقال یک طلا از ${name(roster.find(p=>p.id==='fatemeh'))}</p></article>`;
+ return `<section class="panel" id="chip-archive" tabindex="-1"><h2>آرشیو نتایج چیپ‌ها</h2><p class="sub">نتیجه‌های رسمی سرویس و سوابق تأییدشدهٔ دفتر لیگ؛ پیش‌نمایش زنده در آرشیو ثبت نمی‌شود.</p>${groups.length?groups.map((g,i)=>{const a=[...cards,...legacy].filter(c=>c.gw===g), showDuel=g===15&&documentedDuel&&!liveDuelRecorded;return `<details class="chip-archive-week"${i===0?' open':''}><summary>هفته ${nf(g)} · ${nf(a.length+Number(showDuel))} نتیجه</summary>${a.length?chipCardGrid(a):''}${showDuel?`<div class="chip-event-grid">${oldDuel}</div>`:''}</details>`;}).join(''):empty('هنوز نتیجه نهایی قابل نمایش نیست.')}${notes.length?`<details class="chip-archive-week"><summary>تغییرات قدیمی مدال بدون جزئیات کامل چیپ</summary><p class="sub">چیپ، رقیب یا هفته‌ای که مستند نشده، حدس زده نشده است.</p>${table(['هفته','مربی','تغییر مدال'],notes.map(x=>[x.gw==null?'نامشخص':nf(x.gw),name(roster.find(p=>p.id===x.player)),x.delta.map((a,i)=>a?`<bdi>${signed(a)} ${medalIcons[i]}</bdi>`:'').filter(Boolean).join(' · ')]),'تغییرات قدیمی مدال')}</details>`:''}</section>`;
+}
+let originalLedger={entries:[],mirrors:[]};
+function chips(){return heading('چیپ‌ها و گمبیت‌ها','')+`<div class="controls chooser">${btn('request','درخواست چیپ')}${btn('chips/archive','آرشیو چیپ‌ها')}</div>`+chipGuide(isEN())+liveRegion('chips')+chipArchive()+panel('چیپ‌های ویژه',table(['مربی',...[...'AMDXS'].map((c,i)=>chipLink(c,chipLabels[i]))],roster.map(p=>[name(p),...[...'AMDXS'].map(c=>(ledger.status[p.id]?.used??p.used).includes(c)?badge('استفاده شده','green'):'استفاده نشده')]),'وضعیت چیپ'))+panel('گمبیت‌های درفت',table(['مربی',...['G1','G2','G3'].map(c=>chipLink(c))],roster.map(p=>{const s=ledger.status[p.id]?.gambits??['unused','unused','unused'];return [name(p),...s.map((x,i)=>x==='success'?'موفق':x==='failed'?'ناموفق':s.slice(0,i).includes('failed')?'بسته':s.slice(0,i).every(y=>y==='success')?'استفاده نشده · قابل استفاده':'قفل تا موفقیت مرحله قبل')];}),'وضعیت گمبیت'));}
 function accept(l,d,mode){if(!validLeague(d,l)||!canReplace(d,src[l]))return false;if(src[l]&&Date.parse(src[l].at)===Date.parse(d.at)&&modes[l]===mode)return true;src[l]=d;modes[l]=mode;return true;}
 const renderers={home,medals:medalPage,weeks,teams,team:teamPage,forecast,compare,form:formPage,records:recordPage,chips,request:chipRequestPage,history};
 function sourceUI(){
@@ -255,17 +300,17 @@ function sourceUI(){
  const status=$('#sources');
  status.classList.toggle('feed-warning',issue||ledgerIssue);
  const label=issue?(hasSaved?'در حال نمایش آخرین نتایج ذخیره‌شده':'دریافت نتایج ناموفق بود'):ledgerIssue?'داده مدال‌ها ناقص است':checked?`آخرین بررسی خودکار: ${dt(checked)}`:hasSaved?'نتایج منتشرشده':'در انتظار نتایج';
- if(status.textContent!==label)status.textContent=label;
+ if(status.textContent!==tr(label))status.textContent=tr(label);
 }
 function render(){
  const {r,p}=getRoute(),active=r==='team'?'teams':r;
- $('#nav').innerHTML=Object.entries(routes).map(([id,[icon,label]])=>`<a href="#${id}"${id===active?' aria-current="page"':''}><span aria-hidden="true">${icon}</span>${label}</a>`).join('');
- $('#view').innerHTML=renderers[r](p);sourceUI();paintLive();
+ $('#nav').innerHTML=Object.entries(routes).map(([id,[icon,label]])=>`<a href="#${id}"${id===active?' aria-current="page"':''}><span aria-hidden="true">${icon}</span>${tr(label)}</a>`).join('');
+ $('#view').innerHTML=renderers[r](p);translateDOM($('#view'));sourceUI();paintLive();
 }
 function rerender(){const focus=document.activeElement?.id;render();if(['gw','ca','cb'].includes(focus))document.getElementById(focus)?.focus({preventScroll:true});}
 async function refresh(first=false){
  if(busy)return;
- busy=true;const b=$('#refresh');b.disabled=true;b.textContent='در حال بررسی…';
+ busy=true;const b=$('#refresh');b.disabled=true;b.textContent=tr('در حال بررسی…');
  try{
    const wasLive=liveState();
    const [snap,status,adj]=await Promise.allSettled([read('./data/results.json'),read('./data/feed-status.json'),first?read('./data/adjustments.json'):Promise.resolve(null)]);
@@ -277,7 +322,7 @@ async function refresh(first=false){
    }
    if(status.status==='fulfilled'&&status.value?.leagues)notices=status.value;
    if(first){
-     try{if(!serverLedger){if(adj.status!=='fulfilled')throw adj.reason;ledger=validate(adj.value);ledgerIssue=false;}}catch{ledgerIssue=true;}
+     try{if(adj.status!=='fulfilled')throw adj.reason; originalLedger=validate(adj.value); if(!serverLedger){ledger=originalLedger;ledgerIssue=false;}}catch{if(!serverLedger)ledgerIssue=true;}
      loaded=true;
    }
    if(config.relay){
@@ -289,12 +334,33 @@ async function refresh(first=false){
      }
    }
    if(getRoute().r!=='request'||first) {if(first||changed||wasLive!==liveState())rerender();else sourceUI();}else sourceUI();
- }finally{busy=false;b.disabled=false;b.textContent='↻ به‌روزرسانی';}
+   if(first&&/^(#chips\/|#forecast\/current)/.test(location.hash))locationFocus();
+ }finally{busy=false;b.disabled=false;b.textContent=tr('↻ به‌روزرسانی');}
 }
 
 $('#view').addEventListener('error',e=>{if(e.target.matches?.('[data-player-photo]'))e.target.hidden=true;},true);
 $('#view').addEventListener('change',e=>{if(e.target.id==='gw')gwSelection=e.target.value?+e.target.value:null;else if(e.target.id==='ca')ca=e.target.value;else if(e.target.id==='cb')cb=e.target.value;else return;const id=e.target.id;render();document.getElementById(id)?.focus({preventScroll:true});});
-const closeNav=()=>{$('#nav-toggle').setAttribute('aria-expanded','false');$('#nav').classList.remove('open');};$('#nav-toggle').addEventListener('click',()=>{const open=$('#nav').classList.toggle('open');$('#nav-toggle').setAttribute('aria-expanded',String(open));});$('#refresh').addEventListener('click',()=>{refresh(!loaded);refreshLive();});window.addEventListener('hashchange',()=>{if(location.hash==='#main')return;closeNav();render();window.scrollTo(0,0);$('#main').focus({preventScroll:true});});
+function locationFocus(){
+ const {r,id}=getRoute(),focus=r==='chips'?(id==='archive'?'chip-archive':Object.hasOwn(chipRules,id)?`rule-${id}`:null):r==='forecast'&&id==='current'?'forecast-current':null;
+ const target=focus&&document.getElementById(focus);
+ if(target){target.scrollIntoView({block:'start'});target.focus({preventScroll:true});return;}
+ window.scrollTo(0,0);$('#main').focus({preventScroll:true});
+}
+$('#view').addEventListener('click',e=>{const b=e.target.closest('[data-profile]');if(b){const [l,id]=b.dataset.profile.split('/');playerProfile(l,+id);}const a=e.target.closest('a[href]');if(a&&a.getAttribute('href')===location.hash&&/^(#chips\/|#forecast\/current)/.test(location.hash))locationFocus();});
+const profile=$('#player-profile');
+const hidePhoto=e=>{if(e.target.matches?.('[data-player-photo]'))e.target.hidden=true;};
+profile.addEventListener('error',hidePhoto,true);
+profile.addEventListener('click',e=>{if(e.target===profile)profile.close();});
+function languageUI(){
+ document.documentElement.lang=isEN()?'en':'fa';document.documentElement.dir=isEN()?'ltr':'rtl';document.title=tr('المپیک فانتزی شمال');
+ const lang=$('#language');lang.textContent=isEN()?'فارسی':'EN';lang.setAttribute('aria-label',isEN()?'تغییر زبان به فارسی':'Switch to English');lang.lang=isEN()?'fa':'en';
+ for(const e of document.querySelectorAll('[data-ui]'))e.textContent=tr(e.dataset.ui);
+ $('#nav').setAttribute('aria-label',tr('منوی اصلی'));
+ $('#refresh').textContent=tr(busy?'در حال بررسی…':'↻ به‌روزرسانی');
+}
+$('#language').addEventListener('click',()=>{switchLanguage();languageUI();if(profile.open)profile.close();render();if(location.hash.includes('/'))locationFocus();});
+languageUI();
+const closeNav=()=>{$('#nav-toggle').setAttribute('aria-expanded','false');$('#nav').classList.remove('open');};$('#nav-toggle').addEventListener('click',()=>{const open=$('#nav').classList.toggle('open');$('#nav-toggle').setAttribute('aria-expanded',String(open));});$('#refresh').addEventListener('click',()=>{refresh(!loaded);refreshLive();});window.addEventListener('hashchange',()=>{if(location.hash==='#main')return;closeNav();render();locationFocus();});
 bindChipForms();
 setupChipService((next,form)=>{
  if(next){try{ledger=validate(next);serverLedger=true;ledgerIssue=false;}catch{ledgerIssue=true;}}

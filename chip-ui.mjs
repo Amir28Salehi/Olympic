@@ -4,13 +4,15 @@ import {CHIP_API} from './chip-config.mjs';
 import {evaluate} from './chip-service/rules.mjs';
 import {liveSnapshot} from './live-insights.mjs?v=live-2';
 import {liveBadge} from './live-client.mjs?v=pitch-1';
+import {chipLink,hungerSchedule} from './chip-guide.mjs';
+import {language,isEN,tr} from './locale.mjs';
 const labels={D:'دوئل طلا',X:'دوئل نقره',S:'ناجی',M:'میرر',A:'ارتقا',G1:'گمبیت مرحله اول',G2:'گمبیت مرحله دوم',G3:'گمبیت مرحله سوم'};
 const summary={won:'موفق',lost:'ناموفق',draw:'مساوی؛ بدون انتقال',saved:'طلا کسب شد؛ چیپ برای هفته‌های بعد می‌ماند',mirrored:'مدال‌های پایه کپی شدند',waiting:'در انتظار امتیاز'};
 const errors={auth:'کد ورود معتبر نیست یا نشست تمام شده است.',closed:'مهلت ثبت یا لغو این هفته تمام شده است.',active:'برای این هفته یک چیپ فعال داری.',locked:'این درخواست قابل لغو نیست.',ineligible:'این چیپ برای تو قابل استفاده نیست.',rank:'رتبه‌بندی شروع هفته هنوز در دسترس نیست.',provider:'دریافت ددلاین رسمی یا نتایج ممکن نشد. تغییری ثبت نشد.',pending:'ابتدا باید تکلیف چیپ ارتقای هفته قبل مشخص شود.',rate:'تعداد تلاش‌های ورود بیش از حد است. حداکثر تا ۳۰ دقیقه صبر کن و بعد دوباره امتحان کن.',input:'انتخاب‌ها را بررسی کن.'};
-const n=x=>Number.isFinite(x)?x.toLocaleString('fa-IR'):'—';
-const time=x=>new Date(x).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Tehran'});
+const n=x=>Number.isFinite(x)?x.toLocaleString(language()):'—';
+const time=x=>new Date(x).toLocaleString(language(),{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Tehran'});
 const html=x=>String(x??'').replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]));
-const name=id=>names[id]??'—';
+const name=id=>(isEN()?roster.find(p=>p.id===id)?.name:names[id])??'—';
 const langs=['classic','draft'];
 let pub=null, disconnected=false, player='',token='',me=null, msg='',busy=false, onChange=()=>{}, choice='',selection='',admin=false,target='amirreza',loginMode=false,lastPublic=0;
 const duelTypes=['D','X'];
@@ -38,7 +40,7 @@ const kinds=t=>t==='M'?roster.map(p=>p.id).filter(x=>x!==(admin?target:player)):
 const getMe=()=>api(admin?`/me?player=${encodeURIComponent(target)}`:'/me').then(x=>me=x);
 const disabled=()=>busy?'disabled':'';
 const formButton=t=>`<button class="button" ${disabled()}>${t}</button>`;
-const activeText=r=>`${labels[r.type]}${r.opponent?` · رقیب: ${html(name(r.opponent))}`:''}${r.selection?` · ${html(leaguesFA[r.selection]??name(r.selection))}`:''}`;
+const activeText=r=>`${chipLink(r.type)}${r.opponent?` · رقیب: ${html(name(r.opponent))}`:''}${r.selection?` · ${html(leaguesFA[r.selection]??name(r.selection))}`:''}`;
 export function chipRequestPage(){
  const intro=heading('درخواست چیپ','بازیکنان فقط تا ددلاین رسمی هفته می‌توانند درخواست ثبت کنند. دوئل پس از ثبت قفل می‌شود.');
  if(!CHIP_API)return intro+panel('وضعیت ثبت','<p>سامانه ثبت هنوز به سرور متصل نشده است.</p>');
@@ -48,12 +50,12 @@ export function chipRequestPage(){
  const status=open?`هفته ${n(info.gw)} · ددلاین: ${time(info.time)} به وقت ایران`:'پنجره فعال ثبت درخواست در دسترس نیست.';
  const selected=(me?.available.includes(choice)?choice:me?.available[0])??'';
  const options=kinds(selected);
- const editor=selected?`<form id="chip-apply" class="chip-form" data-chip-ends="${info?.time??0}"><label>چیپ<select name="type">${opts(me.available,selected,k=>labels[k])}</select></label>${options.length?`<label>${selected==='M'?'مربی هدف':'لیگ ارتقا'}<select name="selection" required><option value="">انتخاب کن</option>${opts(options,selection,x=>leaguesFA[x]??name(x))}</select></label>`:''}${formButton(active?'جایگزینی چیپ':duelTypes.includes(selected)?'ثبت قطعی و قرعه‌کشی':'ثبت درخواست')}</form>`:'<p>چیپ قابل ثبت دیگری موجود نیست.</p>';
+ const editor=selected?`<form id="chip-apply" class="chip-form" data-chip-ends="${info?.time??0}"><label>چیپ<select name="type">${opts(me.available,selected,k=>tr(labels[k]))}</select></label><p class="sub">${chipLink(selected)} · راهنمای چیپ</p>${options.length?`<label>${selected==='M'?'مربی هدف':'لیگ ارتقا'}<select name="selection" required><option value="">انتخاب کن</option>${opts(options,selection,x=>leaguesFA[x]??name(x))}</select></label>`:''}${formButton(active?'جایگزینی چیپ':duelTypes.includes(selected)?'ثبت قطعی و قرعه‌کشی':'ثبت درخواست')}</form>`:'<p>چیپ قابل ثبت دیگری موجود نیست.</p>';
  const activeLine=active?`<p>درخواست فعال: <b>${activeText(active)}</b></p>`:'';
  const form=!open?'':active&&!admin?`${activeLine}${duelTypes.includes(active.type)?'<p class="chip-status">دوئل قطعی است و بازیکن نمی‌تواند آن را لغو کند.</p>':`<form id="chip-cancel" data-chip-ends="${info.time}">${formButton('لغو درخواست')}</form>`}`:`${activeLine}${editor}<p class="sub">در هر هفته یک چیپ فعال مجاز است.</p>`;
  const control=admin?`<div class="chip-admin"><label>مدیریت درخواست‌های <select id="chip-player" ${disabled()}>${opts(roster.map(p=>p.id),target,name)}</select></label><p class="sub">می‌توانی برای هر مربی ثبت یا جایگزین کنی، یا در شرایط خاص حتی دوئل را لغو کنی. لغو نتیجه نهایی، اثر آن را هم از جدول برمی‌دارد.</p></div>`:'';
  const history=admin&&me?.managed?.length?`<div class="chip-admin-list">${me.managed.map(r=>`<div><span>هفته ${n(r.gw)} · ${activeText(r)}${r.status==='settled'?' · نهایی':''}</span><button type="button" class="mini" data-admin-cancel="${r.gw}" ${disabled()}>لغو مدیریتی</button></div>`).join('')}</div>`:'';
- return intro+panel(admin?'مدیریت چیپ‌ها':`مربی: ${html(name(player))}`,`${control}<p>${status}</p>${note}${form}${history}${!admin&&past.length?`<p class="sub">در انتظار نتیجه: ${past.map(r=>`${labels[r.type]} هفته ${n(r.gw)}`).join('، ')}</p>`:''}${!admin&&me?.history?.length?`<details><summary>تاریخچه چیپ‌های نهایی‌شده (${n(me.history.length)})</summary>${grid(me.history)}</details>`:''}<div class="chip-actions"><button type="button" class="mini" id="chip-update" ${disabled()}>به‌روزرسانی وضعیت</button><button type="button" class="mini" id="chip-logout" ${disabled()}>خروج</button></div>`);
+ return intro+panel(admin?'مدیریت چیپ‌ها':`مربی: ${html(name(player))}`,`${control}<p>${status}</p>${note}${form}${history}${!admin&&past.length?`<p class="sub">در انتظار نتیجه: ${past.map(r=>`${chipLink(r.type)} هفته ${n(r.gw)}`).join('، ')}</p>`:''}${!admin&&me?.history?.length?`<details><summary>تاریخچه چیپ‌های نهایی‌شده (${n(me.history.length)})</summary>${grid(me.history)}</details>`:''}<div class="chip-actions"><button type="button" class="mini" id="chip-update" ${disabled()}>به‌روزرسانی وضعیت</button><button type="button" class="mini" id="chip-logout" ${disabled()}>خروج</button></div>`);
 }
 const marks=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)?a>b?'chip-score-win':a<b?'chip-score-loss':'':'';
 const sum=x=>x?.length===2&&x.every(Number.isFinite)?x[0]+x[1]:null;
@@ -61,7 +63,7 @@ const liveTime=c=>c.status==='settled'?'نهایی':c.live?liveBadge():'آخری
 function duel(c){
  const r=c.outcome, left=r?.own??[], right=r?.opp??[];
  const label=r?.verdict&&r.verdict!=='waiting'?(r.verdict==='draw'?'مساوی · بدون انتقال':`برنده${c.status==='settled'?'':' فعلی'}: ${name(r.verdict==='won'?c.player:c.opponent)}`):'در انتظار شروع یا دریافت امتیاز';
- return `<article class="chip-event chip-duel-event"><div class="chip-event-top"><b>${c.type==='D'?'🥇':'🥈'} ${labels[c.type]}</b><small>هفته ${n(c.gw)} · ${liveTime(c)}</small></div><div class="chip-versus"><strong>${name(c.player)}</strong><span>در برابر</span><strong>${name(c.opponent)}</strong></div>${[...langs,'combined'].map((k,i)=>{const a=i===2?sum(left):left[i],b=i===2?sum(right):right[i];return `<div class="chip-score"><strong class="${marks(a,b)}">${n(a)}</strong><span>${leaguesFA[k]}</span><strong class="${marks(b,a)}">${n(b)}</strong></div>`;}).join('')}<p class="chip-verdict">${label}</p></article>`;
+ return `<article class="chip-event chip-duel-event"><div class="chip-event-top"><b>${c.type==='D'?'🥇':'🥈'} ${chipLink(c.type)}</b><small>هفته ${n(c.gw)} · ${liveTime(c)}</small></div><div class="chip-versus"><strong>${name(c.player)}</strong><span>در برابر</span><strong>${name(c.opponent)}</strong></div>${[...langs,'combined'].map((k,i)=>{const a=i===2?sum(left):left[i],b=i===2?sum(right):right[i];return `<div class="chip-score"><strong class="${marks(a,b)}">${n(a)}</strong><span>${leaguesFA[k]}</span><strong class="${marks(b,a)}">${n(b)}</strong></div>`;}).join('')}<p class="chip-verdict">${label}</p></article>`;
 }
 function positions(id,scores,pos){
  if(!scores?.some(Number.isFinite))return '';
@@ -89,7 +91,7 @@ function saviorCard(c){
  return `<table class="chip-savior-scores" aria-label="مقایسه امتیازهای چیپ ناجی"><thead><tr><th scope="col">مربی</th>${langs.map(l=>`<th scope="col">${leaguesFA[l]}</th>`).join('')}</tr></thead><tbody><tr class="chip-savior-owner"><th scope="row">${html(name(c.player))}<small>زننده چیپ</small></th>${ownCells}</tr>${rivals.map(t=>`<tr><th scope="row">${html(name(t.player))}</th>${langs.map((_,i)=>`<td>${n(t.scores?.[i])}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="chip-savior-status"><b>${state}</b>${r?.verdict==='won'?'<small>امتیاز دایره‌دار از دست‌کم یکی از رقبا در همان لیگ بالاتر است.</small>':''}</p>`;
 }
 function compact(c){
- return `<article class="chip-event chip-event-compact" data-chip-type="${c.type}"><div class="chip-event-top"><b>${labels[c.type]}</b><small>${liveTime(c)}</small></div>${c.type==='M'?mirrorCard(c):saviorCard(c)}</article>`;
+ return `<article class="chip-event chip-event-compact" data-chip-type="${c.type}"><div class="chip-event-top"><b>${chipLink(c.type)}</b><small>${liveTime(c)}</small></div>${c.type==='M'?mirrorCard(c):saviorCard(c)}</article>`;
 }
 function other(c){
  if(c.type==='M'||c.type==='S')return compact(c);
@@ -97,15 +99,16 @@ function other(c){
  const league=langs.indexOf(c.selection);
  const detail=c.type==='A'?`لیگ انتخابی: ${leaguesFA[c.selection]}${r?.position?.[league]?.complete?` · مدال پس از ارتقا: ${r?.medals?.[league]==null?'بدون مدال':medal(r.medals[league])}`:''}`:'لیگ درفت';
  const delta=r?.entries?.filter(x=>x.player===c.player).flatMap(e=>e.delta.map((d,i)=>d?`${d>0?'+':'−'}${n(Math.abs(d))} ${medal(i)}`:'').filter(Boolean)).join(' · ');
- return `<article class="chip-event"><div class="chip-event-top"><b>${labels[c.type]}</b><small>هفته ${n(c.gw)} · ${liveTime(c)}</small></div><h3>${name(c.player)}</h3><p>${detail}</p>${positions(c.player,r?.own,r?.position)}<p class="chip-verdict">${verdict}${delta?` · <bdi>${delta}</bdi>`:''}</p></article>`;
+ return `<article class="chip-event"><div class="chip-event-top"><b>${chipLink(c.type)}</b><small>هفته ${n(c.gw)} · ${liveTime(c)}</small></div><h3>${name(c.player)}</h3><p>${detail}</p>${positions(c.player,r?.own,r?.position)}<p class="chip-verdict">${verdict}${delta?` · <bdi>${delta}</bdi>`:''}</p></article>`;
 }
 function deadlineOf(src){
  if(pub?.deadline?.time>Date.now()&&Date.now()-lastPublic<95_000)return pub.deadline;
  return langs.map(k=>src?.[k]?.teams).filter(t=>t?.next&&Date.parse(t.deadline)>Date.now()).map(t=>({gw:t.next,time:Date.parse(t.deadline)})).sort((a,b)=>a.time-b.time)[0];
 }
-function clockHTML(ms){return [86400,3600,60,1].map((v,i)=>{const count=Math.floor(ms/1000/v)%(i===0?Infinity:i===1?24:60);return `<span><strong>${count.toLocaleString('fa-IR',{minimumIntegerDigits:2})}</strong><small>${['روز','ساعت','دقیقه','ثانیه'][i]}</small></span>`;}).join('');}
+function clockHTML(ms){return [86400,3600,60,1].map((v,i)=>{const count=Math.floor(ms/1000/v)%(i===0?Infinity:i===1?24:60);return `<span><strong>${count.toLocaleString(document.documentElement.lang==='en'?'en-GB':'fa-IR',{minimumIntegerDigits:2})}</strong><small>${tr(['روز','ساعت','دقیقه','ثانیه'][i])}</small></span>`;}).join('');}
 function paintClock(){
- const el=document.getElementById('chip-clock');if(el){const ms=+el.dataset.deadline-Date.now();if(ms>0)el.innerHTML=clockHTML(ms);else if(!el.dataset.closed){el.dataset.closed=1;el.innerHTML='<span class="chip-clock-ended">ددلاین این هفته گذشت.</span>';reload();}}
+ const el=document.getElementById('chip-clock');if(el){const ms=+el.dataset.deadline-Date.now();if(ms>0)el.innerHTML=clockHTML(ms);else if(!el.dataset.closed){el.dataset.closed=1;el.innerHTML=`<span class="chip-clock-ended">${tr('ددلاین این هفته گذشت.')}</span>`;reload();}}
+ for(const h of document.querySelectorAll('[data-hunger-deadline]')){const ms=Number(h.dataset.hungerDeadline)-Date.now();h.textContent=hungerTime(ms);}
  document.querySelectorAll('[data-chip-ends]').forEach(f=>{if(+f.dataset.chipEnds<=Date.now())f.querySelectorAll('button,input,select').forEach(e=>e.disabled=true);});
 }
 const grid=cards=>`<div class="chip-event-grid">${cards.map(c=>c.opponent?duel(c):other(c)).join('')}</div>`;
@@ -121,14 +124,21 @@ export function chipLiveCards(active,week=null,{home=false}={}){
  if(!home&&!shown.some(c=>c.live))return '';
  return panel('رقابت‌های در جریان و نتایج چیپ‌ها',`${shown.some(c=>c.live)?'<p class="sub">پیش‌نمایش با امتیاز زنده؛ مدال‌ها تا نتیجه رسمی جابه‌جا نمی‌شوند.</p>':''}${grid(shown)}`);
 }
+function hungerTime(ms){if(ms<=0)return tr('ددلاین این هفته گذشت.');const hours=Math.floor(ms/3600000),min=Math.floor(ms/60000)%60;return isEN()?`${n(Math.floor(hours/24))}d ${n(hours%24)}h ${n(min)}m`:`${n(Math.floor(hours/24))} روز، ${n(hours%24)} ساعت و ${n(min)} دقیقه`;}
 export function chipHome(src){
  if(!CHIP_API)return '';
  const d=deadlineOf(src),g=pub?.next?.time>Date.now()?pub.next.gw:d?.gw,cards=pub?.cards??[];
- const future=cards.filter(c=>c.gw===g&&c.status==='active'), current=cards.filter(c=>!future.includes(c)&&(c.status==='active'||c.gw===pub?.current)), history=cards.filter(c=>c.status==='settled'&&!current.includes(c));
+ const future=cards.filter(c=>c.gw===g&&c.status==='active'), current=cards.filter(c=>!future.includes(c)&&(c.status==='active'||c.gw===pub?.current));
  const timer=`<section class="chip-countdown"><div><p class="eyebrow">ددلاین رسمی فانتزی${d?` · هفته ${n(d.gw)}`:''}</p><h2>تا ددلاین هفته</h2><p>${d?`${time(d.time)} به وقت ایران`:'زمان ددلاین بعدی هنوز در دسترس نیست.'}</p></div>${d?`<div class="chip-clock" id="chip-clock" data-deadline="${d.time}" dir="ltr" aria-label="زمان مانده تا ددلاین">${clockHTML(d.time-Date.now())}</div>`:''}</section>`;
  const note=!pub?(disconnected?'سامانه ثبت هنوز در دسترس نیست.':'در حال دریافت چیپ‌ها…'):disconnected?'آخرین وضعیت دریافت‌شده نمایش داده می‌شود.':!pub.checkedAt?'امتیازهای تازه در دسترس نیست.':'آخرین داده رسمی منتشرشده نمایش داده می‌شود؛ ممکن است با بازی اختلاف زمانی داشته باشد.';
- return timer+panel(`چیپ‌های فعال ${g?`هفته ${n(g)}`:'هفته جدید'}`,`<div class="chip-section-head"><p class="sub">${note}</p><a class="button" href="#request">درخواست چیپ</a></div>${future.length?grid(future):pub&&!disconnected?'<p>هنوز چیپی برای هفته جدید فعال نشده است.</p>':''}`)+(current.length?`<div data-chip-live>${chipLiveCards({},null,{home:true})}</div>`:'')+(history.length?panel('آرشیو نتایج چیپ‌ها',`<details><summary>نمایش ${n(history.length)} نتیجه نهایی از هفته‌های قبل</summary>${grid(history)}</details>`):'');
+ const next=d?.gw??Math.max(0,...langs.map(l=>src?.[l]?.current??0))+1;
+ const deadlines=[...langs.flatMap(l=>src?.[l]?.events??[]),...(d?[{id:d.gw,deadline:new Date(d.time).toISOString()}]:[])].filter(e=>e.deadline);
+ const schedule=hungerSchedule(deadlines,next,Date.now());
+ const hunger=schedule.length?`<section class="hunger-panel panel"><h2>🔥 هانگرگیم‌ویک‌های بعدی</h2><div class="hunger-grid">${schedule.map(s=>`<div><strong>هفته ${n(s.gw)} ${medal(({10:2,20:1,30:0})[s.gw])}</strong><span${Number.isFinite(s.at)?` data-hunger-deadline="${s.at}"`:''}>${Number.isFinite(s.at)?hungerTime(s.at-Date.now()):'تاریخ رسمی در دسترس نیست'}</span><small>${Number.isFinite(s.at)?`${time(s.at)} · به وقت ایران`:s.weeks===0?'هفتهٔ پیش رو':`${n(s.weeks)} گیم‌ویک بعد از ددلاین بعدی`}</small></div>`).join('')}</div></section>`:'';
+ return timer+hunger+panel(`چیپ‌های فعال ${g?`هفته ${n(g)}`:'هفته جدید'}`,`<div class="chip-section-head"><p class="sub">${note}</p><a class="button" href="#request">درخواست چیپ</a><a class="mini" href="#chips/archive">آرشیو چیپ‌ها</a></div>${future.length?grid(future):pub&&!disconnected?'<p>هنوز چیپی برای هفته جدید فعال نشده است.</p>':''}`)+(current.length?`<div data-chip-live>${chipLiveCards({},null,{home:true})}</div>`:'');
 }
+export function settledChipCards(){return (pub?.cards??[]).filter(c=>c.status==='settled');}
+export const chipCardGrid=grid;
 function draw(){onChange(null,true);}
 async function apply(action){
  if(busy)return;busy=true;msg='';draw();
@@ -146,8 +156,8 @@ export function bindChipForms(){
  d.addEventListener('submit',e=>{
   const form=e.target;if(!['chip-login','chip-apply','chip-cancel'].includes(form.id))return;e.preventDefault();const data=new FormData(form);
   if(form.id==='chip-login')return apply(async()=>{player=loginMode?'amirreza':data.get('player');const code=String(data.get('code')??'').trim().replace(/[۰-۹٠-٩]/g,x=>String(x.charCodeAt(0)&15)).toUpperCase();const l=await api('/login',{player,code,admin:loginMode});token=l.token;admin=l.admin;target=l.player;await getMe();});
-  if(form.id==='chip-cancel')return apply(async()=>{if(!confirm('این درخواست لغو شود؟'))return;await api('/cancel',{gw:me.next.gw});msg='درخواست لغو شد.';await Promise.all([reload(),getMe()]);});
-  const type=data.get('type'),replace=admin&&me?.mine.some(r=>r.gw===me.next?.gw);if(!confirm(duelTypes.includes(type)?'دوئل بعد از ثبت برای بازیکن قابل لغو نیست. ادامه می‌دهی؟':replace?'چیپ فعلی جایگزین شود؟':'درخواست ثبت شود؟'))return;
+  if(form.id==='chip-cancel')return apply(async()=>{if(!confirm(tr('این درخواست لغو شود؟')))return;await api('/cancel',{gw:me.next.gw});msg='درخواست لغو شد.';await Promise.all([reload(),getMe()]);});
+  const type=data.get('type'),replace=admin&&me?.mine.some(r=>r.gw===me.next?.gw);if(!confirm(tr(duelTypes.includes(type)?'دوئل بعد از ثبت برای بازیکن قابل لغو نیست. ادامه می‌دهی؟':replace?'چیپ فعلی جایگزین شود؟':'درخواست ثبت شود؟')))return;
   apply(async()=>{const saved=await api('/request',{gw:me.next.gw,type,selection:data.get('selection')||null,...(admin?{player:target,replace}:{})});msg=`درخواست ثبت شد.${saved.opponent?` رقیب: ${name(saved.opponent)}`:''}`;await Promise.all([reload(),getMe()]);});
  });
  d.addEventListener('click',e=>{
@@ -155,6 +165,6 @@ export function bindChipForms(){
   if(e.target.id==='chip-logout'&&!busy){token='';me=null;admin=false;choice='';selection='';loginMode=false;msg='';draw();}
   if(e.target.id==='chip-update')apply(getMe);
   const gw=Number(e.target.dataset.adminCancel);
-  if(admin&&gw&&!busy&&confirm('با لغو مدیریتی، این چیپ و اثر احتمالی آن از جدول حذف می‌شود. ادامه می‌دهی؟'))apply(async()=>{await api('/cancel',{gw,player:target,override:true});msg='لغو مدیریتی انجام شد.';await Promise.all([reload(),getMe()]);});
+  if(admin&&gw&&!busy&&confirm(tr('با لغو مدیریتی، این چیپ و اثر احتمالی آن از جدول حذف می‌شود. ادامه می‌دهی؟')))apply(async()=>{await api('/cancel',{gw,player:target,override:true});msg='لغو مدیریتی انجام شد.';await Promise.all([reload(),getMe()]);});
  });
 }
