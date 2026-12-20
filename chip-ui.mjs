@@ -138,6 +138,7 @@ export function chipHome(src){
  return timer+hunger+panel(`چیپ‌های فعال ${g?`هفته ${n(g)}`:'هفته جدید'}`,`<div class="chip-section-head"><p class="sub">${note}</p><a class="button" href="#request">درخواست چیپ</a><a class="mini" href="#chips/archive">آرشیو چیپ‌ها</a></div>${future.length?grid(future):pub&&!disconnected?'<p>هنوز چیپی برای هفته جدید فعال نشده است.</p>':''}`)+(current.length?`<div data-chip-live>${chipLiveCards({},null,{home:true})}</div>`:'');
 }
 export function settledChipCards(){return (pub?.cards??[]).filter(c=>c.status==='settled');}
+export function activeChipCards(){return pub&&!disconnected&&Date.now()-lastPublic<95_000?pub.cards.filter(c=>c.status==='active'&&inProgress(c)):null;}
 export const chipCardGrid=grid;
 function draw(){onChange(null,true);}
 async function apply(action){

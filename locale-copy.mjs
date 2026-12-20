@@ -1,4 +1,17 @@
 export const copy=`
+مدال پایهٔ موقت|Provisional base medal
+مدال پس از چیپ‌ها|Medal after chips
+سکوی پایه (پیش از چیپ‌ها)|Base podium (before chips)
+جدول موقت با اثر چیپ‌ها|Provisional standings with chip effects
+برای جدول موقت، امتیاز کامل هر دو لیگ و وضعیت تازهٔ چیپ‌ها لازم است. جدول منتشرشده در ادامه است|Provisional standings require complete scores for both leagues and fresh chip status. See the published table below
+این پیش‌نمایش در جدول منتشرشده یا تسویهٔ چیپ‌ها ثبت نمی‌شود|This preview does not affect the published table or chip settlement
+بر اساس نتایج منتشرشده؛ بدون پیش‌نمایش زنده|Based on published results; live preview excluded
+اثر چیپ‌ها در مجموع|Overall chip effects
+تغییر مدال مجموع|Overall medal change
+فعلاً تغییری در مدال‌های مشترک ثبت نشده|No changes to shared medals yet
+اثر بعضی چیپ‌ها هنوز به دادهٔ بیشتر نیاز دارد|Some chips still need more data to show their effects
+تغییرات این بخش جدا از مدال‌های هر لیگ‌اند و در جدول موقت مجموع لحاظ می‌شوند|These changes are separate from league medals and count toward the provisional overall standings
+وضعیت تازهٔ چیپ‌ها در دسترس نیست؛ مدال‌های زنده فقط مدال پایه‌اند|Fresh chip status is unavailable; live medals are base medals only
 انتقال یک طلا از|One gold transferred from
 مقایسه مربیان|Compare managers
 مربی اول|First manager

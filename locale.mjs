@@ -1,4 +1,4 @@
-import {copy} from './locale-copy.mjs';
+import {copy} from './locale-copy.mjs?v=live-standings-1';
 let selected='fa';
 try{if(localStorage.getItem('olympic-language')==='en')selected='en';}catch{}
 export const language=()=>selected==='en'?'en-GB':'fa-IR';
