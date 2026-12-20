@@ -1,5 +1,5 @@
 import {config,roster,leagues,medalIcons,special,points,score,podium,rounds,weekly,medalTables,mean,form} from './engine.mjs';
-import {fetchLeague,validLeague,canReplace} from './source.mjs';
+import {fetchLeague,validLeague,canReplace} from './source.mjs?v=fa-1';
 import {CHIP_API} from './chip-config.mjs';
 import {liveLeague,readLive,retainCompleteLive,liveBadge as provisional} from './live-client.mjs?v=pitch-1';
 import {medalOutlook} from './live-insights.mjs?v=live-2';
@@ -7,12 +7,14 @@ import {champions,records} from './archive.mjs';
 import {names,countries,leaguesFA as lf,medals,clubs,players,teamNames,roles,historyNames,historyRecords} from './fa.mjs';
 import {predictAll,formHistory} from './models.mjs?v=analysis-1';
 import {analyzeTeam} from './team-analysis.mjs?v=analysis-1';
-import {setupChipService,bindChipForms,chipHome,chipRequestPage,chipLiveCards,settledChipCards,chipCardGrid,activeChipCards} from './chip-ui.mjs?v=live-standings-1';
-import {projectChips} from './live-chip-tables.mjs';
-import {chipGuide,chipLink,chipRules} from './chip-guide.mjs';
+import {setupChipService,bindChipForms,chipHome,chipRequestPage,chipLiveCards,settledChipCards,chipCardGrid,activeChipCards,publishedActiveCards} from './chip-ui.mjs?v=fa-1';
+import {projectChips,officialCutoff} from './live-chip-tables.mjs?v=fa-1';
+import {chipGuide,chipLink,chipRules} from './chip-guide.mjs?v=fa-1';
 import {factsFor} from './week-facts.mjs';
 import {evaluate} from './chip-service/rules.mjs';
-import {isEN,tr,translateDOM,language,switchLanguage} from './locale.mjs?v=live-standings-1';
+import {tr,translateDOM,language} from './locale.mjs?v=fa-1';
+import {profileFor} from './player-matches.mjs';
+const isEN=()=>false;
 const $=s=>document.querySelector(s), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(n,d=0)=>Number.isFinite(n)?n.toLocaleString(language(),{maximumFractionDigits:d}):'—', signed=n=>n>0?`+${nf(n)}`:nf(n);
 const dt=x=>Number.isFinite(Date.parse(x))?new Date(x).toLocaleString(language(),{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tehran'}):'—';
@@ -21,7 +23,8 @@ const name=p=>`<a class="person" href="#team/${p.id}" title="نمایش تیم $
 const rawName=p=>isEN()?p.name:names[p.id];
 const routes={home:['⌂','نمای کلی'],medals:['◈','جدول مدال‌ها'],weeks:['▦','نتایج هفته‌ها'],teams:['⚽','تیم‌ها و آنالیز'],forecast:['◉','پیش‌بینی مدال'],compare:['⇄','مقایسه'],form:['⌁','شاخص فرم'],records:['◆','رکوردهای فصل'],chips:['✧','چیپ‌ها و گمبیت‌ها'],request:['✦','درخواست چیپ'],history:['▤','تالار افتخار']};
 const heading=(s,d)=>`<div class="heading"><p class="eyebrow">المپیک فانتزی شمال</p><h1>${s}</h1>${d?`<p>${d}</p>`:''}</div>`;
-const panel=(t,b,s='')=>`<section class="panel"><h2>${t}</h2>${s?`<p class="sub">${s}</p>`:''}${b}</section>`;
+const guide=text=>`<details class="title-guide"><summary aria-label="راهنما">i</summary><div class="guide-content">${text}</div></details>`;
+const panel=(t,b,s='',help=false)=>`<section class="panel">${help&&s?`<div class="panel-title"><h2>${t}</h2>${guide(s)}</div>`:`<h2>${t}</h2>${s?`<p class="sub">${s}</p>`:''}`}${b}</section>`;
 const empty=s=>`<p class="empty">${s}</p>`;
 const badge=(s,c='')=>`<span class="badge ${c}">${s}</span>`;
 const btn=(to,s)=>`<a class="button" href="#${to}">${s} ${isEN()?'→':'←'}</a>`;
@@ -30,12 +33,13 @@ const med=i=>i==null?'—':`<span title="${medals[i]}" aria-label="${medals[i]}"
 const read=async path=>{const r=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(14_000)});if(!r.ok)throw Error('دریافت فایل ناموفق بود.');return r.json();};
 let src={},modes={},notices=null,ledger={entries:[],status:{}},ledgerIssue=false,networkError=false,relayIssue=false,busy=false,loaded=false,gwSelection=null,ca='amirreza',cb='amirali';
 let serverLedger=false;
-let predictions={};
+let predictions={},profileSeed=null;
 let liveFeed=null,liveBusy=false,liveChecked=false;
 const liveMarkup=new WeakMap();
 const gw=()=>Math.max(0,...rounds(src));
 const getRoute=()=>{const [r,id]=location.hash.slice(1).split('/');return {r:r==='team'||(r==='form'&&id)?r:Object.hasOwn(routes,r)?r:'home',id,p:roster.find(p=>p.id===id)};};
-const leagueTables=()=>medalTables(src,ledger);
+const officialWeek=()=>officialCutoff(src,publishedActiveCards());
+const leagueTables=()=>medalTables(src,ledger,officialWeek(),{includeUndated:true});
 const isLive=(g,l=undefined)=>(l?[l]:leagues).some(k=>{
  const d=src[k],check=notices?.leagues?.[k];
  if(!d||d.current!==g||!d.events.some(e=>e.id===g&&e.finished===false)||networkError||['kept','failed'].includes(check?.state))return false;
@@ -49,21 +53,19 @@ function medalTable(k,list){return table(['رتبه','مربی','🥇 طلا','�
 const deltaMedals=v=>v.map((n,i)=>n?`<bdi>${signed(n)} ${med(i)}</bdi>`:'').filter(Boolean).join(' · ')||'—';
 const effectiveMedals=v=>v==null?'—':!v.some(Boolean)?tr('بدون مدال'):v.map((n,i)=>n>0?`${n>1?`${nf(n)} × `:''}${med(i)}`:n<0?`<bdi>${signed(n)} ${med(i)}</bdi>`:'').filter(Boolean).join(' · ');
 const liveCardsForTable=()=>serverLedger&&!ledgerIssue?activeChipCards():null;
-function projectedStandings(data,mode){
+function projectedStandings(data){
  const week=Math.max(0,...leagues.map(l=>data[l]?.week??0));
- if(!week)return '';
- const p=leagues.every(l=>src[l])?projectChips(src,ledger,data,week,liveCardsForTable()):null;
- if(!p?.tables)return panel('جدول موقت با اثر چیپ‌ها',empty('برای جدول موقت، امتیاز کامل هر دو لیگ و وضعیت تازهٔ چیپ‌ها لازم است. جدول منتشرشده در ادامه است.'));
- const keys=mode==='home'?['combined']:['combined',...leagues];
- return panel(`جدول موقت با اثر چیپ‌ها · هفته ${nf(week)} ${provisional()}`,keys.map(k=>`<h3>${lf[k]}</h3>${medalTable(k,p.tables[k])}`).join(''),'این پیش‌نمایش در جدول منتشرشده یا تسویهٔ چیپ‌ها ثبت نمی‌شود.');
+ const p=week&&leagues.every(l=>src[l])?projectChips(src,ledger,data,week,liveCardsForTable()):null;
+ if(!p?.tables)return panel('جدول لایو مجموع',empty(week?'جدول پس از دریافت امتیاز کامل هر دو لیگ و وضعیت چیپ‌ها نمایش داده می‌شود.':'در حال حاضر جدول لایو در دسترس نیست.')+btn('medals','مشاهده جدول رسمی'));
+ return panel(`جدول لایو مجموع · هفته ${nf(week)}`,medalTable('combined',p.tables.combined));
 }
 function podiumBox(l,w,g){
  const rows=w.table[l].filter(x=>x.medal!=null);
  return panel(`سکوی ${lf[l]}`,rows.length?`<ol class="podium">${rows.map(x=>`<li><span class="medal">${med(x.medal)}</span><div>${name(x.p)}<small>${medals[x.medal]}</small></div><strong>${nf(x.score)} <small>امتیاز</small></strong></li>`).join('')}</ol>`:empty('هنوز امتیازی برای این هفته منتشر نشده.'),!w.complete[l]?'داده ناقص است.':`هفته ${nf(g)}${w.finished?' · نهایی':''}`);
 }
 function livePanel(l,d){
- if(!d){const g=gw();return podiumBox(l,weekly(src,g,ledger),g);}
- const label=`${lf[l]} · هفته ${nf(d.week)}`, title=`سکوی پایه (پیش از چیپ‌ها) · ${label} ${provisional()}`;
+ if(!d)return panel(`سکوی پایه · ${lf[l]}`,empty('امتیاز لایو این لیگ در دسترس نیست.'));
+ const label=`${lf[l]} · هفته ${nf(d.week)}`, title=`سکوی پایه · ${label} ${provisional()}`;
  const all=roster.filter(p=>d.teams[p.id]).map(p=>({p,score:d.teams[p.id].score}));
  const complete=all.length===roster.length;
  const rows=complete?podium(all):all.sort((a,b)=>b.score-a.score);
@@ -79,17 +81,12 @@ function paintLive(){
  const data=Object.fromEntries(leagues.map(l=>[l,liveLeague(liveFeed,src[l],l)]));
  if(mode==='team'){updateRegion(box,`<div class="split">${leagues.map(l=>teamLineup(l,p,data[l])).join('')}</div>`);return;}
  if(mode==='weeks'){paintWeeks(box,data);return;}
- if(mode==='medals'){updateRegion(box,projectedStandings(data,mode));return;}
- if(mode==='chips'){updateRegion(box,chipLiveCards(data));return;}
  if(mode==='forecast'){updateRegion(box,currentMedalOutlook(data,true));return;}
  if(mode==='home'){
   updateRegion($('[data-week-facts]'),weekFacts(data));
-  updateRegion($('[data-live-standings]'),projectedStandings(data,mode));
+  updateRegion($('[data-live-standings]'),projectedStandings(data));
  }
- const active=leagues.some(l=>data[l]);
- const failed=liveChecked&&(!liveFeed||leagues.some(l=>liveFeed.leagues?.[l]?.state==='unavailable'));
- const status=failed?`<p class="sub">${active?'داده زنده یکی از لیگ‌ها در دسترس نیست؛ برای آن لیگ آخرین نتایج رسمی نمایش داده می‌شود.':'داده زنده در دسترس نیست؛ آخرین نتایج رسمی نمایش داده می‌شود.'}</p>`:'';
- updateRegion(box,status+`<div class="split">${leagues.map(l=>livePanel(l,data[l])).join('')}</div>`+currentMedalOutlook(data));
+ updateRegion(box,`<div class="split">${leagues.map(l=>livePanel(l,data[l])).join('')}</div>`+currentMedalOutlook(data));
  updateRegion($('[data-chip-live]'),chipLiveCards(data,null,{home:true}));
 }
 async function refreshLive(){
@@ -103,12 +100,11 @@ function hunger(w,g,homeView=false){
  return `<p>${status}کسر یک ${medals[special[g]]}</p><p class="name-list">${w.hunger.map(name).join(' · ')||'کسی جریمه نشده.'}</p>`;
 }
 function home(){
- const g=gw(),w=weekly(src,g,ledger),t=leagueTables();
- return `<section class="hero"><div><p class="eyebrow">فانتزی لیگ برتر انگلیس</p><h1>المپیک فانتزی <em>شمال</em></h1><p>دو لیگ، یک رقابت برای مدال.</p><div class="badges">${badge(g?`آخرین هفته رسمی ${nf(g)}`:'در انتظار نتایج','week-badge')}${g&&isLive(g)?liveMark():''}</div></div><img src="./logo.svg?v=draft-theme-1" alt="" width="170" height="170"></section>${chipHome(src)}<div data-live-standings></div>${liveRegion('home')}${g in special?panel('هانگرگیم ویک',hunger(w,g,true)):''}${panel('جدول کامل مجموع',g?medalTable('combined',t.combined)+btn('medals','همه جدول‌ها'):empty('هنوز نتایجی بارگذاری نشده.'),'بر اساس نتایج منتشرشده؛ بدون پیش‌نمایش زنده.')}<div data-week-facts></div>${forecastHome()}`;
+ return `<section class="hero"><div><p class="eyebrow">فانتزی لیگ برتر انگلیس</p><h1>المپیک فانتزی <em>شمال</em></h1><p>دو لیگ، یک رقابت برای مدال.</p></div><img src="./logo.svg?v=draft-theme-1" alt="" width="170" height="170"></section><div data-live-standings></div>${chipHome(src)}${liveRegion('home')}<div data-week-facts></div>${forecastHome()}`;
 }
 function medalPage(){
- const t=leagueTables(),g=gw(),w=weekly(src,g);
- return heading('جدول مدال‌ها','طلا ۴، نقره ۲، برنز ۱ امتیاز. در امتیاز برابر، اول تعداد طلا، بعد نقره و برنز رتبه را تعیین می‌کند.')+(g?`<p class="callout">تا هفته ${nf(g)}${w.finished?'':'؛ نتیجه هفته جاری هنوز نهایی نشده.'}</p>`:empty('هنوز نتایجی بارگذاری نشده.'))+liveRegion('medals')+['combined',...leagues].map(k=>panel(`جدول ${lf[k]}`,medalTable(k,t[k]),'بر اساس نتایج منتشرشده؛ بدون پیش‌نمایش زنده.')).join('');
+ const g=officialWeek(),t=leagueTables();
+ return heading('جدول مدال‌ها','جدول رسمی پس از نهایی‌شدن نتایج هر دو لیگ و تسویه چیپ‌های همان هفته به‌روزرسانی می‌شود.')+(g?`<p class="callout">نتایج رسمی تا پایان هفته ${nf(g)}</p>`:empty('هنوز نتیجه نهایی هر دو لیگ در دسترس نیست.'))+['combined',...leagues].map(k=>panel(`جدول رسمی ${lf[k]}`,medalTable(k,t[k]),k==='combined'?'طلا ۴، نقره ۲ و برنز ۱ امتیاز دارد. در امتیاز برابر، تعداد طلا، سپس نقره و برنز ملاک رتبه‌بندی است.':'',true)).join('');
 }
 function weeklyChips(g,w){
  const entries=ledger.entries.filter(a=>a.gw===g),mirrors=(ledger.mirrors??[]).filter(a=>a.gw===g);
@@ -146,8 +142,9 @@ function weeks(){return heading('نتایج هفته‌ها','')+'<div data-week
 function teams(){return heading('تیم‌ها و آنالیز','مربی را انتخاب کن تا ترکیب رسمی، پیشنهاد تعویض و ترکیب هفته بعد را در کلاسیک و درفت ببینی.')+`<div class="team-grid">${roster.map(p=>`<a class="team-card" href="#team/${p.id}"><span>${p.flag}</span><strong>${rawName(p)}</strong><small>${countries[p.id]} ←</small></a>`).join('')}</div>`;}
 
 function teamLabel(s,l,p){if(!s.name)return '';if(l==='draft'&&/(Norway|France|Virgin islands|Ivory coast|Syria|Sweden|Georgia|Curacao|Guatemala)/i.test(s.name))return countries[p.id];return (isEN()?s.name:teamNames[s.name])??digits(s.name);}
+const getProfile=x=>profileFor(src.classic?.profiles, x)??profileFor(profileSeed,x);
 function playerPortrait(code){
- const image=/^\d{1,9}$/.test(code??'')?`<img src="https://resources.premierleague.com/premierleague/photos/players/110x140/p${code}.png" width="55" height="70" alt="" loading="lazy" decoding="async" data-player-photo>`:'';
+ const image=/^\d{1,9}$/.test(code??'')?`<img src="https://resources.premierleague.com/premierleague/photos/players/110x140/p${code}.png" width="55" height="70" alt="" loading="lazy" decoding="async" data-player-photo="${code}">`:'';
  return `<span class="portrait" aria-hidden="true"><span class="portrait-placeholder">⚽</span>${image}</span>`;
 }
 const playerButton=(l,id,label,css='')=>`<button type="button" class="player-link ${css}" data-profile="${l}/${Number(id)}">${label}</button>`;
@@ -157,8 +154,12 @@ function playerProfile(l,id){
  const snapshots=d?.week>t?.week?null:t?.weekFacts?.points?.[id];
  const x=t?.players?.[id]??live;if(!x)return;
  const values=[['امتیاز هفته',live?.points??snapshots?.points],['دقایق هفته',live?.minutes??snapshots?.minutes],['امتیاز فصل',x.seasonPoints],['میانگین امتیاز',x.ppg],['فرم',x.form],['دقایق فصل',x.minutes],['گل',x.goals],['پاس گل',x.assists],['کلین‌شیت',x.cleanSheets],['درصد مالکیت',x.ownership,'%'],['قیمت',x.price==null?null:x.price/10,' £m'],['شانس بازی هفته بعد',x.chance,'%']].filter(([,y])=>Number.isFinite(y));
+ const book=getProfile(x), history=book?.history??[];
+ const upcoming=(book?.upcoming??[]).filter(f=>!f.at||Date.parse(f.at)>Date.now());
+ const fixtures=upcoming.length?upcoming:(x.fixtures??[]).filter(()=>Date.parse(t?.deadline)>Date.now()).map(f=>({...f,rival:f.club,week:t.next}));
+ const stats=`<h3>پنج بازی آخر</h3>${history.length?table(['هفته','بازی','امتیاز'],history.map(f=>[nf(f.week),esc(f.match.split(' – ').map(club=>clubs[club]??club).join(' – ')),nf(f.points)]),'امتیاز پنج بازی آخر'):empty('امتیاز بازی‌های قبلی این بازیکن در دسترس نیست.')}<h3>بازی‌های پیش رو</h3>${fixtures.length?table(['هفته','حریف','میزبان یا مهمان','زمان بازی'],fixtures.map(f=>[nf(f.week),esc(clubs[f.rival]??f.rival??'—'),f.home?'میزبان':'مهمان',f.at?dt(f.at):'—']),'بازی‌های پیش رو'):empty('بازی آینده تاییدشده در دسترس نیست.')}`;
  const dialog=$('#player-profile');
- dialog.innerHTML=`<div class="profile-head">${playerPortrait(x.photo)}<div><p class="eyebrow">پروفایل بازیکن</p><h2 id="profile-title">${esc((!isEN()&&players[x.name])||x.name)}</h2><p>${esc((!isEN()&&clubs[x.club])||x.club||'—')} · ${roles[x.role]??'—'} · ${lf[l]}</p></div><form method="dialog"><button class="mini" aria-label="بستن">✕</button></form></div><dl class="profile-stats">${values.map(([label,val,unit])=>`<div><dt>${label}</dt><dd><bdi>${nf(val,1)}${unit??''}</bdi></dd></div>`).join('')}</dl>${!values.length?empty('آمار این بازیکن هنوز در دسترس نیست.'):''}${live?`<p class="sub">هفته ${nf(d.week)} · ${provisional()}</p>`:''}`;
+ dialog.innerHTML=`<div class="profile-head">${playerPortrait(x.photo??book?.photo)}<div><p class="eyebrow">پروفایل بازیکن</p><h2 id="profile-title">${esc((!isEN()&&players[x.name])||x.name)}</h2><p>${esc((!isEN()&&clubs[x.club])||x.club||'—')} · ${roles[x.role]??'—'} · ${lf[l]}</p></div><form method="dialog"><button class="mini" aria-label="بستن">✕</button></form></div><dl class="profile-stats">${values.map(([label,val,unit])=>`<div><dt>${label}</dt><dd><bdi>${nf(val,1)}${unit??''}</bdi></dd></div>`).join('')}</dl>${!values.length?empty('آمار این بازیکن هنوز در دسترس نیست.'):''}${live?`<p class="sub">هفته ${nf(d.week)} · ${provisional()}</p>`:''}${stats}`;
  translateDOM(dialog);if(!dialog.open)dialog.showModal();
 }
 function weekFacts(data){
@@ -225,24 +226,24 @@ const forecastWeek=l=>src[l]?.teams?.next;
 const chance=x=>`<div class="chance"><b>${nf(x.any,1)}٪</b><meter min="0" max="100" value="${x.any}" aria-label="شانس کسب مدال"></meter></div>`;
 function currentMedalOutlook(data,full=false){
  const columns=['مربی','🥇 طلا','🥈 نقره','🥉 برنز','شانس مدال'];
- if(full)return `<section class="panel" id="forecast-current" tabindex="-1"><h2>شانس مدال هفته جاری · همه مربیان</h2><p class="sub">تخمین زنده است و در مدال رسمی اثر ندارد.</p><div class="split">${leagues.map(l=>{const d=data[l],r=medalOutlook(d,src[l]);return panel(`${lf[l]}${d?` · هفته ${nf(d.week)}`:''}`,r?table(columns,r.map(x=>[name(x.p),...x.pct.map(y=>`${nf(y,1)}٪`),chance(x)]),lf[l]):empty('برای تخمین شانس، داده زنده کامل هر ۹ تیم لازم است.'));}).join('')}</div></section>`;
+ if(full)return `<section class="panel" id="forecast-current" tabindex="-1"><h2>شانس مدال هفته جاری · همه مربیان</h2>${guide('تخمین لایو است و در مدال رسمی اثر ندارد.')}<div class="split">${leagues.map(l=>{const d=data[l],r=medalOutlook(d,src[l]);return panel(`${lf[l]}${d?` · هفته ${nf(d.week)}`:''}`,r?table(columns,r.map(x=>[name(x.p),...x.pct.map(y=>`${nf(y,1)}٪`),chance(x)]),lf[l]):empty('برای تخمین شانس، داده زنده کامل هر ۹ تیم لازم است.'));}).join('')}</div></section>`;
  return panel('بیشترین شانس مدال در هفته جاری',`<div class="forecast-top">${leagues.map(l=>{
   const d=data[l], rows=medalOutlook(d,src[l]);
   return `<section><h3>${lf[l]}${d?` · هفته ${nf(d.week)}`:''}</h3>${rows?`<ol>${rows.slice(0,3).map(x=>`<li><div><strong>${name(x.p)}</strong><small class="outlook-colors">${x.pct.map((n,i)=>`<span aria-label="${medals[i]}: ${nf(n,1)} درصد">${medalIcons[i]} ${nf(n,1)}٪</span>`).join('')}</small></div>${chance(x)}</li>`).join('')}</ol>`:empty(d?'برای تخمین شانس، داده زنده کامل هر ۹ تیم لازم است.':'وقتی امتیازهای زنده هفته برسند، تخمین نمایش داده می‌شود.')}</section>`;
- }).join('')}</div>${btn('forecast/current','شانس مدال همه مربیان')}`,'تخمین موقت بر اساس امتیاز فعلی، فرم بازیکنان و بازی‌های باقی‌مانده یا در جریان. ترکیب موثر فعلی مبناست؛ تعویض احتمالی و اثر چیپ‌ها در این درصدها نیست.');
+ }).join('')}</div>${btn('forecast/current','شانس مدال همه مربیان')}`,'تخمین بر پایه امتیاز فعلی، فرم بازیکنان و بازی‌های باقی‌مانده یا در جریان است. تعویض احتمالی و اثر چیپ‌ها در این درصدها لحاظ نشده‌اند.',true);
 }
 function forecastHome(){
  const rows=forecastData();
  return panel('سه تیم با بیشترین شانس مدال در هفته بعد',`<div class="forecast-top">${leagues.map(l=>{
    const r=rows[l];return `<section><h3>${lf[l]}${r?` · هفته ${nf(forecastWeek(l))}`:''}</h3>${r?`<ol>${r.slice(0,3).map(x=>`<li><strong>${name(x.p)}</strong>${chance(x)}</li>`).join('')}</ol>`:empty('داده کافی برای پیش‌بینی هنوز در دسترس نیست.')}</section>`;
- }).join('')}</div>${btn('forecast','دیدن پیش‌بینی‌ها')}`);
+ }).join('')}</div>${btn('forecast','دیدن پیش‌بینی‌ها')}`,'برآورد بر پایه آخرین ترکیب عمومی، احتمال بازی، فرم و برنامه مسابقه‌هاست.',true);
 }
 function forecast(){
  const rows=forecastData();
  return heading('پیش‌بینی مدال','شانس طلا، نقره، برنز و کسب هر مدال در هفته بعد.')+liveRegion('forecast')+forecastLeagues.map(l=>{
    const r=rows[l];if(!r)return panel(lf[l],empty('ترکیب‌های رسمی و برنامه هفته آینده هنوز برای این پیش‌بینی کافی نیستند.'));
    return panel(`${lf[l]} · هفته ${nf(forecastWeek(l))}`,table(['مربی','امتیاز مورد انتظار','🥇 طلا','🥈 نقره','🥉 برنز','شانس مدال'],r.map(x=>[name(x.p),nf(x.score,1),...x.pct.map(n=>`${nf(n,1)}٪`),chance(x)]),`پیش‌بینی ${lf[l]}`),`بر پایه تیم‌های هفته ${nf(src[l].teams.week)} · مهلت: ${dt(src[l].teams.deadline)}`);
- }).join('')+panel('این درصدها چطور حساب می‌شوند؟','<p>مدل ۵۰۰۰ سناریو با آخرین ترکیب عمومی، احتمال بازی، فرم و برنامه مسابقه‌ها اجرا می‌کند. کاپیتان، نایب و تعویض نیمکت به‌شکل تقریبی لحاظ می‌شوند.</p><p class="sub">درصدها تخمین مدل‌اند و کالیبره نشده‌اند. نقل‌وانتقال و تغییر کاپیتان منتشرنشده، چیپ و جریمه لحاظ نمی‌شوند. تساوی در مرز سکو ممکن است تعداد مدال‌گیرها را بیشتر کند.</p>');
+ }).join('')+panel('روش پیش‌بینی','',`<p>مدل ۵۰۰۰ سناریو بر پایه آخرین ترکیب عمومی، احتمال بازی، فرم و برنامه مسابقه‌ها محاسبه می‌کند. کاپیتان، نایب‌کاپیتان و تعویض نیمکت به‌صورت تقریبی لحاظ می‌شوند.</p><p>تغییرهای منتشرنشده ترکیب، چیپ‌ها و جریمه‌ها در تخمین لحاظ نمی‌شوند.</p>`,true);
 }
 const select=(key,selected)=>`<label class="control">مربی ${key==='ca'?'اول':'دوم'} <select id="${key}">${roster.map(p=>`<option value="${p.id}"${selected===p.id?' selected':''}>${rawName(p)}</option>`).join('')}</select></label>`;
 const sum=(a,b)=>a==null||b==null?null:a+b;
@@ -305,13 +306,19 @@ function chipArchive(){
  const duel=originalLedger.entries.filter(x=>x.gw===15&&x.delta[0]!==0&&x.note.includes('دوئل طلا'));
  const documentedDuel=duel.some(x=>x.player==='fatemeh'&&x.delta[0]===-1)&&duel.some(x=>x.player==='maziar'&&x.delta[0]===1);
  const liveDuelRecorded=cards.some(c=>c.type==='D'&&c.gw===15&&[c.player,c.opponent].includes('maziar')&&[c.player,c.opponent].includes('fatemeh'));
- const groups=[...new Set([...cards,...legacy].map(c=>c.gw).concat(documentedDuel&&!liveDuelRecorded?[15]:[]))].sort((a,b)=>b-a);
- const notes=originalLedger.entries.filter(x=>!documentedDuel||!duel.includes(x));
- const oldDuel=`<article class="chip-event"><h3>${chipLink('D')}</h3><p>برنده: ${name(roster.find(p=>p.id==='maziar'))}</p><p>انتقال یک طلا از ${name(roster.find(p=>p.id==='fatemeh'))}</p></article>`;
- return `<section class="panel" id="chip-archive" tabindex="-1"><h2>آرشیو نتایج چیپ‌ها</h2><p class="sub">نتیجه‌های رسمی سرویس و سوابق تأییدشدهٔ دفتر لیگ؛ پیش‌نمایش زنده در آرشیو ثبت نمی‌شود.</p>${groups.length?groups.map((g,i)=>{const a=[...cards,...legacy].filter(c=>c.gw===g), showDuel=g===15&&documentedDuel&&!liveDuelRecorded;return `<details class="chip-archive-week"${i===0?' open':''}><summary>هفته ${nf(g)} · ${nf(a.length+Number(showDuel))} نتیجه</summary>${a.length?chipCardGrid(a):''}${showDuel?`<div class="chip-event-grid">${oldDuel}</div>`:''}</details>`;}).join(''):empty('هنوز نتیجه نهایی قابل نمایش نیست.')}${notes.length?`<details class="chip-archive-week"><summary>تغییرات قدیمی مدال بدون جزئیات کامل چیپ</summary><p class="sub">چیپ، رقیب یا هفته‌ای که مستند نشده، حدس زده نشده است.</p>${table(['هفته','مربی','تغییر مدال'],notes.map(x=>[x.gw==null?'نامشخص':nf(x.gw),name(roster.find(p=>p.id===x.player)),x.delta.map((a,i)=>a?`<bdi>${signed(a)} ${medalIcons[i]}</bdi>`:'').filter(Boolean).join(' · ')]),'تغییرات قدیمی مدال')}</details>`:''}</section>`;
+ const headline=(who,g,type,body,key)=>`<details class="chip-archive-week" data-disclosure="${esc(key)}"><summary>${esc(who??'مربی نامشخص')} · ${g==null?'هفته نامشخص':`هفته ${nf(g)}`} · ${esc(chipRules[type]?.[1]??'چیپ نامشخص')}</summary>${body}</details>`;
+ const documented=[...cards,...legacy].sort((a,b)=>b.gw-a.gw).map(c=>headline(names[c.player],c.gw,c.type,c.outcome?chipCardGrid([c]):empty('جزئیات نتیجه هنوز در دسترس نیست.'),`archive-${c.gw}-${c.player}-${c.type}`)).join('');
+ const knownDuel=documentedDuel&&!liveDuelRecorded?headline(null,15,'D',`<p>${name(roster.find(p=>p.id==='fatemeh'))} یک طلا به ${name(roster.find(p=>p.id==='maziar'))} واگذار کرد.</p>`,'archive-duel-15'):'';
+ const old=originalLedger.entries.filter(x=>!documentedDuel||!duel.includes(x)).map((x,i)=>headline(names[x.player],x.gw,x.chip,`<p>تغییر ثبت‌شده: ${deltaMedals(x.delta)}</p>`,`archive-legacy-${i}`)).join('');
+ return `<section class="panel" id="chip-archive" tabindex="-1"><h2>آرشیو نتایج چیپ‌ها</h2>${documented||knownDuel?documented+knownDuel:empty('هنوز نتیجه نهایی قابل نمایش نیست.')}${old?`<h3>سوابق قدیمی با جزئیات ناقص</h3>${old}`:''}</section>`;
 }
 let originalLedger={entries:[],mirrors:[]};
-function chips(){return heading('چیپ‌ها و گمبیت‌ها','')+`<div class="controls chooser">${btn('request','درخواست چیپ')}${btn('chips/archive','آرشیو چیپ‌ها')}</div>`+chipGuide(isEN())+liveRegion('chips')+chipArchive()+panel('چیپ‌های ویژه',table(['مربی',...[...'AMDXS'].map((c,i)=>chipLink(c,chipLabels[i]))],roster.map(p=>[name(p),...[...'AMDXS'].map(c=>(ledger.status[p.id]?.used??p.used).includes(c)?badge('استفاده شده','green'):'استفاده نشده')]),'وضعیت چیپ'))+panel('گمبیت‌های درفت',table(['مربی',...['G1','G2','G3'].map(c=>chipLink(c))],roster.map(p=>{const s=ledger.status[p.id]?.gambits??['unused','unused','unused'];return [name(p),...s.map((x,i)=>x==='success'?'موفق':x==='failed'?'ناموفق':s.slice(0,i).includes('failed')?'بسته':s.slice(0,i).every(y=>y==='success')?'استفاده نشده · قابل استفاده':'قفل تا موفقیت مرحله قبل')];}),'وضعیت گمبیت'));}
+function chips(){
+ const active=publishedActiveCards();
+ const usage=(p,c)=>{const row=active.find(a=>a.player===p.id&&a.type===c);return row?badge(`فعال · هفته ${nf(row.gw)}`,'green'):null;};
+ const types=[...'AMDXS'],gambits=['G1','G2','G3'];
+ return heading('چیپ‌ها و گمبیت‌ها','')+`<div class="controls chooser">${btn('request','درخواست چیپ')}${btn('chips/archive','آرشیو چیپ‌ها')}</div>`+chipGuide()+panel('وضعیت چیپ‌ها',table(['مربی',...types.map(c=>chipLink(c))],roster.map(p=>[name(p),...types.map(c=>usage(p,c)??((ledger.status[p.id]?.used??p.used).includes(c)?badge('استفاده شده','green'):'استفاده نشده'))]),'وضعیت چیپ'))+panel('وضعیت گمبیت‌ها',table(['مربی',...gambits.map(c=>chipLink(c))],roster.map(p=>{const s=ledger.status[p.id]?.gambits??['unused','unused','unused'];return [name(p),...s.map((x,i)=>usage(p,gambits[i])??(x==='success'?'موفق':x==='failed'?'ناموفق':s.slice(0,i).includes('failed')?'بسته':s.slice(0,i).every(y=>y==='success')?'قابل استفاده':'قفل تا موفقیت مرحله قبل'))];}),'وضعیت گمبیت'))+chipArchive();
+}
 function accept(l,d,mode){if(!validLeague(d,l)||!canReplace(d,src[l]))return false;if(src[l]&&Date.parse(src[l].at)===Date.parse(d.at)&&modes[l]===mode)return true;src[l]=d;modes[l]=mode;return true;}
 const renderers={home,medals:medalPage,weeks,teams,team:teamPage,forecast,compare,form:formPage,records:recordPage,chips,request:chipRequestPage,history};
 function sourceUI(){
@@ -329,13 +336,19 @@ function render(){
  $('#nav').innerHTML=Object.entries(routes).map(([id,[icon,label]])=>`<a href="#${id}"${id===active?' aria-current="page"':''}><span aria-hidden="true">${icon}</span>${tr(label)}</a>`).join('');
  $('#view').innerHTML=renderers[r](p);translateDOM($('#view'));sourceUI();paintLive();
 }
-function rerender(){const focus=document.activeElement?.id;render();if(['gw','ca','cb'].includes(focus))document.getElementById(focus)?.focus({preventScroll:true});}
+function rerender(){
+ const focus=document.activeElement?.id, open=new Set([...document.querySelectorAll('#view details[open]')].map(e=>e.id||e.dataset.disclosure).filter(Boolean));
+ render();
+ for(const e of document.querySelectorAll('#view details'))if(open.has(e.id||e.dataset.disclosure))e.open=true;
+ if(['gw','ca','cb'].includes(focus))document.getElementById(focus)?.focus({preventScroll:true});
+}
 async function refresh(first=false){
  if(busy)return;
  busy=true;const b=$('#refresh');b.disabled=true;b.textContent=tr('در حال بررسی…');
  try{
    const wasLive=liveState();
-   const [snap,status,adj]=await Promise.allSettled([read('./data/results.json'),read('./data/feed-status.json'),first?read('./data/adjustments.json'):Promise.resolve(null)]);
+   const [snap,status,adj,seed]=await Promise.allSettled([read('./data/results.json'),read('./data/feed-status.json'),first?read('./data/adjustments.json'):Promise.resolve(null),first?read('./data/player-profiles.json'):Promise.resolve(null)]);
+   if(seed.status==='fulfilled'&&seed.value)profileSeed=seed.value;
    let changed=false;
    networkError=snap.status!=='fulfilled';
    if(!networkError){
@@ -360,28 +373,20 @@ async function refresh(first=false){
  }finally{busy=false;b.disabled=false;b.textContent=tr('↻ به‌روزرسانی');}
 }
 
-$('#view').addEventListener('error',e=>{if(e.target.matches?.('[data-player-photo]'))e.target.hidden=true;},true);
+const hidePhoto=e=>{const img=e.target;if(!img.matches?.('[data-player-photo]'))return;if(!img.dataset.retried){img.dataset.retried='1';img.src=`https://resources.premierleague.com/premierleague/photos/players/250x250/p${img.dataset.playerPhoto}.png`;}else img.hidden=true;};
+$('#view').addEventListener('error',hidePhoto,true);
 $('#view').addEventListener('change',e=>{if(e.target.id==='gw')gwSelection=e.target.value?+e.target.value:null;else if(e.target.id==='ca')ca=e.target.value;else if(e.target.id==='cb')cb=e.target.value;else return;const id=e.target.id;render();document.getElementById(id)?.focus({preventScroll:true});});
 function locationFocus(){
  const {r,id}=getRoute(),focus=r==='chips'?(id==='archive'?'chip-archive':Object.hasOwn(chipRules,id)?`rule-${id}`:null):r==='forecast'&&id==='current'?'forecast-current':null;
  const target=focus&&document.getElementById(focus);
- if(target){target.scrollIntoView({block:'start'});target.focus({preventScroll:true});return;}
+ if(target){if(target.matches('details'))target.open=true;target.scrollIntoView({block:'start'});(target.querySelector('summary')??target).focus({preventScroll:true});return;}
  window.scrollTo(0,0);$('#main').focus({preventScroll:true});
 }
 $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-profile]');if(b){const [l,id]=b.dataset.profile.split('/');playerProfile(l,+id);}const a=e.target.closest('a[href]');if(a&&a.getAttribute('href')===location.hash&&/^(#chips\/|#forecast\/current)/.test(location.hash))locationFocus();});
 const profile=$('#player-profile');
-const hidePhoto=e=>{if(e.target.matches?.('[data-player-photo]'))e.target.hidden=true;};
 profile.addEventListener('error',hidePhoto,true);
 profile.addEventListener('click',e=>{if(e.target===profile)profile.close();});
-function languageUI(){
- document.documentElement.lang=isEN()?'en':'fa';document.documentElement.dir=isEN()?'ltr':'rtl';document.title=tr('المپیک فانتزی شمال');
- const lang=$('#language');lang.textContent=isEN()?'فارسی':'EN';lang.setAttribute('aria-label',isEN()?'تغییر زبان به فارسی':'Switch to English');lang.lang=isEN()?'fa':'en';
- for(const e of document.querySelectorAll('[data-ui]'))e.textContent=tr(e.dataset.ui);
- $('#nav').setAttribute('aria-label',tr('منوی اصلی'));
- $('#refresh').textContent=tr(busy?'در حال بررسی…':'↻ به‌روزرسانی');
-}
-$('#language').addEventListener('click',()=>{switchLanguage();languageUI();if(profile.open)profile.close();render();if(location.hash.includes('/'))locationFocus();});
-languageUI();
+translateDOM(document.body);
 const closeNav=()=>{$('#nav-toggle').setAttribute('aria-expanded','false');$('#nav').classList.remove('open');};$('#nav-toggle').addEventListener('click',()=>{const open=$('#nav').classList.toggle('open');$('#nav-toggle').setAttribute('aria-expanded',String(open));});$('#refresh').addEventListener('click',()=>{refresh(!loaded);refreshLive();});window.addEventListener('hashchange',()=>{if(location.hash==='#main')return;closeNav();render();locationFocus();});
 bindChipForms();
 setupChipService((next,form)=>{

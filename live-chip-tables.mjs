@@ -2,6 +2,16 @@ import {leagues,roster,weekly,medalTables} from './engine.mjs';
 import {evaluate} from './chip-service/rules.mjs';
 import {liveSnapshot} from './live-insights.mjs?v=live-2';
 
+// Keep the published table at the latest consecutively finished and settled week.
+export function officialCutoff(src,active=[]){
+ let week=0;
+ for(let g=1;g<=38;g++){
+  if(active.some(c=>c.status==='active'&&c.gw===g)||!leagues.every(l=>src[l]?.events?.some(e=>e.id===g&&e.finished===true)&&roster.every(p=>Number.isFinite(src[l].scores?.[p[l]]?.[g]))))break;
+  week=g;
+ }
+ return week;
+}
+
 // A read-only projection. Never put this ledger into the request service or official UI state.
 export function projectChips(src,official,active,week,cards){
  if(!Array.isArray(cards)||!leagues.some(l=>active[l]?.week===week))return null;

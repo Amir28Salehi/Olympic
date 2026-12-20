@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#37003c"><meta name="description" content="داشبورد المپیک فانتزی شمال؛ لیگ کلاسیک و درفت، جدول مدال‌ها و پیش‌بینی هفته بعد">
-<title>المپیک فانتزی شمال</title><link rel="icon" href="./logo.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css?v=clubhouse-1"><link rel="stylesheet" href="./assets/chip-ui.css?v=analysis-1">
+<title>المپیک فانتزی شمال</title><link rel="icon" href="./logo.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css?v=fa-1"><link rel="stylesheet" href="./assets/chip-ui.css?v=analysis-1">
 </head>
 <body><a class="skip" href="#main" data-ui="پرش به محتوا">پرش به محتوا</a>
 <div class="layout"><aside class="sidebar"><a class="brand" href="#home"><img src="./logo.svg?v=draft-theme-1" alt="" width="54" height="54"><span><span data-ui="المپیک فانتزی">المپیک فانتزی</span><br><b data-ui="شمال">شمال</b></span></a><button class="nav-toggle" id="nav-toggle" type="button" aria-controls="nav" aria-expanded="false">☰ <span data-ui="منو">منو</span></button><nav id="nav" aria-label="منوی اصلی"></nav></aside>
-<div class="body"><header class="topbar"><div id="sources" aria-live="polite">در حال بارگذاری نتایج…</div><div class="top-actions"><button id="language" type="button" lang="en" aria-label="Switch to English">EN</button><button id="refresh" type="button">↻ به‌روزرسانی</button></div></header>
+<div class="body"><header class="topbar"><div id="sources" aria-live="polite">در حال بارگذاری نتایج…</div><div class="top-actions"><button id="refresh" type="button">↻ به‌روزرسانی</button></div></header>
 <main id="main" tabindex="-1"><div id="view"><p>در حال بارگذاری داشبورد…</p></div><noscript>برای نمایش داشبورد، جاوااسکریپت مرورگر را فعال کنید.</noscript></main>
 </div></div>
 <dialog id="player-profile" aria-labelledby="profile-title"></dialog>
 <script type="module">
-  import('./app.mjs?v=live-standings-1').catch(error=>{
+  import('./app.mjs?v=fa-1').catch(error=>{
     console.error('Olympic dashboard failed to start',error);
     document.getElementById('sources').textContent='داشبورد بارگذاری نشد';
     document.getElementById('view').innerHTML='<p role="alert">بارگذاری داشبورد ناموفق بود. <button type="button" id="retry-dashboard">تلاش دوباره</button></p>';

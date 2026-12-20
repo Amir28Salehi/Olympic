@@ -37,7 +37,7 @@ export function weekly(src,g,ledger={}){
  return {table,complete,finished,effective,hunger};
 }
 const zero=()=>[0,0,0];const put=(a,b)=>a.forEach((_,i)=>{a[i]+=b[i]});
-export function medalTables(src,ledger={},through=Infinity){
+export function medalTables(src,ledger={},through=Infinity,{includeUndated=through===Infinity}={}){
  if(Array.isArray(ledger))ledger={entries:ledger};
  const acc=Object.fromEntries(roster.map(p=>[p.id,{p,classic:zero(),draft:zero(),shared:zero()}]));
  for(const g of rounds(src).filter(g=>g<=through)){
@@ -45,7 +45,7 @@ export function medalTables(src,ledger={},through=Infinity){
    for(const l of leagues) if(w.complete[l])for(const [id,medal] of w.effective[l]) if(medal!=null)acc[id][l][medal]++;
    for(const p of w.hunger)acc[p.id].shared[special[g]]--;
  }
- for(const a of ledger.entries??[])if(a.gw==null?through===Infinity:a.gw<=through)put(acc[a.player][a.league],a.delta);
+ for(const a of ledger.entries??[])if(a.gw==null?includeUndated:a.gw<=through)put(acc[a.player][a.league],a.delta);
  for(const a of Object.values(acc))a.combined=a.classic.map((x,i)=>x+a.draft[i]+a.shared[i]);
  const cmp=(a,b,k)=>points(b[k])-points(a[k])||b[k][0]-a[k][0]||b[k][1]-a[k][1]||b[k][2]-a[k][2];
  return Object.fromEntries([...leagues,'combined'].map(k=>{let last,rank=0;return [k,Object.values(acc).sort((a,b)=>cmp(a,b,k)||a.p.name.localeCompare(b.p.name)).map((a,i)=>{if(!last||cmp(last,a,k))rank=i+1;last=a;return {...a,rank};})];}));

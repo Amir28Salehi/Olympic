@@ -4,15 +4,15 @@ import {CHIP_API} from './chip-config.mjs';
 import {evaluate} from './chip-service/rules.mjs';
 import {liveSnapshot} from './live-insights.mjs?v=live-2';
 import {liveBadge} from './live-client.mjs?v=pitch-1';
-import {chipLink,hungerSchedule} from './chip-guide.mjs';
-import {language,isEN,tr} from './locale.mjs';
+import {chipLink,hungerSchedule} from './chip-guide.mjs?v=fa-1';
+import {language,tr} from './locale.mjs?v=fa-1';
 const labels={D:'دوئل طلا',X:'دوئل نقره',S:'ناجی',M:'میرر',A:'ارتقا',G1:'گمبیت مرحله اول',G2:'گمبیت مرحله دوم',G3:'گمبیت مرحله سوم'};
 const summary={won:'موفق',lost:'ناموفق',draw:'مساوی؛ بدون انتقال',saved:'طلا کسب شد؛ چیپ برای هفته‌های بعد می‌ماند',mirrored:'مدال‌های پایه کپی شدند',waiting:'در انتظار امتیاز'};
 const errors={auth:'کد ورود معتبر نیست یا نشست تمام شده است.',closed:'مهلت ثبت یا لغو این هفته تمام شده است.',active:'برای این هفته یک چیپ فعال داری.',locked:'این درخواست قابل لغو نیست.',ineligible:'این چیپ برای تو قابل استفاده نیست.',rank:'رتبه‌بندی شروع هفته هنوز در دسترس نیست.',provider:'دریافت ددلاین رسمی یا نتایج ممکن نشد. تغییری ثبت نشد.',pending:'ابتدا باید تکلیف چیپ ارتقای هفته قبل مشخص شود.',rate:'تعداد تلاش‌های ورود بیش از حد است. حداکثر تا ۳۰ دقیقه صبر کن و بعد دوباره امتحان کن.',input:'انتخاب‌ها را بررسی کن.'};
 const n=x=>Number.isFinite(x)?x.toLocaleString(language()):'—';
 const time=x=>new Date(x).toLocaleString(language(),{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Tehran'});
 const html=x=>String(x??'').replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]));
-const name=id=>(isEN()?roster.find(p=>p.id===id)?.name:names[id])??'—';
+const name=id=>names[id]??'—';
 const langs=['classic','draft'];
 let pub=null, disconnected=false, player='',token='',me=null, msg='',busy=false, onChange=()=>{}, choice='',selection='',admin=false,target='amirreza',loginMode=false,lastPublic=0;
 const duelTypes=['D','X'];
@@ -105,10 +105,9 @@ function deadlineOf(src){
  if(pub?.deadline?.time>Date.now()&&Date.now()-lastPublic<95_000)return pub.deadline;
  return langs.map(k=>src?.[k]?.teams).filter(t=>t?.next&&Date.parse(t.deadline)>Date.now()).map(t=>({gw:t.next,time:Date.parse(t.deadline)})).sort((a,b)=>a.time-b.time)[0];
 }
-function clockHTML(ms){return [86400,3600,60,1].map((v,i)=>{const count=Math.floor(ms/1000/v)%(i===0?Infinity:i===1?24:60);return `<span><strong>${count.toLocaleString(document.documentElement.lang==='en'?'en-GB':'fa-IR',{minimumIntegerDigits:2})}</strong><small>${tr(['روز','ساعت','دقیقه','ثانیه'][i])}</small></span>`;}).join('');}
+function clockHTML(ms){return [86400,3600,60,1].map((v,i)=>{const count=Math.floor(Math.max(0,ms)/1000/v)%(i===0?Infinity:i===1?24:60);return `<span><strong>${count.toLocaleString(language(),{minimumIntegerDigits:2})}</strong><small>${['روز','ساعت','دقیقه','ثانیه'][i]}</small></span>`;}).join('');}
 function paintClock(){
- const el=document.getElementById('chip-clock');if(el){const ms=+el.dataset.deadline-Date.now();if(ms>0)el.innerHTML=clockHTML(ms);else if(!el.dataset.closed){el.dataset.closed=1;el.innerHTML=`<span class="chip-clock-ended">${tr('ددلاین این هفته گذشت.')}</span>`;reload();}}
- for(const h of document.querySelectorAll('[data-hunger-deadline]')){const ms=Number(h.dataset.hungerDeadline)-Date.now();h.textContent=hungerTime(ms);}
+ for(const el of document.querySelectorAll('[data-deadline]')){const ms=Number(el.dataset.deadline)-Date.now();if(ms>0)el.innerHTML=clockHTML(ms);else if(!el.dataset.closed){el.dataset.closed=1;el.innerHTML='<span class="chip-clock-ended">مهلت این هفته به پایان رسید.</span>';reload();}}
  document.querySelectorAll('[data-chip-ends]').forEach(f=>{if(+f.dataset.chipEnds<=Date.now())f.querySelectorAll('button,input,select').forEach(e=>e.disabled=true);});
 }
 const grid=cards=>`<div class="chip-event-grid">${cards.map(c=>c.opponent?duel(c):other(c)).join('')}</div>`;
@@ -124,21 +123,21 @@ export function chipLiveCards(active,week=null,{home=false}={}){
  if(!home&&!shown.some(c=>c.live))return '';
  return panel('رقابت‌های در جریان و نتایج چیپ‌ها',`${shown.some(c=>c.live)?'<p class="sub">پیش‌نمایش با امتیاز زنده؛ مدال‌ها تا نتیجه رسمی جابه‌جا نمی‌شوند.</p>':''}${grid(shown)}`);
 }
-function hungerTime(ms){if(ms<=0)return tr('ددلاین این هفته گذشت.');const hours=Math.floor(ms/3600000),min=Math.floor(ms/60000)%60;return isEN()?`${n(Math.floor(hours/24))}d ${n(hours%24)}h ${n(min)}m`:`${n(Math.floor(hours/24))} روز، ${n(hours%24)} ساعت و ${n(min)} دقیقه`;}
 export function chipHome(src){
  if(!CHIP_API)return '';
  const d=deadlineOf(src),g=pub?.next?.time>Date.now()?pub.next.gw:d?.gw,cards=pub?.cards??[];
  const future=cards.filter(c=>c.gw===g&&c.status==='active'), current=cards.filter(c=>!future.includes(c)&&(c.status==='active'||c.gw===pub?.current));
- const timer=`<section class="chip-countdown"><div><p class="eyebrow">ددلاین رسمی فانتزی${d?` · هفته ${n(d.gw)}`:''}</p><h2>تا ددلاین هفته</h2><p>${d?`${time(d.time)} به وقت ایران`:'زمان ددلاین بعدی هنوز در دسترس نیست.'}</p></div>${d?`<div class="chip-clock" id="chip-clock" data-deadline="${d.time}" dir="ltr" aria-label="زمان مانده تا ددلاین">${clockHTML(d.time-Date.now())}</div>`:''}</section>`;
+ const timer=`<section class="chip-countdown"><div><p class="eyebrow">ددلاین رسمی فانتزی${d?` · هفته ${n(d.gw)}`:''}</p><h2>تا پایان مهلت هفته</h2>${d?'':'<p>زمان مهلت بعدی هنوز در دسترس نیست.</p>'}</div>${d?`<div class="chip-clock" id="chip-clock" data-deadline="${d.time}" dir="ltr" aria-label="زمان مانده تا ددلاین">${clockHTML(d.time-Date.now())}</div>`:''}</section>`;
  const note=!pub?(disconnected?'سامانه ثبت هنوز در دسترس نیست.':'در حال دریافت چیپ‌ها…'):disconnected?'آخرین وضعیت دریافت‌شده نمایش داده می‌شود.':!pub.checkedAt?'امتیازهای تازه در دسترس نیست.':'آخرین داده رسمی منتشرشده نمایش داده می‌شود؛ ممکن است با بازی اختلاف زمانی داشته باشد.';
  const next=d?.gw??Math.max(0,...langs.map(l=>src?.[l]?.current??0))+1;
  const deadlines=[...langs.flatMap(l=>src?.[l]?.events??[]),...(d?[{id:d.gw,deadline:new Date(d.time).toISOString()}]:[])].filter(e=>e.deadline);
  const schedule=hungerSchedule(deadlines,next,Date.now());
- const hunger=schedule.length?`<section class="hunger-panel panel"><h2>🔥 هانگرگیم‌ویک‌های بعدی</h2><div class="hunger-grid">${schedule.map(s=>`<div><strong>هفته ${n(s.gw)} ${medal(({10:2,20:1,30:0})[s.gw])}</strong><span${Number.isFinite(s.at)?` data-hunger-deadline="${s.at}"`:''}>${Number.isFinite(s.at)?hungerTime(s.at-Date.now()):'تاریخ رسمی در دسترس نیست'}</span><small>${Number.isFinite(s.at)?`${time(s.at)} · به وقت ایران`:s.weeks===0?'هفتهٔ پیش رو':`${n(s.weeks)} گیم‌ویک بعد از ددلاین بعدی`}</small></div>`).join('')}</div></section>`:'';
+ const hunger=schedule.length?`<section class="hunger-panel panel"><h2>🔥 هانگرگیم‌ویک‌های بعدی</h2><div class="hunger-grid">${schedule.map(s=>`<div><strong>هفته ${n(s.gw)} ${medal(({10:2,20:1,30:0})[s.gw])}</strong>${Number.isFinite(s.at)?`<div class="chip-clock hunger-clock" data-deadline="${s.at}" dir="ltr" aria-label="زمان باقی‌مانده تا مهلت هفته ${n(s.gw)}">${clockHTML(s.at-Date.now())}</div>`:'<small>زمان رسمی هنوز در دسترس نیست.</small>'}</div>`).join('')}</div></section>`:'';
  return timer+hunger+panel(`چیپ‌های فعال ${g?`هفته ${n(g)}`:'هفته جدید'}`,`<div class="chip-section-head"><p class="sub">${note}</p><a class="button" href="#request">درخواست چیپ</a><a class="mini" href="#chips/archive">آرشیو چیپ‌ها</a></div>${future.length?grid(future):pub&&!disconnected?'<p>هنوز چیپی برای هفته جدید فعال نشده است.</p>':''}`)+(current.length?`<div data-chip-live>${chipLiveCards({},null,{home:true})}</div>`:'');
 }
 export function settledChipCards(){return (pub?.cards??[]).filter(c=>c.status==='settled');}
 export function activeChipCards(){return pub&&!disconnected&&Date.now()-lastPublic<95_000?pub.cards.filter(c=>c.status==='active'&&inProgress(c)):null;}
+export function publishedActiveCards(){return (pub?.cards??[]).filter(c=>c.status==='active');}
 export const chipCardGrid=grid;
 function draw(){onChange(null,true);}
 async function apply(action){
