@@ -7,11 +7,11 @@ import {champions,records} from './archive.mjs';
 import {names,countries,leaguesFA as lf,medals,clubs,players,teamNames,roles,historyNames,historyRecords} from './fa.mjs';
 import {predictAll,formHistory} from './models.mjs?v=analysis-1';
 import {analyzeTeam} from './team-analysis.mjs?v=analysis-1';
-import {setupChipService,bindChipForms,chipHome,chipLiveCards,chipRequestPage,settledChipCards,chipCardGrid,activeChipCards,publishedActiveCards} from './chip-ui.mjs?v=archive-1';
+import {setupChipService,bindChipForms,chipHome,chipLiveCards,chipRequestPage,settledChipCards,chipCardGrid,activeChipCards,publishedActiveCards} from './chip-ui.mjs?v=archive-2';
 import {projectChips,officialCutoff} from './live-chip-tables.mjs?v=fa-1';
 import {chipGuide,chipLink,chipRules} from './chip-guide.mjs?v=fa-1';
 import {factsFor} from './week-facts.mjs';
-import {archiveKey,archivedChipCards} from './historical-chips.mjs';
+import {archiveKey,archivedChipCards} from './historical-chips.mjs?v=archive-2';
 import {tr,translateDOM,language} from './locale.mjs?v=fa-1';
 import {profileFor} from './player-matches.mjs';
 const isEN=()=>false;
@@ -304,19 +304,30 @@ function validate(x){if(!x||!Array.isArray(x.entries)||!x.status||typeof x.statu
 }
  function archiveResult(c){
  if(c.historicalSavior)return `<p>${c.historicalSavior==='won'?'موفق · 🥇 یک طلا':'ناموفق · بدون مدال'}</p>`;
- return c.outcome?chipCardGrid([c]):empty('جزئیات نتیجه هنوز در دسترس نیست.');
+ return c.outcome?chipCardGrid([c],archivePerson):empty('جزئیات نتیجه هنوز در دسترس نیست.');
 }
 const usageKey=(p,type)=>`usage-${p.id}-${type}`;
+const archiveFilter={player:'',type:''};
+const archivePerson=id=>{const p=roster.find(p=>p.id===id);return p?`<span class="archive-person"><span aria-hidden="true">${p.flag}</span> ${esc(rawName(p))}</span>`:'مربی نامشخص';};
+function applyArchiveFilters(){
+ const area=$('#chip-archive');if(!area)return;
+ const visible=[...area.querySelectorAll('[data-archive-card]')].filter(card=>{
+  card.hidden=!!((archiveFilter.player&&![card.dataset.player,card.dataset.opponent].includes(archiveFilter.player))||(archiveFilter.type&&archiveFilter.type!==card.dataset.type));
+  return !card.hidden;
+ }).length;
+ $('#archive-empty').hidden=visible>0;
+}
 function chipArchive(cards){
- const headline=(who,g,type,body,key)=>`<details class="chip-archive-week" id="${esc(key)}" data-disclosure="${esc(key)}"><summary>${esc(who??'مربی نامشخص')} · ${g==null?'هفته نامشخص':`هفته ${nf(g)}`} · ${esc(chipRules[type]?.[1]??'چیپ نامشخص')}</summary>${body}</details>`;
- const documented=cards.map(c=>headline(names[c.player],c.gw,c.type,archiveResult(c),archiveKey(c))).join('');
+ const option=(id,label,value)=>`<option value="${esc(id)}"${id===value?' selected':''}>${esc(label)}</option>`;
+ const filters=`<div class="archive-filters" role="group" aria-label="فیلترهای آرشیو"><label for="archive-player">مربی <select id="archive-player" aria-controls="archive-cards">${option('','همه مربی‌ها',archiveFilter.player)}${roster.map(p=>option(p.id,`${p.flag} ${rawName(p)}`,archiveFilter.player)).join('')}</select></label><label for="archive-type">نوع چیپ <select id="archive-type" aria-controls="archive-cards">${option('','همه چیپ‌ها',archiveFilter.type)}${Object.entries(chipRules).map(([id,rule])=>option(id,rule[1],archiveFilter.type)).join('')}</select></label></div>`;
+ const documented=cards.map(c=>{const key=esc(archiveKey(c));return `<details class="chip-archive-week" id="${key}" data-disclosure="${key}" data-archive-card data-player="${esc(c.player)}" data-opponent="${esc(c.opponent??'')}" data-type="${esc(c.type)}"><summary>${archivePerson(c.player)}${c.opponent?` در برابر ${archivePerson(c.opponent)}`:''} · ${c.gw==null?'هفته نامشخص':`هفته ${nf(c.gw)}`} · ${esc(chipRules[c.type]?.[1]??'چیپ نامشخص')}</summary>${archiveResult(c)}</details>`;}).join('');
  const {id}=getRoute();
  const [,player,type]=/^usage-([a-z]+)-([A-Z0-9]+)$/.exec(id??'')??[];
  const p=roster.find(p=>p.id===player);
  const active=publishedActiveCards().find(c=>c.player===player&&c.type===type);
  const used=p&&((ledger.status[p.id]?.used??p.used).includes(type)||(type?.startsWith('G')&&['success','failed'].includes(ledger.status[p.id]?.gambits?.[+type[1]-1])));
- const notice=p&&Object.hasOwn(chipRules,type)?`<div id="${usageKey(p,type)}" tabindex="-1" class="callout"><strong>${esc(names[p.id])} · ${chipRules[type][1]}</strong>${active?`<p>فعال در هفته ${nf(active.gw)}</p>${chipCardGrid([active])}`:`<p>${used?'چیپ مصرف شده ولی نتیجه آن در آرشیو ثبت نشده است.':'هنوز نتیجه‌ای برای این چیپ ثبت نشده است.'}</p>`}</div>`:'';
- return `<section class="panel" id="chip-archive" tabindex="-1"><h2>آرشیو نتایج چیپ‌ها</h2>${notice}${documented||empty('هنوز نتیجه نهایی قابل نمایش نیست.')}</section>`;
+ const notice=p&&Object.hasOwn(chipRules,type)?`<div id="${usageKey(p,type)}" tabindex="-1" class="callout"><strong>${archivePerson(p.id)} · ${chipRules[type][1]}</strong>${active?`<p>فعال در هفته ${nf(active.gw)}</p>${chipCardGrid([active],archivePerson)}`:`<p>${used?'چیپ مصرف شده ولی نتیجه آن در آرشیو ثبت نشده است.':'هنوز نتیجه‌ای برای این چیپ ثبت نشده است.'}</p>`}</div>`:'';
+ return `<section class="panel" id="chip-archive" tabindex="-1"><h2>آرشیو نتایج چیپ‌ها</h2>${notice}${filters}<div id="archive-cards">${documented}</div><p id="archive-empty" class="sub" role="status" hidden>${cards.length?'با این فیلترها نتیجه‌ای پیدا نشد.':'هنوز نتیجه نهایی قابل نمایش نیست.'}</p></section>`;
 }
 function chips(){
  const active=publishedActiveCards(), cards=archivedChipCards(src,settledChipCards());
@@ -341,12 +352,13 @@ function render(){
  const {r,p}=getRoute(),active=r==='team'?'teams':r;
  $('#nav').innerHTML=Object.entries(routes).map(([id,[icon,label]])=>`<a href="#${id}"${id===active?' aria-current="page"':''}><span aria-hidden="true">${icon}</span>${tr(label)}</a>`).join('');
  $('#view').innerHTML=renderers[r](p);translateDOM($('#view'));sourceUI();paintLive();
+ if(r==='chips')applyArchiveFilters();
 }
 function rerender(){
  const focus=document.activeElement?.id, open=new Set([...document.querySelectorAll('#view details[open]')].map(e=>e.id||e.dataset.disclosure).filter(Boolean));
  render();
  for(const e of document.querySelectorAll('#view details'))if(open.has(e.id||e.dataset.disclosure))e.open=true;
- if(['gw','ca','cb'].includes(focus))document.getElementById(focus)?.focus({preventScroll:true});
+ if(['gw','ca','cb','archive-player','archive-type'].includes(focus))document.getElementById(focus)?.focus({preventScroll:true});
 }
 async function refresh(first=false){
  if(busy)return;
@@ -381,11 +393,23 @@ async function refresh(first=false){
 
 const hidePhoto=e=>{const img=e.target;if(!img.matches?.('[data-player-photo]'))return;if(!img.dataset.retried){img.dataset.retried='1';img.src=`https://resources.premierleague.com/premierleague/photos/players/250x250/p${img.dataset.playerPhoto}.png`;}else img.hidden=true;};
 $('#view').addEventListener('error',hidePhoto,true);
-$('#view').addEventListener('change',e=>{if(e.target.id==='gw')gwSelection=e.target.value?+e.target.value:null;else if(e.target.id==='ca')ca=e.target.value;else if(e.target.id==='cb')cb=e.target.value;else return;const id=e.target.id;render();document.getElementById(id)?.focus({preventScroll:true});});
+$('#view').addEventListener('change',e=>{
+ const {id,value}=e.target;
+ if(id==='archive-player'||id==='archive-type'){archiveFilter[id==='archive-player'?'player':'type']=value;applyArchiveFilters();return;}
+ if(id==='gw')gwSelection=value?+value:null;else if(id==='ca')ca=value;else if(id==='cb')cb=value;else return;
+ render();document.getElementById(id)?.focus({preventScroll:true});
+});
 function locationFocus(){
  const {r,id}=getRoute(),focus=r==='chips'?(id==='archive'?'chip-archive':/^(archive|usage)-/.test(id??'')?id:Object.hasOwn(chipRules,id)?`rule-${id}`:null):r==='forecast'&&id==='current'?'forecast-current':null;
  const target=focus&&document.getElementById(focus);
- if(target){if(target.matches('details'))target.open=true;target.scrollIntoView({block:'start'});(target.querySelector('summary')??target).focus({preventScroll:true});return;}
+ if(target){
+  if(target.matches('[data-archive-card]')&&target.hidden){
+   if(archiveFilter.player&&![target.dataset.player,target.dataset.opponent].includes(archiveFilter.player))archiveFilter.player=$('#archive-player').value='';
+   if(archiveFilter.type&&archiveFilter.type!==target.dataset.type)archiveFilter.type=$('#archive-type').value='';
+   applyArchiveFilters();
+  }
+  if(target.matches('details'))target.open=true;target.scrollIntoView({block:'start'});(target.querySelector('summary')??target).focus({preventScroll:true});return;
+ }
  window.scrollTo(0,0);$('#main').focus({preventScroll:true});
 }
 $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-profile]');if(b){const [l,id]=b.dataset.profile.split('/');playerProfile(l,+id);}const a=e.target.closest('a[href]');if(a&&a.getAttribute('href')===location.hash&&/^(#chips\/|#forecast\/current)/.test(location.hash))locationFocus();});

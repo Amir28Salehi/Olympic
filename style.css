@@ -111,3 +111,8 @@ meter{display:inline-block;width:54px;vertical-align:middle;accent-color:var(--p
 .chip-usage{text-decoration:underline;text-underline-offset:3px}
 .chip-archive-week,[id^="usage-"]{scroll-margin-block-start:1rem}
 [data-live-standings] h2 .live{vertical-align:middle;margin-inline-start:.25rem}
+.archive-filters{display:flex;flex-wrap:wrap;gap:.65rem 1rem;margin:.6rem 0 1rem}
+.archive-filters label{display:grid;flex:1 1 12rem;max-width:100%;min-width:0;gap:.25rem;color:var(--muted);font-size:.85rem;font-weight:700}
+.archive-filters select{width:100%;min-width:0}
+#archive-cards [hidden],#archive-empty[hidden]{display:none}
+.archive-person>span{margin-inline-end:.15em}

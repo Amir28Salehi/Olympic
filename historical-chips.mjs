@@ -5,6 +5,7 @@ import {evaluate} from './chip-service/rules.mjs';
 const history=[
  {gw:3,type:'M',player:'navid',selection:'hossein'},
  {gw:3,type:'D',player:'hossein',opponent:'maziar',verdict:'won'},
+ {gw:4,type:'D',player:'navid',opponent:'mehdi',verdict:'draw'},
  {gw:7,type:'X',player:'hossein',opponent:'maziar',verdict:'lost'},
  {gw:10,type:'S',player:'amirali',verdict:'won'},
  {gw:11,type:'S',player:'amirreza',verdict:'won'},

@@ -61,27 +61,27 @@ export function chipRequestPage(){
 const marks=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)?a>b?'chip-score-win':a<b?'chip-score-loss':'':'';
 const sum=x=>x?.length===2&&x.every(Number.isFinite)?x[0]+x[1]:null;
 const liveTime=c=>c.status==='settled'?'نهایی':c.live?liveBadge():'آخرین داده منتشرشده';
-function duel(c){
+function duel(c,person){
  const r=c.outcome, left=r?.own??[], right=r?.opp??[];
  const label=r?.verdict&&r.verdict!=='waiting'?(r.verdict==='draw'?'مساوی · بدون انتقال':`برنده${c.status==='settled'?'':' فعلی'}: ${name(r.verdict==='won'?c.player:c.opponent)}`):'در انتظار شروع یا دریافت امتیاز';
  const transfer=c.status==='settled'&&['won','lost'].includes(r?.verdict)?`<p class="sub">یک ${c.type==='D'?'طلا':'نقره'} از ${name(r.verdict==='won'?c.opponent:c.player)} به ${name(r.verdict==='won'?c.player:c.opponent)} منتقل شد.</p>`:'';
- return `<article class="chip-event chip-duel-event"><div class="chip-event-top"><b>${c.type==='D'?'🥇':'🥈'} ${chipLink(c.type)}</b><small>هفته ${n(c.gw)} · ${liveTime(c)}</small></div><div class="chip-versus"><strong>${name(c.player)}</strong><span>در برابر</span><strong>${name(c.opponent)}</strong></div>${[...langs,'combined'].map((k,i)=>{const a=i===2?sum(left):left[i],b=i===2?sum(right):right[i];return `<div class="chip-score"><strong class="${marks(a,b)}">${n(a)}</strong><span>${leaguesFA[k]}</span><strong class="${marks(b,a)}">${n(b)}</strong></div>`;}).join('')}<p class="chip-verdict">${label}</p>${transfer}${c.historicalScoreNotFinal?'<p class="sub">برنده و انتقال مدال ثبت شده‌اند؛ اعداد از آخرین امتیاز ذخیره‌شده این هفته‌اند.</p>':''}</article>`;
+ return `<article class="chip-event chip-duel-event"><div class="chip-event-top"><b>${c.type==='D'?'🥇':'🥈'} ${chipLink(c.type)}</b><small>هفته ${n(c.gw)} · ${liveTime(c)}</small></div><div class="chip-versus"><strong>${person(c.player)}</strong><span>در برابر</span><strong>${person(c.opponent)}</strong></div>${[...langs,'combined'].map((k,i)=>{const a=i===2?sum(left):left[i],b=i===2?sum(right):right[i];return `<div class="chip-score"><strong class="${marks(a,b)}">${n(a)}</strong><span>${leaguesFA[k]}</span><strong class="${marks(b,a)}">${n(b)}</strong></div>`;}).join('')}<p class="chip-verdict">${label}</p>${transfer}${c.historicalScoreNotFinal?'<p class="sub">نتیجه دوئل ثبت شده؛ اعداد از آخرین امتیاز ذخیره‌شده این هفته‌اند.</p>':''}</article>`;
 }
-function positions(id,scores,pos){
+function positions(id,scores,pos,person){
  if(!scores?.some(Number.isFinite))return '';
- return `<div class="chip-position"><b>${html(name(id))}</b><ul>${langs.map((l,i)=>{
+ return `<div class="chip-position"><b>${person(id)}</b><ul>${langs.map((l,i)=>{
  const p=pos?.[i];return `<li>${leaguesFA[l]}: ${n(scores[i])} امتیاز${p?.rank?` · رتبه ${n(p.rank)}${p.complete?'':' (داده ناقص)'}`:''}${p?.complete?` · ${p.medal==null?'بدون مدال':medal(p.medal)}`:''}</li>`;
  }).join('')}<li>مجموع: ${n(sum(scores))}</li></ul></div>`;
 }
-function mirrorCard(c){
+function mirrorCard(c,person){
  const r=c.outcome;
- return `<dl class="chip-mirror-lines"><div><dt>زننده چیپ:</dt><dd>${html(name(c.player))}</dd></div><div><dt>کپی نتایج از:</dt><dd>${html(name(c.selection))}</dd></div>${langs.map((l,i)=>{
+ return `<dl class="chip-mirror-lines"><div><dt>زننده چیپ:</dt><dd>${person(c.player)}</dd></div><div><dt>کپی نتایج از:</dt><dd>${person(c.selection)}</dd></div>${langs.map((l,i)=>{
   const score=r?.target?.scores?.[i],pos=r?.target?.position?.[i],award=r?.medals?.[i];
   const performance=Number.isFinite(score)?`<span>${n(score)} امتیاز</span>${pos?.complete?`${pos.rank!=null?`<span>رتبه ${n(pos.rank)}</span>`:''}<span>${award==null?'بدون مدال':`${medal(award)} ${['طلا','نقره','برنز'][award]}`}</span>`:'<span>در انتظار رتبه و مدال</span>'}`:'<span>در انتظار امتیاز</span>';
   return `<div class="chip-mirror-league"><dt>عملکرد ${c.status==='settled'?'نهایی':'تا این لحظه'} در ${leaguesFA[l]}:</dt><dd>${performance}</dd></div>`;
  }).join('')}</dl>`;
 }
-function saviorCard(c){
+function saviorCard(c,person){
  const r=c.outcome;
  const rivals=c.top?.length?c.top.map(id=>({player:id,scores:r?.targets?.find(t=>t.player===id)?.scores})):r?.targets??[];
  const ownCells=langs.map((_,i)=>{
@@ -90,18 +90,18 @@ function saviorCard(c){
   return `<td>${wins.length?`<span class="chip-savior-win" title="بالاتر از ${why}">${n(score)}<span class="sr">، بالاتر از ${why}</span></span>`:n(score)}</td>`;
  }).join('');
  const state=r?.verdict==='won'?`${c.status==='settled'?'موفق':'فعلاً موفق'} · ${n(1)} 🥇`:r?.verdict==='lost'?`${c.status==='settled'?'ناموفق':'فعلاً ناموفق'} · بدون مدال`:'در انتظار نتیجه';
- return `<table class="chip-savior-scores" aria-label="مقایسه امتیازهای چیپ ناجی"><thead><tr><th scope="col">مربی</th>${langs.map(l=>`<th scope="col">${leaguesFA[l]}</th>`).join('')}</tr></thead><tbody><tr class="chip-savior-owner"><th scope="row">${html(name(c.player))}<small>زننده چیپ</small></th>${ownCells}</tr>${rivals.map(t=>`<tr><th scope="row">${html(name(t.player))}</th>${langs.map((_,i)=>`<td>${n(t.scores?.[i])}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="chip-savior-status"><b>${state}</b>${r?.verdict==='won'?'<small>امتیاز دایره‌دار از دست‌کم یکی از رقبا در همان لیگ بالاتر است.</small>':''}</p>`;
+ return `<table class="chip-savior-scores" aria-label="مقایسه امتیازهای چیپ ناجی"><thead><tr><th scope="col">مربی</th>${langs.map(l=>`<th scope="col">${leaguesFA[l]}</th>`).join('')}</tr></thead><tbody><tr class="chip-savior-owner"><th scope="row">${person(c.player)}<small>زننده چیپ</small></th>${ownCells}</tr>${rivals.map(t=>`<tr><th scope="row">${person(t.player)}</th>${langs.map((_,i)=>`<td>${n(t.scores?.[i])}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="chip-savior-status"><b>${state}</b>${r?.verdict==='won'?'<small>امتیاز دایره‌دار از دست‌کم یکی از رقبا در همان لیگ بالاتر است.</small>':''}</p>`;
 }
-function compact(c){
- return `<article class="chip-event chip-event-compact" data-chip-type="${c.type}"><div class="chip-event-top"><b>${chipLink(c.type)}</b><small>${liveTime(c)}</small></div>${c.type==='M'?mirrorCard(c):saviorCard(c)}</article>`;
+function compact(c,person){
+ return `<article class="chip-event chip-event-compact" data-chip-type="${c.type}"><div class="chip-event-top"><b>${chipLink(c.type)}</b><small>${liveTime(c)}</small></div>${c.type==='M'?mirrorCard(c,person):saviorCard(c,person)}</article>`;
 }
-function other(c){
- if(c.type==='M'||c.type==='S')return compact(c);
+function other(c,person){
+ if(c.type==='M'||c.type==='S')return compact(c,person);
  const r=c.outcome, verdict=(r&&summary[r.verdict])??'ثبت شده';
  const league=langs.indexOf(c.selection);
  const detail=c.type==='A'?`لیگ انتخابی: ${leaguesFA[c.selection]}${r?.position?.[league]?.complete?` · مدال پس از ارتقا: ${r?.medals?.[league]==null?'بدون مدال':medal(r.medals[league])}`:''}`:'لیگ درفت';
  const delta=r?.entries?.filter(x=>x.player===c.player).flatMap(e=>e.delta.map((d,i)=>d?`${d>0?'+':'−'}${n(Math.abs(d))} ${medal(i)}`:'').filter(Boolean)).join(' · ');
- return `<article class="chip-event"><div class="chip-event-top"><b>${chipLink(c.type)}</b><small>هفته ${n(c.gw)} · ${liveTime(c)}</small></div><h3>${name(c.player)}</h3><p>${detail}</p>${positions(c.player,r?.own,r?.position)}<p class="chip-verdict">${verdict}${delta?` · <bdi>${delta}</bdi>`:''}</p></article>`;
+ return `<article class="chip-event"><div class="chip-event-top"><b>${chipLink(c.type)}</b><small>هفته ${n(c.gw)} · ${liveTime(c)}</small></div><h3>${person(c.player)}</h3><p>${detail}</p>${positions(c.player,r?.own,r?.position,person)}<p class="chip-verdict">${verdict}${delta?` · <bdi>${delta}</bdi>`:''}</p></article>`;
 }
 function deadlineOf(src){
  if(pub?.deadline?.time>Date.now()&&Date.now()-lastPublic<95_000)return pub.deadline;
@@ -112,7 +112,7 @@ function paintClock(){
  for(const el of document.querySelectorAll('[data-deadline]')){const ms=Number(el.dataset.deadline)-Date.now();if(ms>0)el.innerHTML=clockHTML(ms);else if(!el.dataset.closed){el.dataset.closed=1;el.innerHTML='<span class="chip-clock-ended">مهلت این هفته به پایان رسید.</span>';reload();}}
  document.querySelectorAll('[data-chip-ends]').forEach(f=>{if(+f.dataset.chipEnds<=Date.now())f.querySelectorAll('button,input,select').forEach(e=>e.disabled=true);});
 }
-const grid=cards=>`<div class="chip-event-grid">${cards.map(c=>c.opponent?duel(c):other(c)).join('')}</div>`;
+const grid=(cards,person=id=>html(name(id)))=>`<div class="chip-event-grid">${cards.map(c=>c.opponent?duel(c,person):other(c,person)).join('')}</div>`;
 const inProgress=c=>!(c.gw===pub?.next?.gw&&pub?.next?.time>Date.now()&&c.status==='active')&&(c.status==='active'||c.gw===pub?.current);
 export function chipLiveCards(active,week=null,{home=false}={}){
  const cards=(pub?.cards??[]).filter(c=>inProgress(c)&&(week==null||c.gw===week));
