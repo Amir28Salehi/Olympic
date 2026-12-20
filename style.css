@@ -98,3 +98,16 @@ meter{display:inline-block;width:54px;vertical-align:middle;accent-color:var(--p
 @media(max-width:960px){.layout{grid-template-columns:185px minmax(0,1fr)}.sidebar{padding-inline:10px}.body{padding-inline:14px}.split:has(.pitch){grid-template-columns:1fr;gap:0}}
 @media(max-width:690px){.layout{display:block}.sidebar{position:relative;height:auto;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{padding:0;margin:0;border:0;font-size:1rem}.brand img{width:42px;height:42px}.nav-toggle{display:inline-flex}nav{display:none;flex-basis:100%;margin-top:6px}nav.open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.body{padding:9px 11px 17px}.split{grid-template-columns:1fr;gap:0}.topbar button{font-size:.76rem}.topbar{font-size:.76rem}.hero{min-height:170px;padding:20px 13px;gap:5px}.hero img{width:74px}.hero h1{font-size:clamp(1.53rem,6.5vw,2.45rem)}.panel:not(.record-card){padding:12px}.record-grid{grid-template-columns:1fr}.duel-head{font-size:.9rem}}
 @media(max-width:350px){.hero img{display:none}nav a{font-size:.86rem}}
+
+.hunger-panel{margin:.75rem 0 1rem;padding:.65rem clamp(.65rem,2vw,1.1rem);border:1px solid #7664a7;border-radius:16px;background:radial-gradient(ellipse at 0 0,#15664f,transparent 60%),linear-gradient(115deg,#3c195d,#233366 64%,#173958);box-shadow:0 7px 20px #30144525;color:#fff}
+.hunger-panel h2{margin:0 0 .4rem;color:#fbecff;font-size:.96rem}
+.hunger-panel .hunger-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:.4rem}
+.hunger-panel .hunger-item{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.45rem;padding:.28rem .48rem;border-radius:9px;border:1px solid #9de9dd59;background:#fff1}
+.hunger-item>strong{white-space:nowrap;color:#b8ffdc;font-size:.82rem}
+.hunger-panel .hunger-clock{gap:.2rem;max-width:none}
+.hunger-panel .hunger-clock span{gap:0;padding:.13rem .08rem;border-radius:5px}
+.hunger-panel .hunger-clock strong{font-size:.92rem;color:#fff;line-height:1.13}
+.hunger-panel small{color:#e8f8ff;font-size:.65rem;line-height:1.32}
+.chip-usage{text-decoration:underline;text-underline-offset:3px}
+.chip-archive-week,[id^="usage-"]{scroll-margin-block-start:1rem}
+[data-live-standings] h2 .live{vertical-align:middle;margin-inline-start:.25rem}
