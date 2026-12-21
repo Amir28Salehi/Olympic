@@ -116,3 +116,13 @@ meter{display:inline-block;width:54px;vertical-align:middle;accent-color:var(--p
 .archive-filters select{width:100%;min-width:0}
 #archive-cards [hidden],#archive-empty[hidden]{display:none}
 .archive-person>span{margin-inline-end:.15em}
+[data-matchday]:empty{display:none}
+.matchday-games,.matchday-watch{padding:0;margin:.5rem 0 0;list-style:none}
+.matchday-games li{display:flex;justify-content:space-between;gap:.2rem 1rem;align-items:baseline;flex-wrap:wrap;padding:.55rem 0;border-block-end:1px solid var(--line)}
+.matchday-games time,.matchday-games small,.matchday-games strong span,.matchday-watch small,.matchday-owners{color:var(--muted);font-size:.82rem}
+.matchday-games li:last-child{border:0;padding-block-end:0}
+.matchday-watch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.55rem}
+.matchday-watch li{min-width:0;border:1px solid var(--line);border-radius:.7rem;padding:.55rem .7rem}
+.matchday-watch h3,.matchday-watch p{margin:0 0 .2rem}
+.matchday-watch p{font-size:.9rem}
+.matchday-owners .person{white-space:normal}

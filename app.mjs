@@ -14,6 +14,7 @@ import {factsFor} from './week-facts.mjs';
 import {archiveKey,archivedChipCards} from './historical-chips.mjs?v=archive-2';
 import {tr,translateDOM,language} from './locale.mjs?v=fa-1';
 import {profileFor} from './player-matches.mjs';
+import {remainingFixtures,watchPlayers,matchDay} from './matchday.mjs?v=matchday-1';
 const isEN=()=>false;
 const $=s=>document.querySelector(s), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(n,d=0)=>Number.isFinite(n)?n.toLocaleString(language(),{maximumFractionDigits:d}):'—', signed=n=>n>0?`+${nf(n)}`:nf(n);
@@ -85,6 +86,7 @@ function paintLive(){
   const week=Math.max(gw(),...leagues.map(l=>data[l]?.week??0));
   const official=officialWeek();
   updateRegion($('[data-hero-badges]'),week?badge(`هفته ${nf(week)}`,'week-badge')+(official>=week?badge('نتایج رسمی شده','green'):liveMark('نتایج نهایی نشده')):'');
+  updateRegion($('[data-matchday]'),homeMatchday(week,data));
   updateRegion($('[data-week-facts]'),weekFacts(data));
   updateRegion($('[data-live-standings]'),projectedStandings(data));
  }
@@ -101,8 +103,21 @@ function hunger(w,g,homeView=false){
  const status=w.finished?'نهایی: ':homeView?'':'موقت: ';
  return `<p>${status}کسر یک ${medals[special[g]]}</p><p class="name-list">${w.hunger.map(name).join(' · ')||'کسی جریمه نشده.'}</p>`;
 }
+const gameDate=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',weekday:'long',month:'long',day:'numeric'});
+const gameTime=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function homeMatchday(week,data){
+ if(!week||src.classic?.events?.some(e=>e.id===week&&e.finished))return '';
+ const now=Date.now(), book=src.classic?.current>=week&&src.classic.profiles?src.classic.profiles:profileSeed;
+ const games=remainingFixtures(book,week,now);
+ if(!games.length)return '';
+ const agenda=panel(`بازی‌های باقی‌مانده هفته ${nf(week)}`,`<ol class="matchday-games">${games.map(g=>`<li><strong>${esc(clubs[g.home]??g.home)} <span>–</span> ${esc(clubs[g.away]??g.away)}</strong>${Number.isFinite(g.time)?`<time datetime="${esc(g.at)}">${matchDay(g.time)===matchDay(now)?'امروز':gameDate.format(g.time)} · ${gameTime.format(g.time)}</time>`:'<small>زمان نامشخص</small>'}</li>`).join('')}</ol>`,'به وقت ایران');
+ const watch=watchPlayers(games,week,now,src,data,book);
+ if(!watch.length)return agenda;
+ const role=n=>n===3?'کاپیتان سه‌برابر':n===2?'کاپیتان':'';
+ return agenda+panel('بازیکنان زیر نظر امروز',`<ul class="matchday-watch">${watch.map(({player,reason:r,owners})=>`<li><h3>${esc(players[player.name]??player.name)} <small>${esc(clubs[player.club]??player.club)}</small></h3><p>${r.multiplier>1?`${role(r.multiplier)} ${esc(rawName(r.p))} است؛ `:''}با یک بازی خوب می‌تواند ${esc(rawName(r.p))} را در ${lf[r.league]} به ${medals[r.medal]} برساند.</p><div class="matchday-owners"><span>مالک‌ها:</span> ${owners.map(o=>`<span>${name(o.p)} <small>(${lf[o.league]}${o.multiplier>1?`، ${role(o.multiplier)}`:''})</small></span>`).join(' <span aria-hidden="true">·</span> ')}</div></li>`).join('')}</ul>`,'بر اساس ترکیب این هفته و وضعیت سکوی پایه؛ نتیجه قطعی نیست.');
+}
 function home(){
- return `<section class="hero"><div><p class="eyebrow">فانتزی لیگ برتر انگلیس</p><h1>المپیک فانتزی <em>شمال</em></h1><p>دو لیگ، یک رقابت برای مدال.</p><div class="badges" data-hero-badges></div></div><img src="./logo.svg?v=draft-theme-1" alt="" width="170" height="170"></section>${chipHome(src)}<div data-chip-live></div><div data-live-standings></div>${liveRegion('home')}<div data-week-facts></div>${forecastHome()}`;
+ return `<section class="hero"><div><p class="eyebrow">فانتزی لیگ برتر انگلیس</p><h1>المپیک فانتزی <em>شمال</em></h1><p>دو لیگ، یک رقابت برای مدال.</p><div class="badges" data-hero-badges></div></div><img src="./logo.svg?v=draft-theme-1" alt="" width="170" height="170"></section>${chipHome(src)}<div data-matchday></div><div data-chip-live></div><div data-live-standings></div>${liveRegion('home')}<div data-week-facts></div>${forecastHome()}`;
 }
 function medalPage(){
  const g=officialWeek(),t=leagueTables();
@@ -426,4 +441,8 @@ setupChipService((next,form)=>{
 refresh(true);refreshLive();
 setInterval(()=>{if(!document.hidden)refresh(!loaded);},config.refresh);
 setInterval(()=>{if(!document.hidden)refreshLive();},65_000);
+setInterval(()=>{if(!document.hidden&&getRoute().r==='home'&&$('[data-matchday]')){
+ const data=Object.fromEntries(leagues.map(l=>[l,liveLeague(liveFeed,src[l],l)]));
+ updateRegion($('[data-matchday]'),homeMatchday(Math.max(gw(),...leagues.map(l=>data[l]?.week??0)),data));
+}},20_000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){paintLive();refresh(!loaded);refreshLive();}});
