@@ -47,6 +47,36 @@ const strength=x=>{
 const unavailable=x=>['i','u','s','n'].includes(x?.status)||x?.chance===0;
 const medalValue=m=>m==null?0:3-m;
 
+export function medalSwing(rows,owners){
+ const before=podium(rows), prior=new Map(before.map(r=>[r.p.id,r]));
+ for(let points=1;points<=12;points++){
+  const after=podium(rows.map(r=>({...r,score:r.score+points*(owners.get(r.p.id)??0)})));
+  const changes=after.flatMap(r=>{
+   const a=prior.get(r.p.id), gain=medalValue(r.medal)-medalValue(a.medal);
+   if(!owners.has(r.p.id)||gain<=0)return [];
+   const passed=after.filter(o=>o.p.id!==r.p.id&&prior.get(o.p.id).score>=a.score&&o.score<r.score&&prior.get(o.p.id).medal!=null);
+   if(!passed.length)return []; // A tie alone is not an overtake.
+   const displaced=passed.map(o=>({p:o.p,from:prior.get(o.p.id).medal,to:o.medal})).filter(o=>medalValue(o.from)>medalValue(o.to)).sort((a,b)=>a.from-b.from)[0];
+   return [{p:r.p,from:a.medal,to:r.medal,gain,displaced}];
+  }).sort((a,b)=>b.gain-a.gain||a.to-b.to);
+  if(changes.length){
+   const best=changes[0], same=changes.filter(c=>c.from===best.from&&c.to===best.to);
+   return {...best,points,movers:same.map(c=>c.p)};
+  }
+ }
+ return null;
+}
+
+export function watchScenarios(watch){
+ const all=watch.flatMap(c=>c.scenarios.map(s=>({...s,player:c.player}))).sort((a,b)=>b.gain-a.gain||a.to-b.to||a.points-b.points||b.movers.length-a.movers.length);
+ const players=new Set(), moves=new Set();
+ return all.filter(s=>{
+  const player=playerKey(s.player), move=`${s.league}:${s.to}:${s.movers.map(p=>p.id).sort()}`;
+  if(players.has(player)||moves.has(move))return false;
+  players.add(player);moves.add(move);return true;
+ }).slice(0,4);
+}
+
 export function watchPlayers(fixtures,week,now,official,active,book){
  const upcoming=new Map(),today=new Map(),targetDay=matchDay(now);
  for(const f of fixtures)for(const club of [f.home,f.away]){
@@ -83,9 +113,11 @@ export function watchPlayers(fixtures,week,now,official,active,book){
   const before=new Map(podium(projected).map(r=>[r.p.id,medalValue(r.medal)]));
   for(const [key,item] of picks){
    const {player,owners,expected}=item;
-   const entry=candidates.get(key)??{player,owners:[],chances:[]};
+   const entry=candidates.get(key)??{player,owners:[],chances:[],scenarios:[]};
    const gainByOwner=new Map();
    if(expected>0&&(expected>=3.5||[...owners.values()].some(n=>n>1))){
+    const scenario=medalSwing(rows,owners);
+    if(scenario)entry.scenarios.push({...scenario,league});
     // One strong performance today. A shared asset moves every owning team together.
     const swing=Math.max(4,10-expected);
     const after=podium(projected.map(r=>({...r,score:r.score+swing*(owners.get(r.p.id)??0)})));

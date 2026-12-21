@@ -14,7 +14,7 @@ import {factsFor} from './week-facts.mjs';
 import {archiveKey,archivedChipCards} from './historical-chips.mjs?v=archive-2';
 import {tr,translateDOM,language} from './locale.mjs?v=fa-1';
 import {profileFor} from './player-matches.mjs';
-import {remainingFixtures,watchPlayers,matchDay} from './matchday.mjs?v=matchday-1';
+import {remainingFixtures,watchPlayers,watchScenarios,matchDay} from './matchday.mjs?v=matchday-2';
 const isEN=()=>false;
 const $=s=>document.querySelector(s), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(n,d=0)=>Number.isFinite(n)?n.toLocaleString(language(),{maximumFractionDigits:d}):'—', signed=n=>n>0?`+${nf(n)}`:nf(n);
@@ -105,6 +105,16 @@ function hunger(w,g,homeView=false){
 }
 const gameDate=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',weekday:'long',month:'long',day:'numeric'});
 const gameTime=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function homeWatchScenarios(watch){
+ const facts=watchScenarios(watch);
+ if(!facts.length)return '';
+ return `<section class="matchday-scenarios" aria-labelledby="matchday-scenario-title"><h3 id="matchday-scenario-title">اگر بدرخشد، سکو چه تغییری می‌کند؟</h3><p class="sub">با امتیازهای فعلی و به شرط ثابت ماندن امتیاز بقیه بازیکنان؛ بدون اثر چیپ‌های لیگ.</p><ul>${facts.map(f=>{
+  const movers=f.movers.map(p=>esc(rawName(p))).join(' و '), plural=f.movers.length>1;
+  const rise=`${movers} ${f.from==null?'از بیرون سکو':`از ${medals[f.from]}`} به ${medals[f.to]} ${plural?'می‌رسند':'می‌رسد'}`;
+  const d=f.displaced, drop=d?`؛ ${esc(rawName(d.p))} هم از ${medals[d.from]} ${d.to==null?'بیرون سکو می‌افتد':`به ${medals[d.to]} می‌رسد`}`:'';
+  return `<li><span class="badge">${lf[f.league]}</span> اگر <strong>${esc(players[f.player.name]??f.player.name)} ${nf(f.points)} امتیاز فانتزی</strong> بگیرد، ${rise}${drop}.</li>`;
+ }).join('')}</ul></section>`;
+}
 function homeMatchday(week,data){
  if(!week||src.classic?.events?.some(e=>e.id===week&&e.finished))return '';
  const now=Date.now(), book=src.classic?.current>=week&&src.classic.profiles?src.classic.profiles:profileSeed;
@@ -114,7 +124,7 @@ function homeMatchday(week,data){
  const watch=watchPlayers(games,week,now,src,data,book);
  if(!watch.length)return agenda;
  const role=n=>n===3?'کاپیتان سه‌برابر':n===2?'کاپیتان':'';
- return agenda+panel('بازیکنان زیر نظر امروز',`<ul class="matchday-watch">${watch.map(({player,reason:r,owners})=>`<li><h3>${esc(players[player.name]??player.name)} <small>${esc(clubs[player.club]??player.club)}</small></h3><p>${r.multiplier>1?`${role(r.multiplier)} ${esc(rawName(r.p))} است؛ `:''}با یک بازی خوب می‌تواند ${esc(rawName(r.p))} را در ${lf[r.league]} به ${medals[r.medal]} برساند.</p><div class="matchday-owners"><span>مالک‌ها:</span> ${owners.map(o=>`<span>${name(o.p)} <small>(${lf[o.league]}${o.multiplier>1?`، ${role(o.multiplier)}`:''})</small></span>`).join(' <span aria-hidden="true">·</span> ')}</div></li>`).join('')}</ul>`,'بر اساس ترکیب این هفته و وضعیت سکوی پایه؛ نتیجه قطعی نیست.');
+ return agenda+panel('بازیکنان زیر نظر امروز',`<ul class="matchday-watch">${watch.map(({player,reason:r,owners})=>`<li><h3>${esc(players[player.name]??player.name)} <small>${esc(clubs[player.club]??player.club)}</small></h3><p>${r.multiplier>1?`${role(r.multiplier)} ${esc(rawName(r.p))} است؛ `:''}با یک بازی خوب می‌تواند ${esc(rawName(r.p))} را در ${lf[r.league]} به ${medals[r.medal]} برساند.</p><div class="matchday-owners"><span>مالک‌ها:</span> ${owners.map(o=>`<span>${name(o.p)} <small>(${lf[o.league]}${o.multiplier>1?`، ${role(o.multiplier)}`:''})</small></span>`).join(' <span aria-hidden="true">·</span> ')}</div></li>`).join('')}</ul>${homeWatchScenarios(watch)}`,'بر اساس ترکیب این هفته و وضعیت سکوی پایه؛ نتیجه قطعی نیست.');
 }
 function home(){
  return `<section class="hero"><div><p class="eyebrow">فانتزی لیگ برتر انگلیس</p><h1>المپیک فانتزی <em>شمال</em></h1><p>دو لیگ، یک رقابت برای مدال.</p><div class="badges" data-hero-badges></div></div><img src="./logo.svg?v=draft-theme-1" alt="" width="170" height="170"></section>${chipHome(src)}<div data-matchday></div><div data-chip-live></div><div data-live-standings></div>${liveRegion('home')}<div data-week-facts></div>${forecastHome()}`;

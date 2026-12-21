@@ -126,3 +126,8 @@ meter{display:inline-block;width:54px;vertical-align:middle;accent-color:var(--p
 .matchday-watch h3,.matchday-watch p{margin:0 0 .2rem}
 .matchday-watch p{font-size:.9rem}
 .matchday-owners .person{white-space:normal}
+.matchday-scenarios{margin-block-start:.85rem;padding-block-start:.7rem;border-block-start:1px solid var(--line)}
+.matchday-scenarios h3{margin:0 0 .2rem;font-size:1rem}
+.matchday-scenarios ul{margin:.35rem 0 0;padding-inline-start:1.15rem}
+.matchday-scenarios li{padding-block:.22rem;font-size:.9rem}
+.matchday-scenarios .badge{font-size:.72rem;margin-inline-end:.3rem}
