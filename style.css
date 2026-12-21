@@ -138,6 +138,10 @@ meter{display:inline-block;width:54px;vertical-align:middle;accent-color:var(--p
 .matchday-player-head h3{margin:0;font-size:1rem}
 .matchday-player-head .portrait{width:46px;flex:none;margin:0;background:#e8ddfa}
 .matchday-player-head .portrait img{background:#e8ddfa}
+.matchday-tally{display:grid;gap:.12rem;margin-inline-start:auto;text-align:center;background:#e9fbf2;color:#15543b;border-radius:.55rem;padding:.3rem .45rem;flex:none}
+.matchday-tally strong{font-size:.93rem}
+.matchday-tally small,.matchday-tally span{font-size:.67rem;color:inherit}
+.matchday-reached{color:#15543b;font-weight:700}
 .matchday-watch p{margin:0 0 .4rem;font-size:.88rem}
 .matchday-owners{display:flex;flex-wrap:wrap;gap:.3rem .45rem;align-items:baseline}
 .matchday-owner-label{font-weight:700}

@@ -14,7 +14,7 @@ import {factsFor} from './week-facts.mjs';
 import {archiveKey,archivedChipCards} from './historical-chips.mjs?v=archive-2';
 import {tr,translateDOM,language} from './locale.mjs?v=fa-1';
 import {profileFor} from './player-matches.mjs';
-import {remainingFixtures,watchPlayers,watchScenarios,matchDay} from './matchday.mjs?v=matchday-2';
+import {matchdayFixtures,watchPlayers,watchScenarios,matchDay} from './matchday.mjs?v=matchday-live-1';
 const isEN=()=>false;
 const $=s=>document.querySelector(s), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(n,d=0)=>Number.isFinite(n)?n.toLocaleString(language(),{maximumFractionDigits:d}):'—', signed=n=>n>0?`+${nf(n)}`:nf(n);
@@ -116,24 +116,29 @@ function homeWatchScenarios(facts){
   const movers=f.movers.map(p=>esc(rawName(p))).join(' و '), plural=f.movers.length>1;
   const rise=`${movers} ${f.from==null?'از بیرون سکو':`از ${medals[f.from]}`} به ${medals[f.to]} ${plural?'می‌رسند':'می‌رسد'}`;
   const d=f.displaced, drop=d?`؛ ${esc(rawName(d.p))} هم از ${medals[d.from]} ${d.to==null?'بیرون سکو می‌افتد':`به ${medals[d.to]} می‌رسد`}`:'';
-  return `<li><span class="badge">${lf[f.league]}</span> اگر <strong>${esc(players[f.player.name]??f.player.name)} ${nf(f.points)} امتیاز فانتزی</strong> بگیرد، ${rise}${drop}.</li>`;
+  const who=esc(players[f.player.name]??f.player.name);
+  const condition=f.needed===0?`<strong>${who}</strong> · <span class="matchday-reached">فعلا محقق شده:</span>`:f.needed!=null?`<strong>${who} · ${nf(f.needed)} امتیاز دیگر لازم دارد:</strong>`:`اگر <strong>${who} ${nf(f.points)} امتیاز فانتزی</strong> بگیرد،`;
+  return `<li><span class="badge">${lf[f.league]}</span> ${condition} ${rise}${drop}.</li>`;
  }).join('')}</ul></section>`;
 }
 function homeMatchday(week,data){
  if(!week||src.classic?.events?.some(e=>e.id===week&&e.finished))return '';
  const now=Date.now(), book=src.classic?.current>=week&&src.classic.profiles?src.classic.profiles:profileSeed;
- const games=remainingFixtures(book,week,now);
- if(!games.length)return '';
- const agenda=`<section class="panel matchday-agenda"><header><h2>بازی‌های باقی‌مانده هفته ${nf(week)}</h2><span>به وقت ایران</span></header><ol class="matchday-games">${games.map(g=>`<li>${matchClub(g.home,'home')}<div class="matchday-kickoff">${Number.isFinite(g.time)?`<time datetime="${esc(g.at)}"><b>${gameTime.format(g.time)}</b><small>${matchDay(g.time)===matchDay(now)?'امروز':gameDate.format(g.time)}</small></time>`:'<small>زمان نامشخص</small>'}</div>${matchClub(g.away,'away')}</li>`).join('')}</ol></section>`;
- const watch=watchPlayers(games,week,now,src,data,book);
+ const fixtures=matchdayFixtures(book,week,data);
+ const games=fixtures.filter(g=>!g.started&&!g.finished&&(!Number.isFinite(g.time)||g.time>now));
+ const agenda=games.length?`<section class="panel matchday-agenda"><header><h2>بازی‌های باقی‌مانده هفته ${nf(week)}</h2><span>به وقت ایران</span></header><ol class="matchday-games">${games.map(g=>`<li>${matchClub(g.home,'home')}<div class="matchday-kickoff">${Number.isFinite(g.time)?`<time datetime="${esc(g.at)}"><b>${gameTime.format(g.time)}</b><small>${matchDay(g.time)===matchDay(now)?'امروز':gameDate.format(g.time)}</small></time>`:'<small>زمان نامشخص</small>'}</div>${matchClub(g.away,'away')}</li>`).join('')}</ol></section>`:'';
+ const watch=watchPlayers(fixtures,week,now,src,data,book);
  if(!watch.length)return agenda;
  const facts=watchScenarios(watch), explained=new Set(facts.map(f=>f.player));
  const role=n=>n===3?'کاپیتان سه‌برابر':n===2?'کاپیتان':'';
- const cards=watch.map(({player,reason:r,owners})=>{
+ const cards=watch.map(({player,reason:r,owners,status,scenarios})=>{
+  const flag=status?.finished?'پایان بازی':status?.exit==='substituted'?'از بازی خارج شد':status?.exit==='sent_off'?'اخراج شد':'زنده';
+  const tally=status?`<div class="matchday-tally"><strong>${nf(status.points)} <small>امتیاز</small></strong><span>${flag}</span></div>`:'';
+  const closest=status?Math.min(...scenarios.map(s=>s.needed??Infinity)):Infinity;
   const byOwner=Map.groupBy(owners,o=>o.p.id);
   const ownerLabels=[...byOwner.values()].map(links=>`<span class="matchday-owner">${name(links[0].p)} <small>${links.map(o=>`${lf[o.league]}${o.multiplier>1?`، ${role(o.multiplier)}`:''}`).join(' / ')}</small></span>`).join('');
-  const reason=explained.has(player)?'':`<p>می‌تواند ${esc(rawName(r.p))} را در ${lf[r.league]} به ${medals[r.medal]} برساند.</p>`;
-  return `<li><div class="matchday-player-head">${playerPortrait(player)}<div><h3>${esc(players[player.name]??player.name)}</h3><small>${esc(clubs[player.club]??player.club)}</small></div></div>${reason}<div class="matchday-owners"><span class="matchday-owner-label">مالک‌ها</span>${ownerLabels}</div></li>`;
+  const reason=explained.has(player)?'':status?(Number.isFinite(closest)?`<p>${closest===0?'سناریو فعلا محقق شده':`${nf(closest)} امتیاز دیگر تا نزدیک‌ترین سناریو`}</p>`:''):`<p>می‌تواند ${esc(rawName(r.p))} را در ${lf[r.league]} به ${medals[r.medal]} برساند.</p>`;
+  return `<li><div class="matchday-player-head">${playerPortrait(player)}<div><h3>${esc(players[player.name]??player.name)}</h3><small>${esc(clubs[player.club]??player.club)}</small></div>${tally}</div>${reason}<div class="matchday-owners"><span class="matchday-owner-label">مالک‌ها</span>${ownerLabels}</div></li>`;
  }).join('');
  return agenda+panel('بازیکنان زیر نظر امروز',`<ul class="matchday-watch">${cards}</ul>${homeWatchScenarios(facts)}`);
 }

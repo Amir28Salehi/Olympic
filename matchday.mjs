@@ -5,6 +5,10 @@ const iranDay=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',calendar:'
 export const matchDay=time=>iranDay.format(time);
 
 export function remainingFixtures(book,week,now){
+ return listedFixtures(book,week).filter(f=>!f.started&&!f.finished&&(!Number.isFinite(f.time)||f.time>now));
+}
+
+function listedFixtures(book,week){
  const clubs=new Map();
  for(const [key,code] of Object.entries(book?.index??{})){
   const id=book.clubs?.[code];
@@ -12,16 +16,33 @@ export function remainingFixtures(book,week,now){
  }
  const games=new Map();
  for(const [club,rows] of Object.entries(book?.fixtures??{}))for(const f of rows){
-  if(f.week!==week||f.started||f.finished||f.finished_provisional)continue;
+  if(f.week!==week)continue;
   const time=Date.parse(f.at);
-  if(Number.isFinite(time)&&time<=now)continue;
   const own=clubs.get(club), rival=f.rival;
-  const game=games.get(f.id)??{id:f.id,time,at:f.at};
+  const game=games.get(f.id)??{id:f.id,time,at:f.at,started:!!f.started,finished:!!(f.finished||f.finished_provisional)};
   game.home??=f.home?own:rival;
   game.away??=f.home?rival:own;
   games.set(f.id,game);
  }
  return [...games.values()].filter(f=>f.home&&f.away).sort((a,b)=>(Number.isFinite(a.time)?a.time:Infinity)-(Number.isFinite(b.time)?b.time:Infinity)||a.id-b.id);
+}
+
+export function matchdayFixtures(book,week,active){
+ const fresh=[active.classic,active.draft].find(d=>d?.week===week&&d.matchday?.length)?.matchday;
+ return fresh?fresh.map(f=>({...f,time:Date.parse(f.at)})).sort((a,b)=>a.time-b.time||a.id-b.id):listedFixtures(book,week);
+}
+
+export function liveMedalScenario(rows,owners,current,closed){
+ const base=rows.map(r=>({...r,score:r.score-current*(owners.get(r.p.id)??0)}));
+ const target=medalSwing(base,owners,Math.min(30,Math.max(12,current)));
+ if(!target)return null;
+ const needed=Math.max(0,target.points-current);
+ if(closed&&needed>0)return null;
+ if(!needed){
+  const reached=medalSwing(base,owners,0,current);
+  return reached?{...reached,points:target.points,current,needed}:null;
+ }
+ return {...target,current,needed};
 }
 
 function snapshotLineup(data,manager,league,week){
@@ -47,9 +68,9 @@ const strength=x=>{
 const unavailable=x=>['i','u','s','n'].includes(x?.status)||x?.chance===0;
 const medalValue=m=>m==null?0:3-m;
 
-export function medalSwing(rows,owners){
+export function medalSwing(rows,owners,limit=12,exact=null){
  const before=podium(rows), prior=new Map(before.map(r=>[r.p.id,r]));
- for(let points=1;points<=12;points++){
+ const changesAt=points=>{
   const after=podium(rows.map(r=>({...r,score:r.score+points*(owners.get(r.p.id)??0)})));
   const changes=after.flatMap(r=>{
    const a=prior.get(r.p.id), gain=medalValue(r.medal)-medalValue(a.medal);
@@ -63,12 +84,18 @@ export function medalSwing(rows,owners){
    const best=changes[0], same=changes.filter(c=>c.from===best.from&&c.to===best.to);
    return {...best,points,movers:same.map(c=>c.p)};
   }
+  return null;
+ };
+ if(exact!=null)return changesAt(exact);
+ for(let points=1;points<=limit;points++){
+  const result=changesAt(points);
+  if(result)return result;
  }
  return null;
 }
 
 export function watchScenarios(watch){
- const all=watch.flatMap(c=>c.scenarios.map(s=>({...s,player:c.player}))).sort((a,b)=>b.gain-a.gain||a.to-b.to||a.points-b.points||b.movers.length-a.movers.length);
+ const all=watch.flatMap(c=>c.scenarios.map(s=>({...s,player:c.player}))).sort((a,b)=>Number(b.needed!=null)-Number(a.needed!=null)||b.gain-a.gain||a.to-b.to||(a.needed??a.points)-(b.needed??b.points)||b.movers.length-a.movers.length);
  const players=new Set(), moves=new Set();
  return all.filter(s=>{
   const player=playerKey(s.player), move=`${s.league}:${s.to}:${s.movers.map(p=>p.id).sort()}`;
@@ -80,8 +107,14 @@ export function watchScenarios(watch){
 export function watchPlayers(fixtures,week,now,official,active,book){
  const upcoming=new Map(),today=new Map(),targetDay=matchDay(now);
  for(const f of fixtures)for(const club of [f.home,f.away]){
-  upcoming.set(club,(upcoming.get(club)??0)+1);
-  if(Number.isFinite(f.time)&&matchDay(f.time)===targetDay)today.set(club,(today.get(club)??0)+1);
+  if(!f.finished&&!f.started&&(f.time>now||!Number.isFinite(f.time)))upcoming.set(club,(upcoming.get(club)??0)+1);
+  if(Number.isFinite(f.time)&&(matchDay(f.time)===targetDay||(f.started&&now>=f.time&&now-f.time<4*60*60_000))){
+   const day=today.get(club)??{started:false,open:false,pending:false};
+   day.started||=!!(f.started||f.finished);
+   day.pending||=!f.started&&!f.finished&&f.time<=now;
+   day.open||=!f.finished;
+   today.set(club,day);
+  }
  }
  if(!today.size)return [];
  const candidates=new Map();
@@ -97,14 +130,15 @@ export function watchPlayers(fixtures,week,now,official,active,book){
    for(const pick of r.lineup){
     if(!(pick.multiplier>0))continue;
     const x=pool[pick.id], player=pick.name?pick:x;
-    if(!player?.name||!upcoming.has(player.club))continue;
+    if(!player?.name||(!upcoming.has(player.club)&&!today.has(player.club)))continue;
     const stats=x?.name===player.name&&x.club===player.club?x:null;
     const expected=unavailable(stats)?0:strength(stats);
-    base+=pick.multiplier*expected*upcoming.get(player.club);
-    if(!today.has(player.club))continue;
+    base+=pick.multiplier*expected*(upcoming.get(player.club)??0);
+    const day=today.get(player.club);
+    if(!day||(day.started&&!useLive)||(!day.started&&day.pending))continue;
     const key=playerKey(player), code=player.photo??book?.index?.[key]??null;
     const identity=code!=null?`code:${code}`:key;
-    const item=picks.get(identity)??{player,owners:new Map(),expected,key:identity};
+    const item=picks.get(identity)??{player,owners:new Map(),expected,key:identity,day,live:day.started&&Number.isSafeInteger(pick.points)?pick:null};
     item.owners.set(r.p.id,pick.multiplier);
     picks.set(identity,item);
    }
@@ -112,10 +146,22 @@ export function watchPlayers(fixtures,week,now,official,active,book){
   });
   const before=new Map(podium(projected).map(r=>[r.p.id,medalValue(r.medal)]));
   for(const [key,item] of picks){
-   const {player,owners,expected}=item;
-   const entry=candidates.get(key)??{player,owners:[],chances:[],scenarios:[]};
+   const {player,owners,expected,day,live:status}=item;
+   const entry=candidates.get(key)??{player,owners:[],chances:[],scenarios:[],status:null};
    const gainByOwner=new Map();
-   if(expected>0&&(expected>=3.5||[...owners.values()].some(n=>n>1))){
+   if(status){
+    const closed=!day.open||!!status.matchExit;
+    entry.status={points:status.points,minutes:status.minutes,exit:status.matchExit,finished:!day.open};
+    const scenario=liveMedalScenario(rows,owners,status.points,closed);
+    if(scenario){
+     entry.scenarios.push({...scenario,league});
+     const impact=scenario.gain*10+expected+(scenario.needed===0?3:0);
+     for(const p of scenario.movers){
+      gainByOwner.set(p.id,impact);
+      entry.chances.push({p,league,multiplier:owners.get(p.id),medal:scenario.to,from:scenario.from,impact});
+     }
+    }
+   }else if(!day.started&&expected>0&&(expected>=3.5||[...owners.values()].some(n=>n>1))){
     const scenario=medalSwing(rows,owners);
     if(scenario)entry.scenarios.push({...scenario,league});
     // One strong performance today. A shared asset moves every owning team together.

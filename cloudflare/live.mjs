@@ -57,7 +57,7 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
   if(Date.parse(events[0]?.deadline_time)!==Date.parse(config.season))throw fault('season_mismatch');
   if(!Number.isInteger(g)||g<1||g>38||!(Date.parse(events.find(e=>e.id===g)?.deadline_time)<=now()))return null;
   const names=Object.fromEntries(b.teams.map(t=>[t.id,t.name]));
-  return {g,players:Object.fromEntries(b.elements.map(p=>[p.id,{name:p.web_name,photo:playerPhotoCode(p),role:p.element_type,clubId:p.team,club:names[p.team]}]))};
+  return {g,clubNames:names,players:Object.fromEntries(b.elements.map(p=>[p.id,{name:p.web_name,photo:playerPhotoCode(p),role:p.element_type,clubId:p.team,club:names[p.team]}]))};
  });
  let snapshot;
  const savedPicks=async(l,g,id)=>{
@@ -105,7 +105,7 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
   let stage='week';
   try{
    const b=await boot(l);if(!b)return {state:'waiting',diagnostic:diagnostic(stage,'no_active_week')};
-   const {g,players}=b, classic=l==='classic';
+   const {g,players,clubNames}=b, classic=l==='classic';
    stage='player_points';
    const live=await api(l,`event/${g}/live${classic?'/':''}`);
    if(classic?!Array.isArray(live?.elements):!live?.elements||typeof live.elements!=='object'||Array.isArray(live.elements))return fail(stage,'invalid_shape');
@@ -127,10 +127,11 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
      teams[p.id]=value;
     }catch(e){const code=reason(e);issues[code]=(issues[code]??0)+1;}
    }));
-   return Object.keys(teams).length?{state:'live',week:g,at:new Date(now()).toISOString(),teams,...(snapshotTeams?{snapshotTeams}:{}),...(Object.keys(issues).length?{diagnostic:{stage,issues}}:{})}:{state:'unavailable',week:g,diagnostic:{stage,issues}};
+   const matchday=fixtures.map(f=>({id:f.id,at:f.kickoff_time,home:clubNames[f.team_h],away:clubNames[f.team_a],started:f.started===true,finished:f.finished===true||f.finished_provisional===true})).filter(f=>f.home&&f.away&&Number.isFinite(Date.parse(f.at)));
+   return Object.keys(teams).length?{state:'live',week:g,at:new Date(now()).toISOString(),teams,matchday,...(snapshotTeams?{snapshotTeams}:{}),...(Object.keys(issues).length?{diagnostic:{stage,issues}}:{})}:{state:'unavailable',week:g,diagnostic:{stage,issues}};
   }catch(e){return fail(stage,reason(e));}
  };
- return await memo('weekly-live-v4',50,async()=>{
+ return await memo('weekly-live-v5',50,async()=>{
   const results=await Promise.all(leagues.map(capture));
   return {season:config.season,leagues:Object.fromEntries(leagues.map((l,i)=>[l,results[i]]))};
  });
