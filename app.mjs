@@ -105,8 +105,12 @@ function hunger(w,g,homeView=false){
 }
 const gameDate=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',weekday:'long',month:'long',day:'numeric'});
 const gameTime=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-function homeWatchScenarios(watch){
- const facts=watchScenarios(watch);
+const badgeCodes=new Map(Object.entries({'Arsenal':3,'Aston Villa':7,'Bournemouth':91,'Brentford':94,'Brighton':36,'Chelsea':8,'Coventry City':9,'Crystal Palace':31,'Everton':11,'Fulham':54,'Hull City':88,'Ipswich Town':40,'Leeds':2,'Liverpool':14,'Man City':43,'Man Utd':1,'Newcastle':4,"Nott'm Forest":17,'Spurs':6,'Sunderland':56}));
+function matchClub(club,side){
+ const code=badgeCodes.get(club);
+ return `<div class="matchday-club matchday-${side}">${code?`<img src="./assets/club-badges/t${code}.png" width="42" height="42" alt="" decoding="async">`:''}<strong>${esc(clubs[club]??club)}</strong></div>`;
+}
+function homeWatchScenarios(facts){
  if(!facts.length)return '';
  return `<section class="matchday-scenarios" aria-labelledby="matchday-scenario-title"><h3 id="matchday-scenario-title">اگر بدرخشد، سکو چه تغییری می‌کند؟</h3><p class="sub">با امتیازهای فعلی و به شرط ثابت ماندن امتیاز بقیه بازیکنان؛ بدون اثر چیپ‌های لیگ.</p><ul>${facts.map(f=>{
   const movers=f.movers.map(p=>esc(rawName(p))).join(' و '), plural=f.movers.length>1;
@@ -120,11 +124,18 @@ function homeMatchday(week,data){
  const now=Date.now(), book=src.classic?.current>=week&&src.classic.profiles?src.classic.profiles:profileSeed;
  const games=remainingFixtures(book,week,now);
  if(!games.length)return '';
- const agenda=panel(`بازی‌های باقی‌مانده هفته ${nf(week)}`,`<ol class="matchday-games">${games.map(g=>`<li><strong>${esc(clubs[g.home]??g.home)} <span>–</span> ${esc(clubs[g.away]??g.away)}</strong>${Number.isFinite(g.time)?`<time datetime="${esc(g.at)}">${matchDay(g.time)===matchDay(now)?'امروز':gameDate.format(g.time)} · ${gameTime.format(g.time)}</time>`:'<small>زمان نامشخص</small>'}</li>`).join('')}</ol>`,'به وقت ایران');
+ const agenda=`<section class="panel matchday-agenda"><header><h2>بازی‌های باقی‌مانده هفته ${nf(week)}</h2><span>به وقت ایران</span></header><ol class="matchday-games">${games.map(g=>`<li>${matchClub(g.home,'home')}<div class="matchday-kickoff">${Number.isFinite(g.time)?`<time datetime="${esc(g.at)}"><b>${gameTime.format(g.time)}</b><small>${matchDay(g.time)===matchDay(now)?'امروز':gameDate.format(g.time)}</small></time>`:'<small>زمان نامشخص</small>'}</div>${matchClub(g.away,'away')}</li>`).join('')}</ol></section>`;
  const watch=watchPlayers(games,week,now,src,data,book);
  if(!watch.length)return agenda;
+ const facts=watchScenarios(watch), explained=new Set(facts.map(f=>f.player));
  const role=n=>n===3?'کاپیتان سه‌برابر':n===2?'کاپیتان':'';
- return agenda+panel('بازیکنان زیر نظر امروز',`<ul class="matchday-watch">${watch.map(({player,reason:r,owners})=>`<li><h3>${esc(players[player.name]??player.name)} <small>${esc(clubs[player.club]??player.club)}</small></h3><p>${r.multiplier>1?`${role(r.multiplier)} ${esc(rawName(r.p))} است؛ `:''}با یک بازی خوب می‌تواند ${esc(rawName(r.p))} را در ${lf[r.league]} به ${medals[r.medal]} برساند.</p><div class="matchday-owners"><span>مالک‌ها:</span> ${owners.map(o=>`<span>${name(o.p)} <small>(${lf[o.league]}${o.multiplier>1?`، ${role(o.multiplier)}`:''})</small></span>`).join(' <span aria-hidden="true">·</span> ')}</div></li>`).join('')}</ul>${homeWatchScenarios(watch)}`,'بر اساس ترکیب این هفته و وضعیت سکوی پایه؛ نتیجه قطعی نیست.');
+ const cards=watch.map(({player,reason:r,owners})=>{
+  const byOwner=Map.groupBy(owners,o=>o.p.id);
+  const ownerLabels=[...byOwner.values()].map(links=>`<span class="matchday-owner">${name(links[0].p)} <small>${links.map(o=>`${lf[o.league]}${o.multiplier>1?`، ${role(o.multiplier)}`:''}`).join(' / ')}</small></span>`).join('');
+  const reason=explained.has(player)?'':`<p>می‌تواند ${esc(rawName(r.p))} را در ${lf[r.league]} به ${medals[r.medal]} برساند.</p>`;
+  return `<li><div class="matchday-player-head">${playerPortrait(player)}<div><h3>${esc(players[player.name]??player.name)}</h3><small>${esc(clubs[player.club]??player.club)}</small></div></div>${reason}<div class="matchday-owners"><span class="matchday-owner-label">مالک‌ها</span>${ownerLabels}</div></li>`;
+ }).join('');
+ return agenda+panel('بازیکنان زیر نظر امروز',`<ul class="matchday-watch">${cards}</ul>${homeWatchScenarios(facts)}`);
 }
 function home(){
  return `<section class="hero"><div><p class="eyebrow">فانتزی لیگ برتر انگلیس</p><h1>المپیک فانتزی <em>شمال</em></h1><p>دو لیگ، یک رقابت برای مدال.</p><div class="badges" data-hero-badges></div></div><img src="./logo.svg?v=draft-theme-1" alt="" width="170" height="170"></section>${chipHome(src)}<div data-matchday></div><div data-chip-live></div><div data-live-standings></div>${liveRegion('home')}<div data-week-facts></div>${forecastHome()}`;
