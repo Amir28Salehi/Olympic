@@ -131,7 +131,7 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
    return Object.keys(teams).length?{state:'live',week:g,at:new Date(now()).toISOString(),teams,matchday,...(snapshotTeams?{snapshotTeams}:{}),...(Object.keys(issues).length?{diagnostic:{stage,issues}}:{})}:{state:'unavailable',week:g,diagnostic:{stage,issues}};
   }catch(e){return fail(stage,reason(e));}
  };
- return await memo('weekly-live-v5',50,async()=>{
+ return await memo('weekly-live-v6',50,async()=>{
   const results=await Promise.all(leagues.map(capture));
   return {season:config.season,leagues:Object.fromEntries(leagues.map((l,i)=>[l,results[i]]))};
  });

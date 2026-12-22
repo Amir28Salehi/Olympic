@@ -15,8 +15,12 @@ const picks=elements.map(e=>({element:e.id,position:e.id,is_captain:e.id===2,is_
 const raw={picks,entry_history:{event:g,event_transfers_cost:4}};
 const totals=elements.map(e=>({id:e.id,stats:{total_points:e.id===2?0:2,minutes:e.id===2?0:90}}));
 const classic={elements:totals}, draft={elements:Object.fromEntries(totals.map(e=>[e.id,{stats:e.stats}]))};
-const fixture={event:g,team_h:1,team_a:2,started:true};
+const fixture={id:10,event:g,team_h:1,team_a:2,started:true,kickoff_time:'2026-12-19T15:00:00Z'};
 const done={...fixture,finished_provisional:true};
+const exit={...fixture,substitutions:[{element_out:1}]};
+assert.equal(scoreLiveTeam('classic',raw,players,classic,[exit],g).lineup[0].matchExit,'substituted');
+assert.equal(scoreLiveTeam('classic',raw,players,classic,[exit,{...fixture,started:false}],g).lineup[0].matchExit,null);
+assert.equal(scoreLiveTeam('classic',raw,players,classic,[fixture],g).lineup[0].matchExit,null);
 assert.equal(scoreLiveTeam('classic',raw,players,classic,[fixture],g).score,16); // Captain's match is still open.
 const team=scoreLiveTeam('classic',raw,players,classic,[done],g);
 assert.equal(team.score,20);
@@ -30,6 +34,31 @@ assert.equal(scoreLiveTeam('draft',{picks},players,draft,[done],g).score,22);
 assert.equal(scoreLiveTeam('classic',{...raw,entry_history:{}},players,classic,[fixture],g),null);
 assert.equal(scoreLiveTeam('draft',{picks},players,{elements:{}},[fixture],g),null);
 assert.equal(scoreLiveTeam('draft',{picks,subs:[{event:g,element_in:14,element_out:2}]},players,draft,[done],g).score,22);
+// One fixture per club lets us exercise eligibility independently of minutes.
+function draftSubs({four=false,missing=[],pending=[],cards=[],double=[]}={}){
+ const pool=Object.fromEntries(elements.map(e=>[e.id,{...players[e.id],clubId:e.id,role:four?(e.id===11?2:e.id===14?4:e.element_type):e.element_type}]));
+ const fixtures=elements.map(({id})=>({event:g,team_h:id,team_a:100,started:!pending.includes(id),finished_provisional:!pending.includes(id)}));
+ for(const id of double)fixtures.push({event:g,team_h:id,team_a:100,started:false,finished_provisional:false});
+ const elementsLive=Object.fromEntries(elements.map(({id})=>[id,{stats:{total_points:missing.includes(id)?(cards.includes(id)?-1:0):id,minutes:missing.includes(id)?0:90,yellow_cards:cards.includes(id)?1:0}}]));
+ return scoreLiveTeam('draft',{picks},pool,{elements:elementsLive},fixtures,g);
+}
+const inFor=(t,id)=>t.lineup.find(row=>row.subFor===id);
+const three=draftSubs({missing:[2]});
+assert.equal(inFor(three,2).id,14); // Three defenders: skip the first outfield sub (forward).
+assert.equal(inFor(three,2).effectivePos,2);
+assert.equal(three.lineup[1].effectivePos,14);
+assert.equal(three.lineup[1].multiplier,0);
+assert.equal(three.score,78);
+const four=draftSubs({four:true,missing:[2]});
+assert.equal(inFor(four,2).id,13); // Four defenders: the first outfield sub can play.
+assert.equal(four.score,77);
+assert.equal(inFor(draftSubs({missing:[1]}),1).id,12);
+assert.equal(inFor(draftSubs({missing:[1,12]}),1),undefined);
+const multiple=draftSubs({missing:[2,9]});
+assert.deepEqual([inFor(multiple,2).id,inFor(multiple,9).id],[14,13]);
+assert.equal(inFor(draftSubs({missing:[2],double:[2]}),2),undefined);
+assert.equal(inFor(draftSubs({missing:[2,13],pending:[13],four:true}),2).id,14);
+assert.equal(inFor(draftSubs({missing:[2],four:true,cards:[2]}),2),undefined);
 const events=[{id:1,deadline_time:config.season},{id:g,is_current:true,deadline_time:'2026-12-19T11:00:00Z'}];
 const teams=[{id:1,name:'Club 1'},{id:2,name:'Club 2'}];
 const store=new Map();let calls=0,missDraft=false;
@@ -45,6 +74,7 @@ const fetcher=async str=>{
 const req=new Request('https://test.example/live');
 const get=(ms=0)=>getLive(req,{cache,fetcher,now:()=>now+ms});
 const d=await get();assert.equal(Object.keys(d.leagues.draft.teams).length,roster.length);assert.equal(d.leagues.classic.week,g);
+assert.deepEqual(d.leagues.classic.matchday,[{id:10,at:fixture.kickoff_time,home:'Club 1',away:'Club 2',started:true,finished:false}]);
 const firstCalls=calls;assert.deepEqual(await get(40_000),d);assert.equal(calls,firstCalls);
 const check=fetcher=>getLive(req,{cache:null,fetcher,now:()=>now});
 const redirect=location=>new Response(null,{status:302,headers:{Location:location}});

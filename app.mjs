@@ -59,9 +59,9 @@ function projectedStandings(data){
  if(!p?.tables)return panel('جدول لایو مجموع',empty(week?'جدول پس از دریافت امتیاز کامل هر دو لیگ و وضعیت چیپ‌ها نمایش داده می‌شود.':'در حال حاضر جدول لایو در دسترس نیست.')+btn('medals','مشاهده جدول رسمی'));
  return panel(`جدول لایو مجموع · هفته ${nf(week)} ${liveMark()}`,medalTable('combined',p.tables.combined));
 }
-function podiumBox(l,w,g){
+function podiumBox(l,w,g,final){
  const rows=w.table[l].filter(x=>x.medal!=null);
- return panel(`سکوی ${lf[l]}`,rows.length?`<ol class="podium">${rows.map(x=>`<li><span class="medal">${med(x.medal)}</span><div>${name(x.p)}<small>${medals[x.medal]}</small></div><strong>${nf(x.score)} <small>امتیاز</small></strong></li>`).join('')}</ol>`:empty('هنوز امتیازی برای این هفته منتشر نشده.'),!w.complete[l]?'داده ناقص است.':`هفته ${nf(g)}${w.finished?' · نهایی':''}`);
+ return panel(`سکوی پایه · ${lf[l]} · هفته ${nf(g)}`,`<ol class="podium">${rows.map(x=>`<li><span class="medal">${med(x.medal)}</span><div>${name(x.p)}<small>${medals[x.medal]}</small></div><strong>${nf(x.score)} <small>امتیاز</small></strong></li>`).join('')}</ol>${btn('weeks','همه امتیازها')}`,final?'نتیجه نهایی این لیگ':'آخرین امتیازهای منتشرشده · در انتظار تأیید نهایی');
 }
 function livePanel(l,d){
  if(!d)return panel(`سکوی پایه · ${lf[l]}`,empty('امتیاز لایو این لیگ در دسترس نیست.'));
@@ -84,13 +84,22 @@ function paintLive(){
  if(mode==='forecast'){updateRegion(box,currentMedalOutlook(data,true));return;}
  if(mode==='home'){
   const week=Math.max(gw(),...leagues.map(l=>data[l]?.week??0));
-  const official=officialWeek();
-  updateRegion($('[data-hero-badges]'),week?badge(`هفته ${nf(week)}`,'week-badge')+(official>=week?badge('نتایج رسمی شده','green'):liveMark('نتایج نهایی نشده')):'');
+  const official=officialWeek(), w=weekly(src,week);
+  const finalized=l=>src[l]?.events?.some(e=>e.id===week&&e.finished)&&w.complete[l];
+  const pending=leagues.filter(l=>!finalized(l)).map(l=>lf[l]).join(' و ');
+  const allPlayed=leagues.some(l=>data[l]?.week===week&&data[l].matchday?.length&&data[l].matchday.every(f=>f.finished));
+  const waiting=pending?(allPlayed?`در انتظار تأیید ${pending}`:`نتیجه ${pending} هنوز نهایی نیست`):'در انتظار رسمی‌شدن جدول مجموع';
+  updateRegion($('[data-hero-badges]'),week?badge(`هفته ${nf(week)}`,'week-badge')+(official>=week?badge('نتایج رسمی شده','green'):badge(waiting)):'' );
   updateRegion($('[data-matchday]'),homeMatchday(week,data));
   updateRegion($('[data-week-facts]'),weekFacts(data));
   updateRegion($('[data-live-standings]'),projectedStandings(data));
- }
- updateRegion(box,`<div class="split">${leagues.map(l=>livePanel(l,data[l])).join('')}</div>`+currentMedalOutlook(data));
+  const scorePanels=leagues.map(l=>{
+   const d=data[l]?.week===week?data[l]:null;
+   const completedLive=d?.matchday?.length&&d.matchday.every(f=>f.finished);
+   return finalized(l)||w.complete[l]&&(!d||completedLive)?podiumBox(l,w,week,finalized(l)):livePanel(l,d);
+  });
+  updateRegion(box,`<div class="split">${scorePanels.join('')}</div>`+currentMedalOutlook(data));
+ }else updateRegion(box,`<div class="split">${leagues.map(l=>livePanel(l,data[l])).join('')}</div>`+currentMedalOutlook(data));
  updateRegion($('[data-chip-live]'),chipLiveCards(data,null,{home:true}));
 }
 async function refreshLive(){
@@ -225,12 +234,13 @@ function teamLineup(l,p,d){
  if(!live&&!s)return panel(lf[l],empty('ترکیب رسمی قابل نمایش نیست.'));
  const lineup=live?.lineup??s.picks.map(x=>({...t.players[x.id],...x}));
  const label=x=>esc((!isEN()&&players[x.name])||x.name||'—');
- const row=(xs,bench=false)=>xs.length?`<div class="pitch-row${bench?' pitch-bench':''}">${xs.map(x=>`<div class="shirt ${x.c?'captain':''}">${playerPortrait(x.photo?x:(t?.players?.[x.id]??x))}${x.c||x.v?`<span class="pitch-armband" title="${x.c?'کاپیتان':'نایب‌کاپیتان'}">${x.c?'★':'☆'}</span>`:''}${playerButton(l,x.id,label(x),'pitch-player')}${live?`<small class="pitch-points" title="امتیاز بازیکن${x.multiplier>1?` با ضریب ${nf(x.multiplier)}`:''}${x.multiplier===0?'؛ فعلاً در جمع تیم نیست':''}">${nf(x.points*(x.multiplier||1))}${x.multiplier===0?'*':''}</small>`:''}</div>`).join('')}</div>`:'';
- const bench=lineup.filter(x=>x.pos>11);
- const field=roles.slice(1).map((_,i)=>row(lineup.filter(x=>x.pos<=11&&x.role===i+1))).join('');
+ const pos=x=>x.effectivePos??x.pos;
+ const row=(xs,bench=false)=>xs.length?`<div class="pitch-row${bench?' pitch-bench':''}">${xs.map(x=>`<div class="shirt ${x.c?'captain':''}">${playerPortrait(x.photo?x:(t?.players?.[x.id]??x))}${x.c||x.v?`<span class="pitch-armband" title="${x.c?'کاپیتان':'نایب‌کاپیتان'}">${x.c?'★':'☆'}</span>`:''}${playerButton(l,x.id,label(x),'pitch-player')}${live?`<small class="pitch-points" title="${x.subFor?'تعویض خودکار به‌جای '+label(lineup.find(y=>y.id===x.subFor)??{})+'؛ ':''}امتیاز بازیکن${x.multiplier>1?` با ضریب ${nf(x.multiplier)}`:''}${x.multiplier===0?'؛ فعلاً در جمع تیم نیست':''}">${x.subFor?'↔ ':''}${nf(x.points*(x.multiplier||1))}${x.multiplier===0?'*':''}</small>`:''}</div>`).join('')}</div>`:'';
+ const bench=lineup.filter(x=>pos(x)>11).sort((a,b)=>pos(a)-pos(b));
+ const field=roles.slice(1).map((_,i)=>row(lineup.filter(x=>pos(x)<=11&&x.role===i+1).sort((a,b)=>pos(a)-pos(b)))).join('');
  const rows=(arr)=>arr.map(x=>[`${playerButton(l,x.id,label(x))}${x.c?` ${badge('کاپیتان','gold')}`:x.v?` ${badge('نایب‌کاپیتان')}`:''}`,esc(roles[x.role]??'—'),esc((!isEN()&&clubs[x.club])||x.club||'—')]);
  const official=!live?`<h3>ترکیب اصلی</h3>${table(['بازیکن','پست','باشگاه'],rows(lineup.filter(x=>x.pos<=11)),`ترکیب اصلی ${lf[l]}`)}<h3>نیمکت</h3>${row(bench,true)}${table(['بازیکن','پست','باشگاه'],rows(bench),`نیمکت ${lf[l]}`)}`:'';
- return panel(`${lf[l]}${live?` · هفته ${nf(d.week)} ${provisional()}`:''}`,`${live?`<p><strong>${nf(live.score)} امتیاز زنده</strong>${live.hit?` · پس از کسر ${nf(live.hit)} امتیاز ترنسفر`:''}</p>`:''}<div class="pitch" role="group" aria-label="ترکیب اصلی ${lf[l]}">${field}</div>${live?`<h3>نیمکت</h3>${row(bench,true)}<p class="sub">* فعلاً در جمع تیم نیست. امتیاز کاپیتان با ضریب نمایش داده می‌شود.</p>`:official}`,!live?`${esc(teamLabel(s,l,p))}${s.name?' · ':''}آخرین ترکیب عمومی، هفته ${nf(t.week)}${t.week<src[l].current?' · ترکیب جدید هنوز در دسترس نیست.':''}`:'');
+ return panel(`${lf[l]}${live?` · هفته ${nf(d.week)} ${provisional()}`:''}`,`${live?`<p><strong>${nf(live.score)} امتیاز زنده</strong>${live.hit?` · پس از کسر ${nf(live.hit)} امتیاز ترنسفر`:''}</p>`:''}<div class="pitch" role="group" aria-label="ترکیب اصلی ${lf[l]}">${field}</div>${live?`<h3>نیمکت</h3>${row(bench,true)}<p class="sub">* فعلاً در جمع تیم نیست. ${l==='draft'?'↔ تعویض خودکار · ممکن است با بازی نفرات جلوتر در ترتیب نیمکت تغییر کند.':'امتیاز کاپیتان با ضریب نمایش داده می‌شود.'}</p>`:official}`,!live?`${esc(teamLabel(s,l,p))}${s.name?' · ':''}آخرین ترکیب عمومی، هفته ${nf(t.week)}${t.week<src[l].current?' · ترکیب جدید هنوز در دسترس نیست.':''}`:'');
 }
 function team(p){if(!p)return teams();return heading(`${p.flag} ${rawName(p)}`,`نمای تیم · ${countries[p.id]}`)+`<div class="controls chooser">${btn('teams','همه تیم‌ها')}${btn(`form/${p.id}`,'نمودار فرم فصل')}${btn('forecast','پیش‌بینی هفته بعد')}</div>`+liveRegion('team');}
 const adviceName=x=>esc((!isEN()&&players[x.player.name])||x.player.name);
