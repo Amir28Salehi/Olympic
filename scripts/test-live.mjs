@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import {config,roster} from '../engine.mjs';
 import {scoreLiveTeam} from '../cloudflare/live-score.mjs';
 import {getLive} from '../cloudflare/live.mjs';
-import {liveLeague,readLive,retainCompleteLive} from '../live-client.mjs';
+import {liveLeague,liveMatchday,readLive,retainCompleteLive} from '../live-client.mjs';
+import {fixtureClock,latestDeadlineWeek} from '../matchday.mjs';
 import {playerPhotoCode} from '../source.mjs';
 import {liveSnapshot,medalOutlook} from '../live-insights.mjs';
 import {evaluate} from '../chip-service/rules.mjs';
@@ -77,6 +78,26 @@ const d=await get();assert.equal(Object.keys(d.leagues.draft.teams).length,roste
 assert.deepEqual(d.leagues.classic.matchday,[{id:10,at:fixture.kickoff_time,home:'Club 1',away:'Club 2',started:true,finished:false}]);
 const firstCalls=calls;assert.deepEqual(await get(40_000),d);assert.equal(calls,firstCalls);
 const check=fetcher=>getLive(req,{cache:null,fetcher,now:()=>now});
+const enriched={...fixture,team_h_score:2,team_a_score:0,minutes:64,stats:[
+ {identifier:'goals_scored',h:[{element:1,value:2}],a:[]},
+ {identifier:'assists',h:[{element:5,value:1}],a:[]}
+]};
+const fixtureOnly=await check((url,opts)=>{
+ if(url.includes('/entry'))return new Response(null,{status:404});
+ if(url.includes('/api/fixtures'))return Response.json([enriched]);
+ return fetcher(url,opts);
+});
+assert.equal(fixtureOnly.leagues.classic.state,'unavailable');
+assert.equal(liveLeague(fixtureOnly,{},'classic',now),null);
+const game=liveMatchday(fixtureOnly,g,now).matchday[0];
+assert.deepEqual(game.score,[2,0]);
+assert.deepEqual(game.goals,{home:[{name:'Player 1',count:2}],away:[]});
+assert.deepEqual(game.assists,{home:[{name:'Player 5',count:1}],away:[]});
+assert.deepEqual(fixtureClock(game,now),{minute:64});
+assert.deepEqual(fixtureClock({...game,minutes:undefined,time:Date.parse(game.at)},now),{minute:45,estimated:true});
+assert.equal(liveMatchday(fixtureOnly,g+1,now),null);
+assert.equal(liveMatchday(fixtureOnly,g,now+156_000),null);
+assert.equal(latestDeadlineWeek({classic:{events:[{id:g,deadline:game.at},{id:g+1,deadline:'2026-12-26T11:00:00Z'}]}},now),g);
 const redirect=location=>new Response(null,{status:302,headers:{Location:location}});
 const moved=await check((url,opts)=>{
  assert.equal(opts.redirect,'manual');

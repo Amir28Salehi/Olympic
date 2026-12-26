@@ -115,7 +115,7 @@ function paintClock(){
 const grid=(cards,person=id=>html(name(id)))=>`<div class="chip-event-grid">${cards.map(c=>c.opponent?duel(c,person):other(c,person)).join('')}</div>`;
 const inProgress=c=>!(c.gw===pub?.next?.gw&&pub?.next?.time>Date.now()&&c.status==='active')&&(c.status==='active'||c.gw===pub?.current);
 export function chipLiveCards(active,week=null,{home=false}={}){
- const cards=(pub?.cards??[]).filter(c=>inProgress(c)&&(week==null||c.gw===week));
+ const cards=(pub?.cards??[]).filter(c=>home?c.gw===week&&['active','settled'].includes(c.status):inProgress(c)&&(week==null||c.gw===week));
  if(!cards.length)return '';
  const shown=cards.map(c=>{
   if(c.status!=='active')return c;

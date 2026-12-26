@@ -27,8 +27,20 @@ function listedFixtures(book,week){
  return [...games.values()].filter(f=>f.home&&f.away).sort((a,b)=>(Number.isFinite(a.time)?a.time:Infinity)-(Number.isFinite(b.time)?b.time:Infinity)||a.id-b.id);
 }
 
-export function matchdayFixtures(book,week,active){
- const fresh=[active.classic,active.draft].find(d=>d?.week===week&&d.matchday?.length)?.matchday;
+export function latestDeadlineWeek(src,now=Date.now()){
+ return Math.max(0,...leagues.flatMap(l=>(src[l]?.events??[]).filter(e=>Date.parse(e.deadline)<=now).map(e=>e.id)));
+}
+
+export function fixtureClock(f,now){
+ if(!f.started||f.finished)return null;
+ if(f.minutes>0)return {minute:f.minutes};
+ const elapsed=Math.floor((now-f.time)/60_000);
+ if(!Number.isFinite(elapsed)||elapsed<0)return null;
+ return {minute:Math.min(90,elapsed>=60?elapsed-15:Math.min(45,elapsed)),estimated:true};
+}
+
+export function matchdayFixtures(book,week,active,fixtureData){
+ const fresh=(fixtureData?.week===week?fixtureData.matchday:null)??[active.classic,active.draft].find(d=>d?.week===week&&d.matchday?.length)?.matchday;
  return fresh?fresh.map(f=>({...f,time:Date.parse(f.at)})).sort((a,b)=>a.time-b.time||a.id-b.id):listedFixtures(book,week);
 }
 

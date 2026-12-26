@@ -10,6 +10,13 @@ export function liveLeague(feed,official,league,now=Date.now()){
  }).map(p=>[p.id,data.teams[p.id]]));
  return Object.keys(teams).length?{...data,teams}:null;
 }
+export function liveMatchday(feed,week,now=Date.now()){
+ if(feed?.season!==config.season)return null;
+ return leagues.map(l=>feed.leagues?.[l]).filter(d=>{
+  const age=now-Date.parse(d?.at);
+  return d?.week===week&&d.matchday?.length&&age>=-60_000&&age<=155_000;
+ }).sort((a,b)=>Number(b.matchday.some(f=>f.goals||f.assists||f.score))-Number(a.matchday.some(f=>f.goals||f.assists||f.score)))[0]??null;
+}
 export const liveBadge=()=>'<span class="badge provisional"><span class="live-dot" aria-hidden="true"></span>زنده · موقت</span>';
 // Don't replace a fresh, complete view with an incomplete response for the same week.
 export function retainCompleteLive(previous,incoming,official,now=Date.now()){
