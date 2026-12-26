@@ -5,18 +5,25 @@ const hosts={classic:'fantasy.premierleague.com',draft:'draft.premierleague.com'
 const path='/live';
 const snapshotURL='https://amir28salehi.github.io/Olympic/data/results.json';
 const diagnostic=(stage,code)=>({stage,code});
-function fixtureSummary(f,clubNames,players){
+function fixtureSummary(f,clubNames,players,points,league){
  const stats=Object.fromEntries((Array.isArray(f.stats)?f.stats:[]).map(s=>[s.identifier,s]));
- const events=Object.fromEntries([['goals','goals_scored'],['assists','assists']].flatMap(([key,id])=>{
+ const events=Object.fromEntries([['goals','goals_scored'],['assists','assists'],['ownGoals','own_goals']].flatMap(([key,id])=>{
   const stat=stats[id];
   if(!Array.isArray(stat?.h)||!Array.isArray(stat?.a))return [];
-  return [[key,Object.fromEntries([['home','h'],['away','a']].map(([side,k])=>[side,stat[k].flatMap(e=>{
-   const name=players[e?.element]?.name;
-   return Number.isSafeInteger(e?.value)&&e.value>0?[{name:name||`#${e.element}`,count:e.value}]:[];
-  })]))]];
+  const sides={home:[],away:[]};
+  for(const [side,rows] of [['home',stat.h],['away',stat.a]])for(const e of rows){
+   if(!Number.isSafeInteger(e?.element)||e.element<=0||!Number.isSafeInteger(e.value)||e.value<=0)continue;
+   const p=players[e.element], live=points[e.element];
+   // FPL groups own goals by the player's club, not the club awarded the goal.
+   const ownSide=p?.clubId===f.team_h?'home':p?.clubId===f.team_a?'away':side;
+   const credited=key==='ownGoals'?(ownSide==='home'?'away':'home'):side;
+   sides[credited].push({id:e.element,name:p?.name||`#${e.element}`,count:e.value,...(p?{club:p.club,role:p.role,photo:p.photo}:{}),
+    ...(Number.isFinite(live?.total_points)?{points:live.total_points}:{}),...(Number.isFinite(live?.minutes)?{minutes:live.minutes}:{})});
+  }
+  return [[key,sides]];
  }));
  const nonnegative=n=>Number.isSafeInteger(n)&&n>=0;
- return {id:f.id,at:f.kickoff_time,home:clubNames[f.team_h],away:clubNames[f.team_a],started:f.started===true,finished:f.finished===true||f.finished_provisional===true,
+ return {id:f.id,league,at:f.kickoff_time,home:clubNames[f.team_h],away:clubNames[f.team_a],started:f.started===true,finished:f.finished===true||f.finished_provisional===true,
   ...(nonnegative(f.team_h_score)&&nonnegative(f.team_a_score)?{score:[f.team_h_score,f.team_a_score]}:{}),
   ...(f.minutes>0&&nonnegative(f.minutes)?{minutes:f.minutes}:{}),...events};
 }
@@ -127,7 +134,8 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
    stage='fixtures';
    const fixtures=classic?await memo(`fixtures/${g}`,44,()=>api(l,`fixtures/?event=${g}`)):live.fixtures;
    if(!Array.isArray(fixtures)||!fixtures.length||fixtures.some(f=>f.event!==g))return fail(stage,'invalid_shape');
-   const matchday=fixtures.map(f=>fixtureSummary(f,clubNames,players)).filter(f=>f.home&&f.away&&Number.isFinite(Date.parse(f.at)));
+   const points=Object.fromEntries(Object.entries(live.elements).map(([id,x])=>[classic?x?.id:id,x?.stats]));
+   const matchday=fixtures.map(f=>fixtureSummary(f,clubNames,players,points,l)).filter(f=>f.home&&f.away&&Number.isFinite(Date.parse(f.at)));
    const matchInfo={week:g,at:new Date(now()).toISOString(),matchday};
    if(!fixtures.some(f=>f.started===true)&&!Object.values(live.elements).some(x=>x?.stats?.minutes>0))return {state:'waiting',...matchInfo,diagnostic:diagnostic(stage,'not_started')};
    stage='team_picks';
@@ -147,7 +155,7 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
    return Object.keys(teams).length?{state:'live',...matchInfo,at:new Date(now()).toISOString(),teams,...(snapshotTeams?{snapshotTeams}:{}),...(Object.keys(issues).length?{diagnostic:{stage,issues}}:{})}:{state:'unavailable',...matchInfo,diagnostic:{stage,issues}};
   }catch(e){return fail(stage,reason(e));}
  };
- return await memo('weekly-live-v7',50,async()=>{
+ return await memo('weekly-live-v8',50,async()=>{
   const results=await Promise.all(leagues.map(capture));
   return {season:config.season,leagues:Object.fromEntries(leagues.map((l,i)=>[l,results[i]]))};
  });

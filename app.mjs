@@ -14,7 +14,7 @@ import {factsFor} from './week-facts.mjs';
 import {archiveKey,archivedChipCards} from './historical-chips.mjs?v=archive-2';
 import {tr,translateDOM,language} from './locale.mjs?v=fa-1';
 import {profileFor} from './player-matches.mjs';
-import {fixtureClock,latestDeadlineWeek,matchdayFixtures,watchPlayers,watchScenarios,matchDay} from './matchday.mjs?v=live-fixtures-1';
+import {fixtureClock,fixtureGoalDetails,latestDeadlineWeek,matchdayFixtures,watchPlayers,watchScenarios,matchDay} from './matchday.mjs?v=live-fixtures-2';
 const isEN=()=>false;
 const $=s=>document.querySelector(s), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(n,d=0)=>Number.isFinite(n)?n.toLocaleString(language(),{maximumFractionDigits:d}):'—', signed=n=>n>0?`+${nf(n)}`:nf(n);
@@ -35,7 +35,7 @@ let src={},modes={},notices=null,ledger={entries:[],status:{}},ledgerIssue=false
 let serverLedger=false;
 let predictions={},profileSeed=null;
 let liveFeed=null,fixtureFeed=null,liveBusy=false,liveChecked=false;
-const expandedFixtures=new Set();
+const expandedFixtures=new Set(), fixtureProfiles=new Map();
 const liveMarkup=new WeakMap();
 const homeWeek=data=>Math.max(gw(),...leagues.map(l=>data[l]?.week??0));
 const matchWeek=data=>Math.max(homeWeek(data),latestDeadlineWeek(src));
@@ -137,14 +137,39 @@ function homeWatchScenarios(facts){
 function inPlayFixtures(fixtures,week,now){
  const playing=fixtures.filter(g=>g.started&&!g.finished);
  if(!playing.length)return '';
- const list=(events,side)=>!events?'در دسترس نیست':events[side]?.map(({name,count})=>`${esc(players[name]??name)}${count>1?` × ${nf(count)}`:''}`).join('، ')||'—';
+ const icon=(symbol,label)=>`<span role="img" aria-label="${label}" title="${label}">${symbol}</span>`;
+ const player=(x,g,side)=>{
+  const l=g.league==='draft'?'draft':'classic';
+  let id=x.id;
+  if(!Number.isSafeInteger(id)){
+   const catalog=src[l]?.teams?.players??{};
+   const ids=new Set(Object.entries(catalog).filter(([,p])=>p.name===x.name&&p.club===g[side]).map(([n])=>+n));
+   for(const t of Object.values(liveLeague(liveFeed,src[l],l)?.teams??{}))for(const p of t.lineup)if(p.name===x.name&&p.club===g[side])ids.add(p.id);
+   if(ids.size===1)id=[...ids][0];
+  }
+  const label=esc(players[x.name]??x.name), count=x.count>1?` <bdi>×${nf(x.count)}</bdi>`:'';
+  if(!Number.isSafeInteger(id)||id<=0)return label+count;
+  const key=`${week}/${g.id}/${l}/${id}`;
+  const profile={...fixtureProfiles.get(key)?.profile,...x,club:x.club??src[l]?.teams?.players?.[id]?.club??g[side]};
+  fixtureProfiles.set(key,{l,id,profile,week});
+  return `<button type="button" class="player-link" data-fixture-profile="${esc(key)}">${label}</button>${count}`;
+ };
+ const events=(g,side)=>{
+  const {goals,missing,linked,unpaired}=fixtureGoalDetails(g,side);
+  const goalRows=goals.map(({player:x,own})=>`${icon('⚽','گل')} ${player(x,g,own?(side==='home'?'away':'home'):side)}${own?' <span class="own-goal">گل‌به‌خودی</span>':''}`);
+  if(missing)goalRows.push(`${icon('⚽','گل')} <span class="matchday-event-note">${missing>1?`${nf(missing)} گل: `:''}گل‌زن هنوز در فید ثبت نشده</span>`);
+  const assist=x=>`${icon('👟','پاس گل فانتزی')} ${player(x,g,side)}`;
+  return `<div><strong>${esc(clubs[g[side]]??g[side])}</strong>${goalRows.length?`<ul class="matchday-event-list">${goalRows.map((row,i)=>`<li>${row}${linked&&i===0?` <span class="matchday-linked-assist">${assist(linked)}</span>`:''}</li>`).join('')}</ul>`:!linked&&!unpaired.length?'<p class="matchday-event-note">جزئیات گلی ثبت نشده.</p>':''}${unpaired.length?`<div class="matchday-event-note">پاس گل فانتزی · گل مربوط مشخص نیست</div><ul class="matchday-event-list">${unpaired.map(x=>`<li>${assist(x)}</li>`).join('')}</ul>`:''}</div>`;
+ };
  return `<section class="panel matchday-agenda"><header><h2>بازی‌های در جریان · هفته ${nf(week)}</h2></header><ol class="matchday-games matchday-in-play">${playing.map(g=>{
-  const key=`${week}/${g.id}`, clock=fixtureClock(g,now), score=g.score?.map(s=>nf(s)).join('–')??'—';
-  const minute=clock?`<small>دقیقه ${nf(clock.minute)}${clock.estimated?' (حدودی)':''}</small>`:'';
-  return `<li><details data-live-fixture="${esc(key)}"${expandedFixtures.has(key)?' open':''}><summary>${matchClub(g.home,'home')}<div class="matchday-kickoff"><b>${score}</b>${liveMark()}${minute}</div>${matchClub(g.away,'away')}</summary><div class="matchday-events">${['home','away'].map(side=>`<div><strong>${esc(clubs[g[side]]??g[side])}</strong><dl><dt>گل‌زن</dt><dd>${list(g.goals,side)}</dd><dt>پاس گل فانتزی</dt><dd>${list(g.assists,side)}</dd></dl></div>`).join('')}</div></details></li>`;
+  const key=`${week}/${g.id}`, clock=fixtureClock(g,now);
+  const score=g.score?`<b class="matchday-score" dir="rtl"><span>${nf(g.score[0])}</span><span aria-hidden="true">–</span><span>${nf(g.score[1])}</span></b>`:'<b>—</b>';
+  const minute=clock?`<small${clock.estimated?' title="دقیقه حدودی"':''}>${clock.estimated?'≈ ':''}<bdi>${nf(clock.minute)}′</bdi></small>`:'<small>لایو</small>';
+  return `<li><details data-live-fixture="${esc(key)}"${expandedFixtures.has(key)?' open':''}><summary>${matchClub(g.home,'home')}<div class="matchday-kickoff">${score}<div class="matchday-clock"><span class="live-dot" aria-hidden="true"></span>${minute}<span class="matchday-chevron" aria-hidden="true"></span></div></div>${matchClub(g.away,'away')}</summary><div class="matchday-events">${['home','away'].map(side=>events(g,side)).join('')}</div></details></li>`;
  }).join('')}</ol></section>`;
 }
 function homeMatchday(week,data){
+ fixtureProfiles.clear();
  if(!week||src.classic?.events?.some(e=>e.id===week&&e.finished))return '';
  const now=Date.now(), book=src.classic?.current>=week&&src.classic.profiles?src.classic.profiles:profileSeed;
  const fixtures=matchdayFixtures(book,week,data,liveMatchday(fixtureFeed,week,now));
@@ -216,18 +241,22 @@ function playerPortrait(x){
  return `<span class="portrait" aria-hidden="true"><span class="portrait-placeholder">⚽</span>${image}</span>`;
 }
 const playerButton=(l,id,label,css='')=>`<button type="button" class="player-link ${css}" data-profile="${l}/${Number(id)}">${label}</button>`;
-function playerProfile(l,id){
+function playerProfile(l,id,fixturePlayer){
  const d=liveLeague(liveFeed,src[l],l),t=src[l]?.teams;
+ const snapshot=t?.players?.[id];
  const live=Object.values(d?.teams??{}).flatMap(x=>x.lineup).find(x=>x.id===id);
- const snapshots=d?.week>t?.week?null:t?.weekFacts?.points?.[id];
- const x=t?.players?.[id]??live;if(!x)return;
- const values=[['امتیاز هفته',live?.points??snapshots?.points],['دقایق هفته',live?.minutes??snapshots?.minutes],['امتیاز فصل',x.seasonPoints],['میانگین امتیاز',x.ppg],['فرم',x.form],['دقایق فصل',x.minutes],['گل',x.goals],['پاس گل',x.assists],['کلین‌شیت',x.cleanSheets],['درصد مالکیت',x.ownership,'%'],['قیمت',x.price==null?null:x.price/10,' £m'],['شانس بازی هفته بعد',x.chance,'%']].filter(([,y])=>Number.isFinite(y));
+ const liveWeek=fixturePlayer?.week??d?.week;
+ const current=(!fixturePlayer||d?.week===liveWeek)?live:null;
+ const snapshots=liveWeek>t?.week?null:t?.weekFacts?.points?.[id];
+ const p=fixturePlayer?.profile;
+ const x=p?{...live,...snapshot,...p}:snapshot??live;if(!x)return;
+ const values=[['امتیاز هفته',p?.points??current?.points??snapshots?.points],['دقایق هفته',p?.minutes??current?.minutes??snapshots?.minutes],['امتیاز فصل',x.seasonPoints],['میانگین امتیاز',x.ppg],['فرم',x.form],['دقایق فصل',x.minutes],['گل',x.goals],['پاس گل',x.assists],['کلین‌شیت',x.cleanSheets],['درصد مالکیت',x.ownership,'%'],['قیمت',x.price==null?null:x.price/10,' £m'],['شانس بازی هفته بعد',x.chance,'%']].filter(([,y])=>Number.isFinite(y));
  const book=getProfile(x), history=book?.history??[];
  const upcoming=(book?.upcoming??[]).filter(f=>!f.at||Date.parse(f.at)>Date.now());
  const fixtures=upcoming.length?upcoming:(x.fixtures??[]).filter(()=>Date.parse(t?.deadline)>Date.now()).map(f=>({...f,rival:f.club,week:t.next}));
  const stats=`<h3>پنج بازی آخر</h3>${history.length?table(['هفته','بازی','امتیاز'],history.map(f=>[nf(f.week),esc(f.match.split(' – ').map(club=>clubs[club]??club).join(' – ')),nf(f.points)]),'امتیاز پنج بازی آخر'):empty('امتیاز بازی‌های قبلی این بازیکن در دسترس نیست.')}<h3>بازی‌های پیش رو</h3>${fixtures.length?table(['هفته','حریف','میزبان یا مهمان','زمان بازی'],fixtures.map(f=>[nf(f.week),esc(clubs[f.rival]??f.rival??'—'),f.home?'میزبان':'مهمان',f.at?dt(f.at):'—']),'بازی‌های پیش رو'):empty('بازی آینده تاییدشده در دسترس نیست.')}`;
  const dialog=$('#player-profile');
- dialog.innerHTML=`<div class="profile-head">${playerPortrait(x)}<div><p class="eyebrow">پروفایل بازیکن</p><h2 id="profile-title">${esc((!isEN()&&players[x.name])||x.name)}</h2><p>${esc((!isEN()&&clubs[x.club])||x.club||'—')} · ${roles[x.role]??'—'} · ${lf[l]}</p></div><form method="dialog"><button class="mini" aria-label="بستن">✕</button></form></div><dl class="profile-stats">${values.map(([label,val,unit])=>`<div><dt>${label}</dt><dd><bdi>${nf(val,1)}${unit??''}</bdi></dd></div>`).join('')}</dl>${!values.length?empty('آمار این بازیکن هنوز در دسترس نیست.'):''}${live?`<p class="sub">هفته ${nf(d.week)} · ${provisional()}</p>`:''}${stats}`;
+ dialog.innerHTML=`<div class="profile-head">${playerPortrait(x)}<div><p class="eyebrow">پروفایل بازیکن</p><h2 id="profile-title">${esc((!isEN()&&players[x.name])||x.name)}</h2><p>${esc((!isEN()&&clubs[x.club])||x.club||'—')} · ${roles[x.role]??'—'} · ${lf[l]}</p></div><form method="dialog"><button class="mini" aria-label="بستن">✕</button></form></div><dl class="profile-stats">${values.map(([label,val,unit])=>`<div><dt>${label}</dt><dd><bdi>${nf(val,1)}${unit??''}</bdi></dd></div>`).join('')}</dl>${!values.length?empty('آمار این بازیکن هنوز در دسترس نیست.'):''}${current||fixturePlayer?`<p class="sub">هفته ${nf(liveWeek)} · ${provisional()}</p>`:''}${stats}`;
  translateDOM(dialog);if(!dialog.open)dialog.showModal();
 }
 function weekFacts(data){
@@ -483,7 +512,7 @@ function locationFocus(){
  }
  window.scrollTo(0,0);$('#main').focus({preventScroll:true});
 }
-$('#view').addEventListener('click',e=>{const b=e.target.closest('[data-profile]');if(b){const [l,id]=b.dataset.profile.split('/');playerProfile(l,+id);}const a=e.target.closest('a[href]');if(a&&a.getAttribute('href')===location.hash&&/^(#chips\/|#forecast\/current)/.test(location.hash))locationFocus();});
+$('#view').addEventListener('click',e=>{const b=e.target.closest('[data-profile]');if(b){const [l,id]=b.dataset.profile.split('/');playerProfile(l,+id);}const incident=e.target.closest('[data-fixture-profile]');if(incident){const item=fixtureProfiles.get(incident.dataset.fixtureProfile);if(item)playerProfile(item.l,item.id,item);}const a=e.target.closest('a[href]');if(a&&a.getAttribute('href')===location.hash&&/^(#chips\/|#forecast\/current)/.test(location.hash))locationFocus();});
 const profile=$('#player-profile');
 profile.addEventListener('error',hidePhoto,true);
 profile.addEventListener('click',e=>{if(e.target===profile)profile.close();});

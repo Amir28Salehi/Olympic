@@ -39,6 +39,18 @@ export function fixtureClock(f,now){
  return {minute:Math.min(90,elapsed>=60?elapsed-15:Math.min(45,elapsed)),estimated:true};
 }
 
+// FPL lists totals by player, not individual goal incidents. Only link an
+// assist when the score and the feed leave exactly one possible goal.
+export function fixtureGoalDetails(f,side){
+ const goals=[...(f.goals?.[side]??[]).map(player=>({player,own:false})),...(f.ownGoals?.[side]??[]).map(player=>({player,own:true}))];
+ const assists=f.assists?.[side]??[];
+ const recorded=goals.reduce((n,g)=>n+g.player.count,0);
+ const score=f.score?.[side==='home'?0:1];
+ const missing=Number.isSafeInteger(score)?Math.max(0,score-recorded):0;
+ const linked=score===1&&recorded<=1&&assists.length===1&&assists[0].count===1?assists[0]:null;
+ return {goals,missing,linked,unpaired:linked?[]:assists};
+}
+
 export function matchdayFixtures(book,week,active,fixtureData){
  const fresh=(fixtureData?.week===week?fixtureData.matchday:null)??[active.classic,active.draft].find(d=>d?.week===week&&d.matchday?.length)?.matchday;
  return fresh?fresh.map(f=>({...f,time:Date.parse(f.at)})).sort((a,b)=>a.time-b.time||a.id-b.id):listedFixtures(book,week);

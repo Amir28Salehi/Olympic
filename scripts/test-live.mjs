@@ -3,7 +3,7 @@ import {config,roster} from '../engine.mjs';
 import {scoreLiveTeam} from '../cloudflare/live-score.mjs';
 import {getLive} from '../cloudflare/live.mjs';
 import {liveLeague,liveMatchday,readLive,retainCompleteLive} from '../live-client.mjs';
-import {fixtureClock,latestDeadlineWeek} from '../matchday.mjs';
+import {fixtureClock,fixtureGoalDetails,latestDeadlineWeek} from '../matchday.mjs';
 import {playerPhotoCode} from '../source.mjs';
 import {liveSnapshot,medalOutlook} from '../live-insights.mjs';
 import {evaluate} from '../chip-service/rules.mjs';
@@ -75,24 +75,39 @@ const fetcher=async str=>{
 const req=new Request('https://test.example/live');
 const get=(ms=0)=>getLive(req,{cache,fetcher,now:()=>now+ms});
 const d=await get();assert.equal(Object.keys(d.leagues.draft.teams).length,roster.length);assert.equal(d.leagues.classic.week,g);
-assert.deepEqual(d.leagues.classic.matchday,[{id:10,at:fixture.kickoff_time,home:'Club 1',away:'Club 2',started:true,finished:false}]);
+assert.deepEqual(d.leagues.classic.matchday,[{id:10,league:'classic',at:fixture.kickoff_time,home:'Club 1',away:'Club 2',started:true,finished:false}]);
 const firstCalls=calls;assert.deepEqual(await get(40_000),d);assert.equal(calls,firstCalls);
 const check=fetcher=>getLive(req,{cache:null,fetcher,now:()=>now});
-const enriched={...fixture,team_h_score:2,team_a_score:0,minutes:64,stats:[
- {identifier:'goals_scored',h:[{element:1,value:2}],a:[]},
- {identifier:'assists',h:[{element:5,value:1}],a:[]}
+const enriched={...fixture,team_h_score:2,team_a_score:1,minutes:64,stats:[
+ {identifier:'goals_scored',h:[{element:1,value:1}],a:[{element:2,value:1}]},
+ {identifier:'assists',h:[{element:5,value:1}],a:[]},
+ {identifier:'own_goals',h:[],a:[{element:16,value:1}]}
 ]};
-const fixtureOnly=await check((url,opts)=>{
+const fixtureOnly=await check(async (url,opts)=>{
  if(url.includes('/entry'))return new Response(null,{status:404});
  if(url.includes('/api/fixtures'))return Response.json([enriched]);
+ if(url.includes('fantasy.premierleague.com')&&url.includes('bootstrap-static')){
+  const b=await (await fetcher(url,opts)).json();
+  return Response.json({...b,elements:[...b.elements,{id:16,web_name:'Not owned',code:123456,element_type:2,team:2}]});
+ }
+ if(url.includes('fantasy.premierleague.com')&&url.includes('/live'))return Response.json({elements:[...totals,{id:16,stats:{total_points:-2,minutes:64}}]});
  return fetcher(url,opts);
 });
 assert.equal(fixtureOnly.leagues.classic.state,'unavailable');
 assert.equal(liveLeague(fixtureOnly,{},'classic',now),null);
 const game=liveMatchday(fixtureOnly,g,now).matchday[0];
-assert.deepEqual(game.score,[2,0]);
-assert.deepEqual(game.goals,{home:[{name:'Player 1',count:2}],away:[]});
-assert.deepEqual(game.assists,{home:[{name:'Player 5',count:1}],away:[]});
+assert.deepEqual(game.score,[2,1]);
+assert.equal(game.goals.home[0].id,1);
+assert.deepEqual(game.ownGoals,{home:[{id:16,name:'Not owned',count:1,club:'Club 2',role:2,photo:'123456',points:-2,minutes:64}],away:[]});
+assert.equal(game.assists.home[0].id,5);
+const homeGoals=fixtureGoalDetails(game,'home');
+assert.equal(homeGoals.missing,0);
+assert.deepEqual(homeGoals.goals.map(row=>row.own),[false,true]);
+assert.equal(homeGoals.linked,null); // do not guess which of the two goals the assist belongs to
+assert.deepEqual(homeGoals.unpaired,game.assists.home);
+assert.equal(fixtureGoalDetails({...game,ownGoals:undefined},'home').missing,1);
+assert.equal(fixtureGoalDetails({...game,ownGoals:undefined,score:[1,1]},'home').linked.id,5);
+assert.equal(fixtureGoalDetails({...game,goals:undefined,score:[1,1]},'home').linked.id,5); // assist linked to sole own goal
 assert.deepEqual(fixtureClock(game,now),{minute:64});
 assert.deepEqual(fixtureClock({...game,minutes:undefined,time:Date.parse(game.at)},now),{minute:45,estimated:true});
 assert.equal(liveMatchday(fixtureOnly,g+1,now),null);
