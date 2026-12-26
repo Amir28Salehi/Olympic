@@ -14,7 +14,7 @@ import {factsFor} from './week-facts.mjs';
 import {archiveKey,archivedChipCards} from './historical-chips.mjs?v=archive-2';
 import {tr,translateDOM,language} from './locale.mjs?v=fa-1';
 import {profileFor} from './player-matches.mjs';
-import {fixtureClock,fixtureGoalDetails,latestDeadlineWeek,matchdayFixtures,watchPlayers,watchScenarios,matchDay} from './matchday.mjs?v=live-fixtures-2';
+import {fixtureClock,fixtureGoalTimeline,observeFixtureScore,latestDeadlineWeek,matchdayFixtures,watchPlayers,watchScenarios,matchDay} from './matchday.mjs?v=live-fixtures-3';
 const isEN=()=>false;
 const $=s=>document.querySelector(s), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(n,d=0)=>Number.isFinite(n)?n.toLocaleString(language(),{maximumFractionDigits:d}):'—', signed=n=>n>0?`+${nf(n)}`:nf(n);
@@ -35,7 +35,7 @@ let src={},modes={},notices=null,ledger={entries:[],status:{}},ledgerIssue=false
 let serverLedger=false;
 let predictions={},profileSeed=null;
 let liveFeed=null,fixtureFeed=null,liveBusy=false,liveChecked=false;
-const expandedFixtures=new Set(), fixtureProfiles=new Map();
+const expandedFixtures=new Set(), fixtureProfiles=new Map(), fixtureScoreHistory=new Map();
 const liveMarkup=new WeakMap();
 const homeWeek=data=>Math.max(gw(),...leagues.map(l=>data[l]?.week??0));
 const matchWeek=data=>Math.max(homeWeek(data),latestDeadlineWeek(src));
@@ -154,22 +154,30 @@ function inPlayFixtures(fixtures,week,now){
   fixtureProfiles.set(key,{l,id,profile,week});
   return `<button type="button" class="player-link" data-fixture-profile="${esc(key)}">${label}</button>${count}`;
  };
- const events=(g,side)=>{
-  const {goals,missing,linked,unpaired}=fixtureGoalDetails(g,side);
-  const goalRows=goals.map(({player:x,own})=>`${icon('⚽','گل')} ${player(x,g,own?(side==='home'?'away':'home'):side)}${own?' <span class="own-goal">گل‌به‌خودی</span>':''}`);
-  if(missing)goalRows.push(`${icon('⚽','گل')} <span class="matchday-event-note">${missing>1?`${nf(missing)} گل: `:''}گل‌زن هنوز در فید ثبت نشده</span>`);
-  const assist=x=>`${icon('👟','پاس گل فانتزی')} ${player(x,g,side)}`;
-  return `<div><strong>${esc(clubs[g[side]]??g[side])}</strong>${goalRows.length?`<ul class="matchday-event-list">${goalRows.map((row,i)=>`<li>${row}${linked&&i===0?` <span class="matchday-linked-assist">${assist(linked)}</span>`:''}</li>`).join('')}</ul>`:!linked&&!unpaired.length?'<p class="matchday-event-note">جزئیات گلی ثبت نشده.</p>':''}${unpaired.length?`<div class="matchday-event-note">پاس گل فانتزی · گل مربوط مشخص نیست</div><ul class="matchday-event-list">${unpaired.map(x=>`<li>${assist(x)}</li>`).join('')}</ul>`:''}</div>`;
+ const events=(g,key)=>{
+  const history=fixtureScoreHistory.get(key);
+  const {rows,unpaired}=fixtureGoalTimeline(g,history);
+  fixtureScoreHistory.set(key,observeFixtureScore(history,g));
+  const logo=side=>{
+   const club=g[side], label=esc(clubs[club]??club), code=badgeCodes.get(club);
+   return `<span class="matchday-event-club" title="${label}">${code?`<img src="./assets/club-badges/t${code}.png" width="20" height="20" alt="${label}" decoding="async">`:label}</span>`;
+  };
+  const assist=(x,side)=>`<span class="matchday-event-person">${icon('👟','پاس گل فانتزی')} ${player(x,g,side)}</span>`;
+  return `<div class="matchday-events">${rows.length?`<ol class="matchday-event-list">${rows.map(({side,score,player:x,own,assist:a})=>{
+   const marker=score?`<bdi class="matchday-event-score" dir="ltr">(${score.map(n=>nf(n)).join('–')})</bdi>`:'<bdi class="matchday-event-score" dir="ltr" title="نتیجه در لحظهٔ گل مشخص نیست">(—)</bdi>';
+   return `<li class="matchday-event-row">${logo(side)}${marker}<span class="matchday-event-person">${icon('⚽','گل')} ${x?player(x,g,own?(side==='home'?'away':'home'):side):'<span class="matchday-event-note">گل‌زن هنوز ثبت نشده</span>'}${own?' <span class="own-goal">گل‌به‌خودی</span>':''}</span>${a?assist(a,side):''}</li>`;
+  }).join('')}</ol>${rows.some(r=>!r.score)?'<p class="matchday-event-note">ترتیب گل‌های بدون نتیجهٔ لحظه‌ای در فید مشخص نیست.</p>':''}`:'<p class="matchday-event-note">جزئیات گلی ثبت نشده.</p>'}${unpaired.length?`<div class="matchday-event-note">پاس گل‌هایی که گل مربوطشان مشخص نیست:</div><ul class="matchday-event-list">${unpaired.map(({side,player:x})=>`<li class="matchday-event-row">${logo(side)}${assist(x,side)}</li>`).join('')}</ul>`:''}</div>`;
  };
  return `<section class="panel matchday-agenda"><header><h2>بازی‌های در جریان · هفته ${nf(week)}</h2></header><ol class="matchday-games matchday-in-play">${playing.map(g=>{
   const key=`${week}/${g.id}`, clock=fixtureClock(g,now);
   const score=g.score?`<b class="matchday-score" dir="rtl"><span>${nf(g.score[0])}</span><span aria-hidden="true">–</span><span>${nf(g.score[1])}</span></b>`:'<b>—</b>';
   const minute=clock?`<small${clock.estimated?' title="دقیقه حدودی"':''}>${clock.estimated?'≈ ':''}<bdi>${nf(clock.minute)}′</bdi></small>`:'<small>لایو</small>';
-  return `<li><details data-live-fixture="${esc(key)}"${expandedFixtures.has(key)?' open':''}><summary>${matchClub(g.home,'home')}<div class="matchday-kickoff">${score}<div class="matchday-clock"><span class="live-dot" aria-hidden="true"></span>${minute}<span class="matchday-chevron" aria-hidden="true"></span></div></div>${matchClub(g.away,'away')}</summary><div class="matchday-events">${['home','away'].map(side=>events(g,side)).join('')}</div></details></li>`;
+  return `<li><details data-live-fixture="${esc(key)}"${expandedFixtures.has(key)?' open':''}><summary>${matchClub(g.home,'home')}<div class="matchday-kickoff">${score}<div class="matchday-clock"><span class="live-dot" aria-hidden="true"></span>${minute}<span class="matchday-chevron" aria-hidden="true"></span></div></div>${matchClub(g.away,'away')}</summary>${events(g,key)}</details></li>`;
  }).join('')}</ol></section>`;
 }
 function homeMatchday(week,data){
  fixtureProfiles.clear();
+ for(const key of fixtureScoreHistory.keys())if(!key.startsWith(`${week}/`))fixtureScoreHistory.delete(key);
  if(!week||src.classic?.events?.some(e=>e.id===week&&e.finished))return '';
  const now=Date.now(), book=src.classic?.current>=week&&src.classic.profiles?src.classic.profiles:profileSeed;
  const fixtures=matchdayFixtures(book,week,data,liveMatchday(fixtureFeed,week,now));

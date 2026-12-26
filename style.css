@@ -148,11 +148,15 @@ meter{display:inline-block;width:54px;vertical-align:middle;accent-color:var(--p
 .matchday-chevron{color:var(--purple);font-size:.55rem}
 .matchday-chevron::after{content:'▾'}
 .matchday-in-play details[open] .matchday-chevron::after{content:'▴'}
-.matchday-events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .65rem;border-top:1px solid var(--line);padding:.38rem .6rem;font-size:.78rem;overflow-wrap:anywhere;line-height:1.48}
-.matchday-events .matchday-event-list{list-style:none;padding:0;margin:.12rem 0}
-.matchday-event-list li+li{margin-block-start:.14rem}
+.matchday-events{border-top:1px solid var(--line);padding:.32rem .6rem;font-size:.78rem;line-height:1.48;overflow-wrap:anywhere}
+.matchday-events .matchday-event-list{list-style:none;padding:0;margin:.05rem 0}
+.matchday-in-play .matchday-event-row{display:flex;flex-wrap:wrap;align-items:center;gap:.06rem .55rem;padding:.2rem 0;min-height:1.45rem}
+.matchday-event-row+.matchday-event-row{border-top:1px solid var(--line)}
+.matchday-event-club{display:inline-flex;align-items:center;flex:none;font-weight:700}
+.matchday-event-club img{width:20px;height:20px;object-fit:contain}
+.matchday-event-score{min-width:2.7rem;white-space:nowrap;font-weight:800;color:var(--purple);font-variant-numeric:tabular-nums}
+.matchday-event-person{min-width:0}
 .matchday-event-note{margin:.1rem 0;color:var(--muted);font-size:.72rem}
-.matchday-linked-assist{display:block;padding-inline-start:.55rem}
 .own-goal{font-size:.72rem;color:#8d2343}
 .matchday-watch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.6rem}
 .matchday-watch li{min-width:0;border:1px solid var(--line);border-radius:.8rem;padding:.6rem .75rem;background:linear-gradient(135deg,#f9f5ff,#fff 60%)}

@@ -3,7 +3,7 @@ import {config,roster} from '../engine.mjs';
 import {scoreLiveTeam} from '../cloudflare/live-score.mjs';
 import {getLive} from '../cloudflare/live.mjs';
 import {liveLeague,liveMatchday,readLive,retainCompleteLive} from '../live-client.mjs';
-import {fixtureClock,fixtureGoalDetails,latestDeadlineWeek} from '../matchday.mjs';
+import {fixtureClock,fixtureGoalDetails,fixtureGoalTimeline,observeFixtureScore,latestDeadlineWeek} from '../matchday.mjs';
 import {playerPhotoCode} from '../source.mjs';
 import {liveSnapshot,medalOutlook} from '../live-insights.mjs';
 import {evaluate} from '../chip-service/rules.mjs';
@@ -108,6 +108,22 @@ assert.deepEqual(homeGoals.unpaired,game.assists.home);
 assert.equal(fixtureGoalDetails({...game,ownGoals:undefined},'home').missing,1);
 assert.equal(fixtureGoalDetails({...game,ownGoals:undefined,score:[1,1]},'home').linked.id,5);
 assert.equal(fixtureGoalDetails({...game,goals:undefined,score:[1,1]},'home').linked.id,5); // assist linked to sole own goal
+const incident=(id,count=1)=>({id,name:`Timeline ${id}`,count});
+const first={league:'classic',score:[1,0],goals:{home:[incident(1)]},assists:{home:[incident(5)]}};
+const second={...first,score:[2,0],ownGoals:{home:[incident(16)]},assists:{home:[incident(5),incident(6)]}};
+const third={...second,score:[2,1],goals:{...second.goals,away:[incident(2)]},assists:{...second.assists,away:[incident(17)]}};
+const history=observeFixtureScore(observeFixtureScore([],first),second);
+const sequence=fixtureGoalTimeline(third,history);
+assert.deepEqual(sequence.rows.map(r=>[r.side,r.score,r.player.id,r.assist?.id,r.own]),[
+ ['home',[1,0],1,5,false],['home',[2,0],16,6,true],['away',[2,1],2,17,false]
+]);
+assert.deepEqual(sequence.unpaired,[]);
+assert.deepEqual(fixtureGoalTimeline(third).rows.map(r=>r.score),[null,null,null]); // no observed chronology after late entry
+assert.deepEqual(fixtureGoalTimeline(second,[{...first,assists:undefined}]).unpaired.map(r=>r.player.id),[5,6]); // no invented assignment after a late update
+assert.deepEqual(fixtureGoalTimeline({...first,score:[2,0],goals:{home:[incident(1,2)]},assists:undefined}).rows.map(r=>r.score),[[1,0],[2,0]]);
+assert.deepEqual(fixtureGoalTimeline({...first,score:[2,0],goals:undefined,assists:undefined}).rows.map(r=>r.score),[[1,0],[2,0]]);
+assert.equal(fixtureGoalTimeline({...first,assists:undefined},[first]).rows[0].assist,null); // same-score correction replaces the old snapshot
+assert.deepEqual(fixtureGoalTimeline(first,history).rows.map(r=>r.score),[[1,0]]); // VAR/reversal
 assert.deepEqual(fixtureClock(game,now),{minute:64});
 assert.deepEqual(fixtureClock({...game,minutes:undefined,time:Date.parse(game.at)},now),{minute:45,estimated:true});
 assert.equal(liveMatchday(fixtureOnly,g+1,now),null);

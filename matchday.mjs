@@ -51,6 +51,82 @@ export function fixtureGoalDetails(f,side){
  return {goals,missing,linked,unpaired:linked?[]:assists};
 }
 
+const goalSides=['home','away'];
+const validScore=s=>Array.isArray(s)&&s.length===2&&s.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=50);
+const sameScore=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+const countGoals=rows=>rows.reduce((n,row)=>n+row.count,0);
+const incidentKey=x=>x.id??x.name;
+function eventDelta(before=[],after=[]){
+ const prior=new Map(before.map(x=>[incidentKey(x),x.count]));
+ const added=[];
+ for(const x of after){
+  const key=incidentKey(x), diff=x.count-(prior.get(key)??0);prior.delete(key);
+  if(diff<0)return null;
+  if(diff>0)added.push({...x,count:diff});
+ }
+ return prior.size?null:added;
+}
+
+// Keep one aggregate snapshot per observed score. A correction discards the
+// inferred sequence so that a VAR reversal cannot leave a phantom goal.
+export function observeFixtureScore(history=[],fixture){
+ if(!validScore(fixture.score))return history;
+ const last=history.at(-1), score=fixture.score;
+ if(!last||last.league!==fixture.league||score.some((n,i)=>n<last.score[i]))return [fixture];
+ return sameScore(last.score,score)?[...history.slice(0,-1),fixture]:[...history,fixture];
+}
+
+function goalSegment(before,after){
+ const sides=goalSides.map((side,i)=>{
+  const increment=after.score[i]-before.score[i];
+  const get=(f,key)=>f[key]?.[side]??[];
+  const goals=eventDelta(get(before,'goals'),get(after,'goals'));
+  const own=eventDelta(get(before,'ownGoals'),get(after,'ownGoals'));
+  const assists=eventDelta(get(before,'assists'),get(after,'assists'));
+  const priorGoals=countGoals(get(before,'goals'))+countGoals(get(before,'ownGoals'));
+  if(!goals||!own||!assists||countGoals(goals)+countGoals(own)>increment||countGoals(assists)>increment||increment>0&&priorGoals!==before.score[i])return null;
+  const named=[...goals.map(player=>({player,own:false})),...own.map(player=>({player,own:true}))];
+  const missing=increment-countGoals(goals)-countGoals(own);
+  const group=[...named,...(missing?[{player:null,missing}]:[])];
+  // Even a single new assist may be for an earlier goal whose details arrived late.
+  const linked=increment===1&&countGoals(assists)===1&&countGoals(get(before,'assists'))===before.score[i]?assists[0]:null;
+  return {side,i,increment,group,linked,unpaired:linked?[]:assists};
+ });
+ if(sides.some(s=>!s))return null;
+ const scoring=sides.filter(s=>s.increment>0);
+ const rows=scoring.flatMap(({side,i,increment,group,linked})=>{
+  let step=before.score[i];
+  const ordered=scoring.length===1&&group.length===1;
+  return group.flatMap(row=>Array.from({length:row.player?.count??row.missing??1},()=>{
+   const score=ordered?before.score.map((n,j)=>j===i?++step:n):null;
+   return {side,score,player:row.player?{...row.player,count:1}:null,own:row.own,assist:increment===1?linked:null};
+  }));
+ });
+ return {rows,unpaired:sides.flatMap(({side,unpaired})=>unpaired.map(player=>({side,player})))};
+}
+
+export function fixtureGoalTimeline(f,history=[]){
+ const zero={score:[0,0]};
+ const observations=observeFixtureScore(history,f);
+ if(observations.length){
+  const parts=observations.map((end,i)=>goalSegment(observations[i-1]??zero,end));
+  if(parts.every(Boolean))return {rows:parts.flatMap(p=>p.rows),unpaired:parts.flatMap(p=>p.unpaired)};
+  const aggregate=goalSegment(zero,observations.at(-1));
+  if(aggregate)return aggregate;
+ }
+ // Inconsistent or missing score: keep the events visible without numbering them.
+ const rows=[], unpaired=[];
+ for(const side of goalSides){
+  const details=fixtureGoalDetails(f,side);
+  for(const g of details.goals)rows.push({side,...g});
+  for(let i=0;i<Math.min(details.missing,50);i++)rows.push({side,player:null});
+  if(details.linked&&details.missing+details.goals.length===1)rows.find(r=>r.side===side).assist=details.linked;
+  else if(details.linked)unpaired.push({side,player:details.linked});
+  unpaired.push(...details.unpaired.map(player=>({side,player})));
+ }
+ return {rows,unpaired};
+}
+
 export function matchdayFixtures(book,week,active,fixtureData){
  const fresh=(fixtureData?.week===week?fixtureData.matchday:null)??[active.classic,active.draft].find(d=>d?.week===week&&d.matchday?.length)?.matchday;
  return fresh?fresh.map(f=>({...f,time:Date.parse(f.at)})).sort((a,b)=>a.time-b.time||a.id-b.id):listedFixtures(book,week);
