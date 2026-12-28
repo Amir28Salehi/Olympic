@@ -180,3 +180,36 @@ meter{display:inline-block;width:54px;vertical-align:middle;accent-color:var(--p
 .matchday-scenarios ul{margin:.35rem 0 0;padding-inline-start:1.15rem}
 .matchday-scenarios li{padding-block:.22rem;font-size:.9rem}
 .matchday-scenarios .badge{font-size:.72rem;margin-inline-end:.3rem}
+/* Forecast broadcast cards — homepage only. */
+.forecast-board{--glow:#53ffe0;--fx:#25aeff;position:relative;isolation:isolate;overflow:hidden;margin:1.15rem 0;padding:clamp(1rem,3vw,1.65rem);border:1px solid #55507b;border-radius:1.35rem;background:radial-gradient(ellipse at 8% 0%,#154b60 0%,transparent 49%),linear-gradient(145deg,#1b1941,#101024 70%);color:#fff;box-shadow:0 12px 28px #26143f2c}
+.forecast-board.forecast-next{--glow:#ffb4ef;--fx:#b98aff;background:radial-gradient(ellipse at 8% 0%,#54265d 0%,transparent 50%),linear-gradient(145deg,#241842,#141128 70%)}
+.forecast-board::before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(115deg,transparent 0 28px,#ffffff12 29px 30px);mask-image:linear-gradient(to bottom,#000,transparent 65%);pointer-events:none}
+.forecast-board-head{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin-bottom:1rem}
+.forecast-board-head h2{font-size:clamp(1.35rem,3.6vw,2.15rem);line-height:1.4;margin:.15rem 0;color:#fff}
+.forecast-board-head p{margin:.1rem 0;color:#dcd9f4;font-size:.82rem;line-height:1.7}
+.forecast-board-head .forecast-kicker{color:var(--glow);font-weight:800;display:flex;align-items:center;gap:.5rem}
+.forecast-kicker span{width:.53rem;height:.53rem;border-radius:50%;background:var(--glow);box-shadow:0 0 14px var(--glow)}
+.forecast-orbit{width:clamp(2.5rem,10vw,4.5rem);aspect-ratio:1;flex:none;display:grid;place-items:center;border:1px solid var(--fx);outline:3px solid #ffffff14;border-radius:50%;font-size:clamp(1.1rem,4vw,2rem);color:var(--glow);background:#1010248c;box-shadow:0 0 1.3rem #0005,inset 0 0 1rem #ffffff13}
+.forecast-lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.7rem}
+.forecast-lane{padding:.75rem;border:1px solid #ffffff32;border-radius:1rem;background:#0b0c206d;min-width:0}
+.forecast-lane h3{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:0 0 .6rem;color:#fff;font-size:.96rem}
+.forecast-league{border-inline-start:3px solid var(--glow);padding-inline-start:.45rem}
+.forecast-week{background:#ffffff16;border:1px solid #ffffff29;color:#eeecfa;padding:.1rem .5rem;border-radius:2rem;font-size:.72rem;white-space:nowrap}
+.forecast-race{list-style:none;padding:0;margin:0;display:grid;gap:.42rem}
+.forecast-runner{display:grid;grid-template-columns:1.6rem minmax(0,1fr);align-items:start;gap:.52rem;padding:.5rem;border-radius:.66rem;background:#ffffff09;border:1px solid transparent}
+.forecast-runner:first-child{border-color:#ffffff26;background:linear-gradient(95deg,#ffffff08,#ffffff19)}
+.forecast-rank{display:grid;place-items:center;aspect-ratio:1;text-align:center;border-radius:.5rem;background:#ffffff15;color:#e8e5fb;font-size:.79rem;font-weight:800}
+.forecast-runner:first-child .forecast-rank{background:var(--glow);color:#171126}
+.forecast-runner-head{display:flex;align-items:center;justify-content:space-between;gap:.42rem}
+.forecast-runner-head .person{color:#fff;white-space:normal;font-size:.88rem;line-height:1.5;font-weight:800;overflow-wrap:anywhere}
+.forecast-prob{text-align:end;line-height:1.15;white-space:nowrap}
+.forecast-prob strong{display:block;font-size:clamp(1.02rem,2.5vw,1.33rem);color:var(--glow);font-variant-numeric:tabular-nums}
+.forecast-prob small{font-size:.61rem;color:#dcd9f4}
+.forecast-track{display:flex;height:.45rem;margin:.42rem 0;border-radius:3rem;background:#ffffff22;overflow:hidden}
+.forecast-track span{flex:0 0 var(--share);background:var(--medal);min-width:0}
+.forecast-board .medal-0{--medal:#ffd267}.forecast-board .medal-1{--medal:#d5e4fb}.forecast-board .medal-2{--medal:#f5a381}
+.forecast-breakdown{display:flex;flex-wrap:wrap;gap:.22rem .55rem}
+.forecast-medal{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.71rem;color:var(--medal)}
+.forecast-empty{font-size:.82rem;color:#e6e1f6;margin:.55rem 0}
+.forecast-board-link{display:inline-flex;align-items:center;gap:.6rem;margin-top:.85rem;padding:.38rem .7rem;border-radius:.6rem;background:#ffffff13;border:1px solid #ffffff42;color:#fff;font-size:.83rem;font-weight:800}
+.forecast-board-link:hover,.forecast-board-link:focus-visible{background:#ffffff29;color:#fff}
