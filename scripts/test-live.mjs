@@ -13,7 +13,7 @@ const roles=[1,2,2,2,3,3,3,3,4,4,4,1,4,2,3];
 const elements=roles.map((role,i)=>({id:i+1,element_type:role,team:i===1?2:1,web_name:`Player ${i+1}`}));
 const players=Object.fromEntries(elements.map(e=>[e.id,{name:e.web_name,role:e.element_type,clubId:e.team,club:'Club'}]));
 const picks=elements.map(e=>({element:e.id,position:e.id,is_captain:e.id===2,is_vice_captain:e.id===5}));
-const raw={picks,entry_history:{event:g,event_transfers_cost:4}};
+const raw={picks,active_chip:null,entry_history:{event:g,event_transfers_cost:4}};
 const totals=elements.map(e=>({id:e.id,stats:{total_points:e.id===2?0:2,minutes:e.id===2?0:90}}));
 const classic={elements:totals}, draft={elements:Object.fromEntries(totals.map(e=>[e.id,{stats:e.stats}]))};
 const fixture={id:10,event:g,team_h:1,team_a:2,started:true,kickoff_time:'2026-12-19T15:00:00Z'};
@@ -28,6 +28,8 @@ assert.equal(team.score,20);
 assert.equal(team.lineup[12].multiplier,0); // Can't sacrifice a third defender for a forward.
 assert.equal(team.lineup[13].multiplier,1);
 assert.equal(team.lineup[4].multiplier,2);
+assert.equal(team.chip,undefined);
+assert.equal(scoreLiveTeam('classic',{...raw,active_chip:'3xc'},players,classic,[done],g).chip,'3xc');
 assert.equal(scoreLiveTeam('classic',{...raw,active_chip:'3xc'},players,classic,[done],g).score,22);
 assert.equal(scoreLiveTeam('classic',{...raw,active_chip:'bboost'},players,classic,[done],g).score,26);
 assert.equal(scoreLiveTeam('classic',raw,players,classic,[done,{...fixture,team_h:3}],g).score,16); // double GW
@@ -81,6 +83,8 @@ const check=fetcher=>getLive(req,{cache:null,fetcher,now:()=>now});
 const enriched={...fixture,team_h_score:2,team_a_score:1,minutes:64,stats:[
  {identifier:'goals_scored',h:[{element:1,value:1}],a:[{element:2,value:1}]},
  {identifier:'assists',h:[{element:5,value:1}],a:[]},
+ {identifier:'yellow_cards',h:[{element:3,value:1}],a:[]},
+ {identifier:'red_cards',h:[],a:[{element:2,value:1}]},
  {identifier:'own_goals',h:[],a:[{element:16,value:1}]}
 ]};
 const fixtureOnly=await check(async (url,opts)=>{
@@ -100,6 +104,8 @@ assert.deepEqual(game.score,[2,1]);
 assert.equal(game.goals.home[0].id,1);
 assert.deepEqual(game.ownGoals,{home:[{id:16,name:'Not owned',count:1,club:'Club 2',role:2,photo:'123456',points:-2,minutes:64}],away:[]});
 assert.equal(game.assists.home[0].id,5);
+assert.equal(game.yellowCards.home[0].id,3);
+assert.equal(game.redCards.away[0].id,2);
 const homeGoals=fixtureGoalDetails(game,'home');
 assert.equal(homeGoals.missing,0);
 assert.deepEqual(homeGoals.goals.map(row=>row.own),[false,true]);

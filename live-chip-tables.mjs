@@ -17,7 +17,7 @@ export function projectChips(src,official,active,week,cards){
  if(!Array.isArray(cards)||!leagues.some(l=>active[l]?.week===week))return null;
  const snap=liveSnapshot(active,week);
  for(const l of leagues){
-  if(src[l]?.events?.some(e=>e.id===week&&e.finished===true))snap[l]=src[l];
+  if(active[l]?.week!==week&&src[l]?.events?.some(e=>e.id===week&&e.finished===true))snap[l]=src[l];
  }
  const base=weekly(snap,week),entries=[],mirrors=[],waiting=[];
  const booked=new Set((official.mirrors??[]).filter(x=>x.gw===week).map(x=>x.player));

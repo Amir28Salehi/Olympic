@@ -89,17 +89,20 @@ function goalSegment(before,after){
   const missing=increment-countGoals(goals)-countGoals(own);
   const group=[...named,...(missing?[{player:null,missing}]:[])];
   // Even a single new assist may be for an earlier goal whose details arrived late.
-  const linked=increment===1&&countGoals(assists)===1&&countGoals(get(before,'assists'))===before.score[i]?assists[0]:null;
-  return {side,i,increment,group,linked,unpaired:linked?[]:assists};
+  const uniformAssist=assists.length===1&&countGoals(assists)===increment&&countGoals(get(before,'assists'))===before.score[i]?assists[0]:null;
+  const linked=uniformAssist&&increment===1?uniformAssist:null;
+  const everyGoalAssisted=uniformAssist&&increment>1?uniformAssist:null;
+  return {side,i,increment,group,linked,everyGoalAssisted,unpaired:uniformAssist?[]:assists};
  });
  if(sides.some(s=>!s))return null;
  const scoring=sides.filter(s=>s.increment>0);
- const rows=scoring.flatMap(({side,i,increment,group,linked})=>{
+ const rows=scoring.flatMap(({side,i,increment,group,linked,everyGoalAssisted})=>{
   let step=before.score[i];
   const ordered=scoring.length===1&&group.length===1;
+  const range=ordered?null:scoring.length===1?[before.score.map((n,j)=>j===i?n+1:n),after.score]:[before.score,after.score];
   return group.flatMap(row=>Array.from({length:row.player?.count??row.missing??1},()=>{
    const score=ordered?before.score.map((n,j)=>j===i?++step:n):null;
-   return {side,score,player:row.player?{...row.player,count:1}:null,own:row.own,assist:increment===1?linked:null};
+   return {side,score,...(range?{range}:{}),player:row.player?{...row.player,count:1}:null,own:row.own,assist:linked??(everyGoalAssisted?{...everyGoalAssisted,count:1}:null)};
   }));
  });
  return {rows,unpaired:sides.flatMap(({side,unpaired})=>unpaired.map(player=>({side,player})))};
@@ -108,6 +111,7 @@ function goalSegment(before,after){
 export function fixtureGoalTimeline(f,history=[]){
  const zero={score:[0,0]};
  const observations=observeFixtureScore(history,f);
+ const interval=validScore(f.score)?[[0,0],f.score]:null;
  if(observations.length){
   const parts=observations.map((end,i)=>goalSegment(observations[i-1]??zero,end));
   if(parts.every(Boolean))return {rows:parts.flatMap(p=>p.rows),unpaired:parts.flatMap(p=>p.unpaired)};
@@ -118,7 +122,7 @@ export function fixtureGoalTimeline(f,history=[]){
  const rows=[], unpaired=[];
  for(const side of goalSides){
   const details=fixtureGoalDetails(f,side);
-  for(const g of details.goals)rows.push({side,...g});
+  for(const g of details.goals)rows.push({side,...g,range:interval});
   for(let i=0;i<Math.min(details.missing,50);i++)rows.push({side,player:null});
   if(details.linked&&details.missing+details.goals.length===1)rows.find(r=>r.side===side).assist=details.linked;
   else if(details.linked)unpaired.push({side,player:details.linked});

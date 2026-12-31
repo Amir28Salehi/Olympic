@@ -27,15 +27,29 @@ export function observeWeekEnds(events,previous,fixtures,now=Date.now()){
  });
 }
 
-// Close both leagues together. Only use a new, complete set of published points;
-// live projections and old carried-forward scores must never settle chips.
-export function closeExpiredWeeks(src,fresh,now=Date.now()){
+// A complete recalculation comes from fresh per-player points and picks, not
+// event_total or a browser snapshot. Publish both leagues atomically.
+export function closeExpiredWeeks(src,fresh,now=Date.now(),previous={}){
  const classic=src.classic?.events??[];
+ const latest=Math.max(...leagues.map(l=>src[l]?.current??0));
  for(const e of classic){
   const g=e.id, end=date(e.endedAt), draft=src.draft?.events?.find(x=>x.id===g);
-  if(e.finished&&draft?.finished||!draft||!Number.isFinite(end)||now-end<WEEK_CLOSE_DELAY||
-    !leagues.every(l=>fresh[l]?.includes(g)&&roster.every(p=>Number.isFinite(src[l].scores?.[p[l]]?.[g]))))continue;
-  for(const event of [e,draft])Object.assign(event,{finished:true,closedByClock:true,endedAt:e.endedAt});
+  const was=l=>previous[l]?.events?.find(x=>x.id===g);
+  const pending=e.awaitingComputed||draft?.awaitingComputed||was('classic')?.awaitingComputed||was('draft')?.awaitingComputed;
+  if(!draft||e.closedByClock&&draft.closedByClock||!pending&&(g!==latest||leagues.every(l=>was(l)?.finished)))continue;
+  const samples=leagues.map(l=>fresh[l]?.[g]);
+  const ready=Number.isFinite(end)&&now-end>=WEEK_CLOSE_DELAY&&samples[0]?.signature===e.fixtureSignature&&samples[0]?.pairs&&samples[0].pairs===samples[1]?.pairs&&samples.every(s=>s?.week===g&&s.ended&&date(s.at)>=end+WEEK_CLOSE_DELAY&&date(s.at)<=now&&roster.every(p=>Number.isSafeInteger(s.teams?.[p.id]?.score)&&s.teams[p.id].lineup?.length===15&&s.teams[p.id].lineup.every(x=>x.remaining===0)));
+  if(!ready){
+   for(const event of [e,draft])Object.assign(event,{finished:false,awaitingComputed:true});
+   continue;
+  }
+  leagues.forEach((l,i)=>{
+   for(const p of roster)src[l].scores[p[l]][g]=samples[i].teams[p.id].score;
+  });
+  for(const event of [e,draft]){
+   delete event.awaitingComputed;
+   Object.assign(event,{finished:true,closedByClock:true,endedAt:e.endedAt});
+  }
  }
  return src;
 }

@@ -154,6 +154,9 @@ meter{display:inline-block;width:54px;vertical-align:middle;accent-color:var(--p
 .matchday-event-row+.matchday-event-row{border-top:1px solid var(--line)}
 .matchday-event-club{display:inline-flex;align-items:center;flex:none;font-weight:700}
 .matchday-event-club img{width:20px;height:20px;object-fit:contain}
+.matchday-event-score.uncertain-score{font-weight:500;opacity:.8}
+.fpl-chip-list{display:flex;flex-wrap:wrap;gap:.45rem 1.2rem;list-style:none;margin:.7rem 0 0;padding:0}
+.fpl-chip-list li{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
 .matchday-event-score{min-width:2.7rem;white-space:nowrap;font-weight:800;color:var(--purple);font-variant-numeric:tabular-nums}
 .matchday-event-person{min-width:0}
 .matchday-event-note{margin:.1rem 0;color:var(--muted);font-size:.72rem}

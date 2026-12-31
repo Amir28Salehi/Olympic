@@ -1,32 +1,11 @@
 import {config,leagues,roster} from '../engine.mjs';
 import {picksPath,playerPhotoCode} from '../source.mjs';
 import {scoreLiveTeam} from './live-score.mjs';
+import {fixtureSummary} from '../fixture-events.mjs';
 const hosts={classic:'fantasy.premierleague.com',draft:'draft.premierleague.com'};
 const path='/live';
 const snapshotURL='https://amir28salehi.github.io/Olympic/data/results.json';
 const diagnostic=(stage,code)=>({stage,code});
-function fixtureSummary(f,clubNames,players,points,league){
- const stats=Object.fromEntries((Array.isArray(f.stats)?f.stats:[]).map(s=>[s.identifier,s]));
- const events=Object.fromEntries([['goals','goals_scored'],['assists','assists'],['ownGoals','own_goals']].flatMap(([key,id])=>{
-  const stat=stats[id];
-  if(!Array.isArray(stat?.h)||!Array.isArray(stat?.a))return [];
-  const sides={home:[],away:[]};
-  for(const [side,rows] of [['home',stat.h],['away',stat.a]])for(const e of rows){
-   if(!Number.isSafeInteger(e?.element)||e.element<=0||!Number.isSafeInteger(e.value)||e.value<=0)continue;
-   const p=players[e.element], live=points[e.element];
-   // FPL groups own goals by the player's club, not the club awarded the goal.
-   const ownSide=p?.clubId===f.team_h?'home':p?.clubId===f.team_a?'away':side;
-   const credited=key==='ownGoals'?(ownSide==='home'?'away':'home'):side;
-   sides[credited].push({id:e.element,name:p?.name||`#${e.element}`,count:e.value,...(p?{club:p.club,role:p.role,photo:p.photo}:{}),
-    ...(Number.isFinite(live?.total_points)?{points:live.total_points}:{}),...(Number.isFinite(live?.minutes)?{minutes:live.minutes}:{})});
-  }
-  return [[key,sides]];
- }));
- const nonnegative=n=>Number.isSafeInteger(n)&&n>=0;
- return {id:f.id,league,at:f.kickoff_time,home:clubNames[f.team_h],away:clubNames[f.team_a],started:f.started===true,finished:f.finished===true||f.finished_provisional===true,
-  ...(nonnegative(f.team_h_score)&&nonnegative(f.team_a_score)?{score:[f.team_h_score,f.team_a_score]}:{}),
-  ...(f.minutes>0&&nonnegative(f.minutes)?{minutes:f.minutes}:{}),...events};
-}
 const fail=(stage,code)=>({state:'unavailable',diagnostic:diagnostic(stage,code)});
 const reason=e=>e?.liveCode??'unexpected';
 const fault=liveCode=>Object.assign(new Error(liveCode),{liveCode});
@@ -155,7 +134,7 @@ export async function getLive(req,{cache=globalThis.caches?.default,fetcher=(...
    return Object.keys(teams).length?{state:'live',...matchInfo,at:new Date(now()).toISOString(),teams,...(snapshotTeams?{snapshotTeams}:{}),...(Object.keys(issues).length?{diagnostic:{stage,issues}}:{})}:{state:'unavailable',...matchInfo,diagnostic:{stage,issues}};
   }catch(e){return fail(stage,reason(e));}
  };
- return await memo('weekly-live-v8',50,async()=>{
+ return await memo('weekly-live-v9',50,async()=>{
   const results=await Promise.all(leagues.map(capture));
   return {season:config.season,leagues:Object.fromEntries(leagues.map((l,i)=>[l,results[i]]))};
  });

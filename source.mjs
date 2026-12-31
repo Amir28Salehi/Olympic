@@ -1,6 +1,9 @@
 import {config,roster} from './engine.mjs';
 import {buildProfiles} from './player-matches.mjs';
-import {observeWeekEnds} from './week-close.mjs';
+import {observeWeekEnds} from './week-close.mjs?v=computed-1';
+import {scoreLiveTeam} from './live-score.mjs';
+import {fixtureSummary} from './fixture-events.mjs';
+import {observeFixtureScore} from './matchday.mjs?v=computed-1';
 const hosts={classic:'fantasy.premierleague.com',draft:'draft.premierleague.com'};
 const finite=x=>x!=null&&x!==''&&Number.isFinite(+x)?+x:null;
 export async function api(l,path,relay='',browser=false){
@@ -41,6 +44,7 @@ export function makeTeams(l,b,members,picks,fixtures,current){
  return {week:current,next:next?.id??null,deadline:next?.deadline_time??null,fixtureData:availableWeeks.includes(next?.id),availableWeeks,pool:true,squads,players};
 }
 export async function fetchLeague(l,relay=config.relay,{browser=false,previous=null}={}){
+ const startedAt=new Date().toISOString();
  const get=p=>api(l,p,relay,browser), classic=l==='classic';
  const [b,s]=await Promise.all([get(classic?'bootstrap-static/':'bootstrap-static'),get(classic?`leagues-classic/${config.classic}/standings/?page_standings=1`:`league/${config.draft}/details`)]);
  const events=classic?b.events:b.events?.data;
@@ -48,7 +52,7 @@ export async function fetchLeague(l,relay=config.relay,{browser=false,previous=n
  if(!Array.isArray(events)||Date.parse(events[0]?.deadline_time)!==Date.parse(config.season)||+s.league?.id!==config[l]||!Number.isInteger(cur)||cur<0||cur>38)throw Error('Unexpected league or season');
  const members=classic?s.standings?.results:s.league_entries;
  if(!Array.isArray(members)||members.length!==roster.length||s.standings?.has_next||roster.some(p=>!members.some(r=>+(classic?r.entry:r.entry_id)===p[l])))throw Error('Roster has changed; update the entry mapping.');
- const scores={}, picks={},transfers={},fresh={};
+ const scores={}, picks={},transfers={};
  const locked=(previous?.events??[]).filter(e=>e.closedByClock).map(e=>e.id);
  const playerScores=!browser&&cur?get(classic?`event/${cur}/live/`:`event/${cur}/live`).catch(()=>null):Promise.resolve(null);
  let fixturesAt;
@@ -61,15 +65,14 @@ export async function fetchLeague(l,relay=config.relay,{browser=false,previous=n
   if(!Array.isArray(rows)&&!prior)throw Error(`History unavailable for ${p[l]}`);
   const known=Array.isArray(rows)?rows.filter(r=>Number.isInteger(r.event)&&r.event>0&&r.event<=cur&&Number.isFinite(r.points)):[];
   scores[p[l]]={...prior,...Object.fromEntries(known.map(r=>[r.event,r.points-(classic?(r.event_transfers_cost??0):0)]))};
-  fresh[p[l]]=new Set(known.map(r=>r.event));
   if(raw)picks[p[l]]=raw;
   const member=members.find(r=>+(classic?r.entry:r.entry_id)===p[l]);
   const recent=known.find(r=>r.event===cur), pickWeek=raw?.entry_history?.event;
   if(cur&&classic&&Number.isFinite(member.event_total)){
    const hit=recent?.event_transfers_cost??(pickWeek===cur?raw.entry_history.event_transfers_cost:null);
-   if(Number.isFinite(hit)){scores[p[l]][cur]=member.event_total-hit;fresh[p[l]].add(cur);}
+   if(Number.isFinite(hit))scores[p[l]][cur]=member.event_total-hit;
   }
-  if(cur&&!classic){const now=s.standings?.find(r=>r.league_entry===member.id)?.event_total;if(Number.isFinite(now)&&(recent||raw)){scores[p[l]][cur]=now;fresh[p[l]].add(cur);}}
+  if(cur&&!classic){const now=s.standings?.find(r=>r.league_entry===member.id)?.event_total;if(Number.isFinite(now)&&(recent||raw))scores[p[l]][cur]=now;}
   for(const g of locked)if(Number.isFinite(prior?.[g]))scores[p[l]][g]=prior[g];
  }));
  const fixtureRows=await fixtures, currentStats=await playerScores;
@@ -88,6 +91,38 @@ export async function fetchLeague(l,relay=config.relay,{browser=false,previous=n
    if(!prevTeams.availableWeeks&&Object.values(teams.squads).some(s=>s.picks.some(p=>!prevTeams.players[p.id])))teams.fixtureData=false;
   }
  }
+ const matchRows=classic?fixtureRows:currentStats?.fixtures;
+ const clubNames=Object.fromEntries(b.teams.map(t=>[t.id,t.name]));
+ const pool=Object.fromEntries(b.elements.map(p=>[p.id,{...teams.players[p.id],clubId:p.team}]));
+ const games=Array.isArray(matchRows)?matchRows.filter(f=>f.event===cur):[];
+ const observedGames=games.map(f=>fixtureSummary(f,clubNames,pool,Object.fromEntries(Object.entries(playerPoints).map(([id,p])=>[id,{total_points:p.points,minutes:p.minutes}])),l));
+ if(observedGames.length){
+  teams.matchday=observedGames;
+  teams.fixtureHistory=Object.fromEntries(observedGames.map(f=>[f.id,observeFixtureScore(prevTeams?.week===cur?prevTeams.fixtureHistory?.[f.id]:undefined,f)]));
+ }else if(prevTeams?.week===cur){teams.matchday=prevTeams.matchday;teams.fixtureHistory=prevTeams.fixtureHistory;}
+ const capturedAt=new Date().toISOString();
+ const calculate=(week,raw,stats,games)=>{
+  if(!stats||!games?.length||games.some(f=>f.event!==week||!Number.isInteger(f.id))||new Set(games.map(f=>f.id)).size!==games.length)return null;
+  const teams=Object.fromEntries(roster.flatMap(p=>{
+   const value=scoreLiveTeam(l,raw[p[l]],pool,stats,games,week);
+   return value?[[p.id,value]]:[];
+  }));
+  return {week,at:startedAt,ended:games.every(f=>f.started===true&&(f.finished===true||f.finished_provisional===true)),signature:games.map(f=>f.id).sort((a,b)=>a-b).join(','),pairs:games.map(f=>JSON.stringify([clubNames[f.team_h],clubNames[f.team_a]])).sort().join(','),teams};
+ };
+ const computed=!browser?calculate(cur,picks,currentStats,games):null;
+ if(computed&&Object.keys(computed.teams).length===roster.length)teams.computed=computed;
+ else if(prevTeams?.week===cur&&prevTeams.computed)teams.computed=prevTeams.computed;
+ const freshComputed={...(computed?{[cur]:computed}:{})};
+ // A split/overlapping schedule can move FPL to the next week before the timer ends.
+ if(!browser)for(const e of (previous?.events??[]).filter(e=>e.awaitingComputed&&e.id<cur)){
+  const week=e.id, stats=await get(classic?`event/${week}/live/`:`event/${week}/live`).catch(()=>null);
+  const games=classic?fixtureRows?.filter(f=>f.event===week):stats?.fixtures;
+  if(!stats||!games?.length)continue;
+  const raw=Object.fromEntries(await Promise.all(roster.map(async p=>[p[l],await get(picksPath(l,p[l],week)).catch(()=>null)])));
+  const value=calculate(week,raw,stats,games);if(value)freshComputed[week]=value;
+ }
+ let matchResults=previous?.matchResults;
+ if(classic&&!browser&&teams.matchday?.some(f=>f.started))matchResults={...matchResults,[cur]:{matchday:teams.matchday,history:teams.fixtureHistory}};
  let profiles=previous?.profiles;
  if(classic&&!browser&&fixtureRows?.length&&cur){
   const window=events.filter(e=>e.id<=cur&&e.id>=cur-7&&!profiles?.completeWeeks?.includes(e.id)).map(e=>e.id);
@@ -96,7 +131,13 @@ export async function fetchLeague(l,relay=config.relay,{browser=false,previous=n
  }
  const rawEvents=events.map(e=>({id:e.id,deadline:e.deadline_time??null,finished:e.finished===true&&(!classic||e.data_checked===true)}));
  const observed=observeWeekEnds(rawEvents,previous?.events??[],classic&&!browser?fixtureRows:null,fixturesAt);
- return {season:config.season,current:cur,at:new Date().toISOString(),scores,events:observed,teams:Object.keys(teams.squads).length?teams:prevTeams??teams,...(!browser?{freshWeeks:events.filter(e=>e.id<=cur&&roster.every(p=>fresh[p[l]].has(e.id))).map(e=>e.id)}:{}),...(profiles?{profiles}:{})};
+ const lockedEvents=new Map((previous?.events??[]).filter(e=>e.awaitingComputed||e.closedByClock).map(e=>[e.id,e]));
+ const outputEvents=observed.map(e=>{
+  const before=lockedEvents.get(e.id);
+  if(before?.closedByClock)return {...e,finished:true,closedByClock:true,endedAt:before.endedAt};
+  return before?.awaitingComputed?{...e,finished:false,awaitingComputed:true}:e;
+ });
+ return {season:config.season,current:cur,at:capturedAt,scores,events:outputEvents,teams:Object.keys(teams.squads).length?teams:prevTeams??teams,...(!browser?{freshComputed}:{}),...(matchResults?{matchResults}:{}),...(profiles?{profiles}:{})};
 }
 export function validLeague(data,l){return !!data&&data.season===config.season&&Number.isInteger(data.current)&&data.current>=0&&data.current<=38&&Number.isFinite(Date.parse(data.at))&&Array.isArray(data.events)&&roster.every(p=>data.scores?.[p[l]]&&typeof data.scores[p[l]]==='object');}
 export function canReplace(newer,older){return !older||(newer.current>=older.current&&Date.parse(newer.at)>=Date.parse(older.at)&&Object.entries(older.scores??{}).every(([id,weeks])=>Object.keys(weeks).every(g=>Number.isFinite(newer.scores[id]?.[g])))&&((newer.teams?.week??0)>(older.teams?.week??0)||Object.keys(older.teams?.squads??{}).every(id=>newer.teams?.squads?.[id])));}
